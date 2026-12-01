@@ -1,0 +1,6 @@
+interface:
+  display_name: 'Deepline Revenue Factory'
+  short_description: 'Own a revenue number: set it up, check in, improve'
+  default_prompt: 'Use $deepline-revenue-factory to set up a revenue factory with me. Find out which number I want owned, send me links to connect the systems it lives in, measure where it stands today, agree the target, guardrails and levers with me, publish it as a Deepline outcome, and schedule check-ins. Ask before changing any live Play.'
+policy:
+  allow_implicit_invocation: true

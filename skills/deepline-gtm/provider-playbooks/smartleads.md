@@ -5,7 +5,7 @@ Use Smartlead for outbound email campaign management. Full lifecycle from campai
 - Push leads in batches of up to 400 and re-check campaign stats after writes.
 - Keep Smartlead traffic at or below 60 requests per 60 seconds per API key. Large pools need queueing or smaller concurrency.
 - Always configure sequences and schedule before starting a campaign.
-- Include `SMARTLEAD_API_KEY` as fallback env credential when not using org-linked auth.
+- Smartlead tools need the workspace's own Smartlead API key, connected in the dashboard. Deepline has no managed Smartlead access.
 - Keep payloads provider-native. There is no shared outbound standard contract for Smartlead.
 
 ## Workflow
@@ -148,4 +148,4 @@ deepline run smartlead_auto_generate_mailboxes --input '{"vendor_id":1,"domains"
 - **Campaign IDs:** Accepted as integer or numeric string. Non-numeric strings are rejected.
 - **Reply thread:** `reply_email_time` must be a full ISO datetime (e.g. `2026-01-15T09:30:00.000Z`). Date-only strings are rejected.
 - **Client permissions:** Only `reply_master_inbox` and `full_access` are valid. Client passwords must be at least 8 characters.
-- **API key auth:** Pass `SMARTLEAD_API_KEY` environment variable. The API key is appended as a query parameter by the integration layer.
+- **API key auth:** Uses the Smartlead API key connected in the dashboard. The integration layer appends it as a query parameter.

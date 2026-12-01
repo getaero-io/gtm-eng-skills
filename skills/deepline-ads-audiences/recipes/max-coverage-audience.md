@@ -36,7 +36,7 @@ Before enrichment spend:
 4. Discover uploadable ad accounts and show `Account Name (Account ID)`.
 5. Confirm platform credentials can create, sync, and read back audiences.
 6. Create a holdout/control group before enrichment.
-7. Set a budget cap for fallback beyond Aviato/LimaData.
+7. Set a budget cap for fallback beyond the L3 identifier waterfall.
 
 Do not proceed to paid fallback if the ad account cannot be discovered or validated. Fix the activation path first, otherwise enrichment spend may create a list that cannot be uploaded.
 
@@ -49,7 +49,7 @@ Use these scopes:
 - Baseline scope: all rows with first-party uploadable identifiers.
 - Personal-hash scope: all eligible rows with enough identity context for the provider, including rows that already have work-email hashes.
 - Provider-dedup scope: for a given paid provider, skip only rows that already have a usable personal email hash from an earlier personal-hash provider, unless the user explicitly asks to test overlap.
-- Expanded fallback scope: rows still missing a personal email hash after Aviato/LimaData, not rows missing any uploadable identifier.
+- Expanded fallback scope: rows still missing an identifier after the L3 waterfall, not rows missing any uploadable identifier.
 
 ### L0: Source And Baseline
 
@@ -94,86 +94,56 @@ Accept a candidate only when:
 
 Do not spend heavily on LinkedIn repair when coverage is already high. Report attempted rows and recovered verified URLs.
 
-### L3: Cost-Effective Hash Providers
+### L3: Identifier Waterfall
 
-Run Aviato and LimaData before broader fallback.
+Run the identifier waterfall before broader fallback. Each layer runs only on rows every earlier layer missed, so no person is paid for twice. For a plain list of LinkedIn URLs, `prebuilt/linkedin-to-ads-audience` runs this order and uploads; `plays/enrich-audience-waterfall.play.ts` runs it on a CSV that needs custom handling.
 
-Use provider hashes as-is when they are valid SHA-256:
+| Layer | Tool                                                                                       | Sees                          | Billed                       |
+| ----- | ------------------------------------------------------------------------------------------ | ----------------------------- | ---------------------------- |
+| 1     | LimaData `limadata_find_audience_identifiers`, per row                                     | every row without a hash      | per call                     |
+| 2     | ContactOut `contactout_get_hashed_email_identifiers`, batches of 5 to 100                  | LimaData misses               | per matched profile          |
+| 3     | Aviato `aviato_pull_email_hash`, per row                                                   | profiles in `unmatched`       | per request, hit or miss     |
+| 4     | ContactOut `contactout_linkedin_contact_info`, `email_type: 'none'`, `include_phone: true` | Aviato misses with a LinkedIn | only when a phone comes back |
 
-- Aviato hash provider on all eligible rows with LinkedIn/profile context, including rows that already have work-email hashes.
-- LimaData audience identifier hashes on rows still missing a personal hash after Aviato, or as first provider when that is more cost-effective for the available inputs.
+On a 100-profile customer sample this order covered 95 profiles for about 36 Deepline credits per 100: LimaData 67, ContactOut hashes 12 more, then Aviato and ContactOut phones for most of the rest. Quote prices from `deepline describe <tool_id>` when asking for budget.
 
-Extract hashes only from explicit hash fields such as:
+Use provider hashes as-is when they are valid SHA-256. Extract hashes only from explicit hash fields such as `hashed_emails[].normalized_hash` (LimaData), `hashedEmails[]` (Aviato) and `matches.emails[]` (ContactOut). Never upload a JSON object string as a hash value.
 
-- `matched_result`
-- `result.data.hashedEmails[]`
-- `result.data.hashed_email`
-- `result.data.hashed_emails[].normalized_hash`
-- `hash`
-- `sha256`
+Layer 4 buys phones only. The personal emails that endpoint can return are the same addresses layer 2 already returned as hashes, so requesting them adds cost and no people. Hash each phone twice, digits including the country code: Google matches `sha256('+' + digits)`, Meta `sha256(digits)`. LinkedIn audiences match emails only, so phone-only rows go to Google and Meta, not LinkedIn.
 
-Never upload a JSON object string as a hash value.
+LimaData's batch endpoint `limadata_batch_ad_audiences` found slightly fewer people than per-row calls on the same sample (65 versus 67 of 100) but returns richer rows: phone, name and geo hashes beside the email hashes. Offer it when the customer wants more identifiers per matched person, not as the default layer 1.
 
-#### ContactOut hashed identifiers (batch, pool-level)
+#### ContactOut hashed identifiers (layer 2)
 
-`contactout_get_hashed_email_identifiers` converts LinkedIn profile URLs
-directly into hashed email identifiers. It runs beside this ladder rather than
-as a step in it, because it cannot waterfall: the response is an unattributed
-pool, so it can neither skip rows an earlier provider covered nor let a later
-provider skip rows it covered. Run it after L2 LinkedIn repair, on rows that
-have a verified LinkedIn URL and still lack a personal hash.
+It behaves differently from the per-row layers, so handle it carefully:
 
-Filtering the send set that way is the only saving available. In one production
-run where ContactOut went last against the full set, 979 of its 1,691 returned
-hashes were already in the pool, so about 58% of the spend bought nothing new.
+- **Batch only.** Send 5 to 100 unique LinkedIn URLs per call. Fewer than 5 is rejected with HTTP 400, so a remainder under 5 skips straight to layer 3.
+- **The hashes are an unattributed pool.** ContactOut returns a flat `matches.emails` list with no mapping back to the input profiles. Merge them into the audience-level hash pool, never into per-row `email_sha256` cells.
+- **`unmatched` says who missed.** Forward exactly those profiles to layer 3. A partial `matches_found` with no `unmatched` list cannot say who missed: forward none of that batch and count it as missing.
+- **Billing is per matched profile.** Report cost from `matches_found`, never from the hash count; one profile can return several hashes.
+- **A zero-match batch returns HTTP 404** with `No hashed emails found`. That is a normal empty result and is not billed: every profile in it goes on to layer 3.
 
-In this recipe, though, prefer to include rows that already have a hash. About a
-third of what ContactOut returns is a second or third address for a person it
-already matched, measured live at 228 matched profiles returning 313 hashes.
-Extra addresses per person raise the odds a platform matches that person at all,
-which is the whole point of a max-coverage run. Pass
-`includeRowsWithExistingHash` to the hash-pool play. Drop back to the default
-exclusion only when the budget cap bites.
-
-It behaves differently from the per-row hash providers, so treat it separately:
-
-- **Batch only.** Send 5–100 unique LinkedIn URLs per call. Fewer than 5 is
-  rejected with HTTP 400. Chunk the eligible rows and keep chunks at 100.
-- **The result is an unattributed hash pool.** ContactOut returns a flat
-  `matches.emails` list with no mapping back to the input profiles. You cannot
-  tell which hash belongs to which person, so do not write these hashes into
-  per-row `email_sha256` cells. Merge them into the audience-level hash pool.
-- **Billing is per matched profile.** The response includes `matches_found`,
-  the exact number of profiles matched. One matched profile can return several
-  hashes, so `matches.emails.length` overstates it. Report cost from
-  `matches_found`, never from the hash count.
-- **A zero-match chunk returns HTTP 404** with `No hashed emails found`. That
-  is a normal empty result, not a failure. Keep processing the other chunks.
-
-Because the output is pool-level, measure its contribution as net-new unique
-hashes added to the pool after deduping against hashes you already had:
+Measure its contribution as matched profiles plus net-new unique hashes added to the pool:
 
 ```text
 contactout_net_new = |contactout_hashes - existing_pool|
 ```
 
-Report that net-new count and the summed `matches_found`. Do not report
-ContactOut lift as a per-row hit rate.
+For `max_coverage`, a second ContactOut pass over rows that already have a hash can add more addresses for people already covered (about a quarter of what it returns is a second address). That buys match odds, not new people; run it only within the budget cap. `shared/contactout-hash-pool.md` has the trade-off.
 
 ### L4: Raw Personal-Email Waterfall
 
 Run this only when max coverage is requested and the budget cap covers it.
 
-Try raw personal-email providers on rows still missing a personal email hash after the cost-effective hash pass. Do not exclude a row merely because it has a work email hash.
+Try raw personal-email providers on rows still missing an identifier after the L3 waterfall. Do not exclude a row merely because it has a work email hash. ContactOut is not listed: its personal emails are the addresses L3 layer 2 already returned as hashes.
 
 1. LeadMagic personal email
-2. ContactOut pre-check, then paid reveal only for true rows
-3. Wiza
-4. Datagma
-5. Crustdata
-6. Prospeo
-7. FullEnrich
-8. People Data Labs or Deepline native personal-email waterfall
+2. Wiza
+3. Datagma
+4. Crustdata
+5. Prospeo
+6. FullEnrich
+7. People Data Labs or Deepline native personal-email waterfall
 
 Provider output rules:
 
@@ -186,14 +156,14 @@ Provider output rules:
 
 ### L5: Phone Hashes
 
-Do not buy mobile phones by default.
+L3 layer 4 already buys phones for the rows every email layer missed, billed only on a hit. Beyond that, do not buy mobile phones by default.
 
-Use phone hashes only when:
+Add more phone hashes only when:
 
 - phones are already present and permitted; or
-- the user explicitly approves mobile-phone enrichment and the budget cap.
+- the user explicitly approves broader mobile-phone enrichment and the budget cap.
 
-Normalize phones consistently before hashing. Report phone-derived lift separately from email-derived lift.
+Hash each phone twice from its digits including the country code: Google `sha256('+' + digits)`, Meta `sha256(digits)`. LinkedIn ignores phones. Report phone-derived lift separately from email-derived lift.
 
 ### L6: Upload Variants
 
@@ -201,7 +171,7 @@ Create separate upload objects:
 
 - baseline work identifiers
 - baseline plus existing personal hashes
-- baseline plus Aviato/LimaData personal hashes
+- baseline plus the L3 waterfall identifiers
 - baseline plus max-coverage personal-email fallback
 - phone-hash variant if used
 - geo or account-tier cuts when relevant

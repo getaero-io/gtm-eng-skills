@@ -1,14 +1,22 @@
 # Google Calendar Availability
 
 Personal calls use the connected Google account. A team call selects a named
-Google Workspace approval with `connection: 'example.com'` and supplies work
-emails from that domain. Use `get_workspace_free_busy` for per-person results,
-`get_free_busy` for combined intervals, or `query_free_busy` for Google's
-calendar-keyed response. Pass 1–50 emails and a time window up to 14 days.
+Google Workspace approval with `connection: 'example.com'` and supplies 1–50
+primary work emails from that domain in `calendarIds`. Use
+`get_workspace_free_busy` for per-person results and verify known availability
+before publishing a Play that books meetings. The legacy `get_free_busy`
+tool reads combined intervals for `primary` and shared secondary calendar IDs
+ending in `@group.calendar.google.com`. Both take a window of up to 14 days.
 
 A known result with no busy intervals is free. Unknown means access or the
 provider check failed; never treat it as free. Teams and email lists are Play
 inputs, supplied directly or retrieved from a CRM.
+
+`list_workspace_calendars` uses the named Workspace approval and `userEmail`
+to list calendars visible to that account within its Google Workspace. Enable
+the separate List calendars scope in the connection first. Read `items` for
+calendar names and IDs, and pass `nextPageToken` back as `pageToken` for the
+next page. Workspace free/busy checks take primary work emails.
 
 For booking, the admin must also approve Calendar events owned access and
 verify it in the connection's Enable booking flow. Use

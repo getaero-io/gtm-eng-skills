@@ -1,0 +1,25 @@
+{
+  "title": "Deepline Revenue Factory",
+  "documents": {
+    "SKILL.md": {
+      "kind": "entrypoint",
+      "title": "Deepline Revenue Factory",
+      "tags": ["outcomes", "revenue", "check-in", "integrations"],
+      "providers": []
+    }
+  },
+  "prefixes": {
+    "references/": {
+      "kind": "reference",
+      "title": "Revenue Factory Reference",
+      "tags": ["outcomes", "revenue"],
+      "providers": []
+    }
+  },
+  "default_document": {
+    "kind": "reference",
+    "title": "Revenue Factory Reference",
+    "tags": ["outcomes"],
+    "providers": []
+  }
+}

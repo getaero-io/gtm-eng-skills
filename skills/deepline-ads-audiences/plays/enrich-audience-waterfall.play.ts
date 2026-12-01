@@ -1,30 +1,43 @@
 import deepline from 'deepline';
+import { normalizeEmail, normalizeSha256 } from './shared/audience-hash';
 import {
-  emailHashes,
-  normalizeEmail,
-  normalizeSha256,
-} from './shared/audience-hash';
+  chunkContactOutProfiles,
+  isProviderAttemptError,
+  linkedinProfileKey,
+  readContactOutBatch,
+  readPersonalEmailHashes,
+  readPhoneHashes,
+  readProviderHashes,
+} from './shared/provider-responses';
 
 /**
- * Personal-identifier waterfall for paid-ads audiences.
+ * Identifier waterfall for paid-ads audiences, cheapest layer first.
  *
  * The rule that makes this a waterfall rather than a fan-out: each layer runs
- * only on rows that still have no usable hash. A row covered by an earlier,
- * cheaper layer is never sent to a later, dearer one.
+ * only on rows every earlier layer missed. Skipping that rule is expensive in a
+ * way that looks fine in the logs, because every call still returns 200.
  *
- * Skipping that rule is expensive in a way that looks fine in the logs. Every
- * call still returns 200, so the run reads as healthy while paying several
- * providers for the same person.
+ * For a row with a LinkedIn URL:
+ * 1. LimaData `limadata_find_audience_identifiers`, per row.
+ * 2. ContactOut `contactout_get_hashed_email_identifiers`, in batches of
+ *    5-100 over LimaData misses. The hashes are an unattributed pool, but the
+ *    `unmatched` list says exactly which profiles missed, so only those go on.
+ * 3. Aviato `aviato_pull_email_hash`, per row. Billed per request, hit or miss.
+ * 4. ContactOut `contactout_linkedin_contact_info`, phones only
+ *    (`email_type: 'none'`), per row. Billed only when a phone comes back.
+ *    Phones are hashed per platform: Google `+digits`, Meta bare digits.
+ *    LinkedIn audiences match emails only, so a phone-only row reaches Google
+ *    and Meta but not LinkedIn.
+ * 5. Optional: LeadMagic raw personal email, for rows every layer above missed.
  *
- * ContactOut is the deliberate exception. Its response is an unattributed pool
- * of hashes with no mapping back to input rows, so it cannot skip rows another
- * provider covered and later providers cannot skip rows it covered. It runs as
- * a bulk pass over everyone with a LinkedIn URL. See
- * shared/contactout-hash-pool.md.
+ * A row with only a work email still gets the layers that take an email
+ * (LimaData and Aviato). The ContactOut layers and LeadMagic need a LinkedIn
+ * URL, so they skip it.
+ *
+ * For a LinkedIn-URL list that should go straight to an audience, the
+ * maintained prebuilt `prebuilt/linkedin-to-ads-audience` runs this same order
+ * and uploads. Use this template when the rows need custom handling.
  */
-
-const CONTACTOUT_MAX_BATCH = 100;
-const CONTACTOUT_MIN_BATCH = 5;
 
 type SourceRow = {
   external_id?: string;
@@ -46,28 +59,24 @@ type SourceRow = {
   limadata_hash?: string;
 };
 
+type HashSource =
+  | 'source_csv'
+  | 'limadata'
+  | 'contactout_pool'
+  | 'aviato'
+  | 'contactout_phone'
+  | 'leadmagic_personal_email';
+
 type EnrichedRow = SourceRow & {
+  /** First per-row email hash, for lineage. Every hash bought goes in the pool. */
   personal_hash: string | null;
-  hash_source: string | null;
+  phone_google: string | null;
+  phone_meta: string | null;
+  /** The layer that covered this row, or null while it is still missing. */
+  hash_source: HashSource | null;
+  /** Known missed by every layer through ContactOut hashes, so the per-row fallback layers may try it. */
+  needs_fallback: boolean;
 };
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object'
-    ? (value as Record<string, unknown>)
-    : {};
-}
-
-/** deepline.tools.execute returns a wrapper; the complete provider response sits under toolResponse.rawV2. */
-function providerData(result: unknown): Record<string, unknown> {
-  const toolResponse = asRecord(asRecord(result).toolResponse);
-  if (!Object.prototype.hasOwnProperty.call(toolResponse, 'rawV2')) {
-    throw new Error(
-      'Tool response has no rawV2; upgrade the SDK and rebundle this Play.',
-    );
-  }
-  const response = asRecord(toolResponse.rawV2);
-  return toolResponse.view === 'data' ? asRecord(response.data) : response;
-}
 
 /**
  * Any personal hash this row already carries, from any earlier layer.
@@ -118,148 +127,179 @@ function readLinkedInUrl(row: SourceRow): string | null {
   return `${parsed.origin}${parsed.pathname.replace(/\/+$/, '')}`;
 }
 
-/**
- * Every hash a provider returned, not just the first.
- *
- * Aviato returns `hashedEmails[]` and LimaData returns `hashed_emails[]`, one
- * entry per address it knows for that person. The call is already paid for, so
- * taking only the first discards coverage that costs nothing more to keep. A
- * person with several personal addresses gets several chances to match.
- */
-function readProviderHashes(result: unknown): string[] {
-  const body = providerData(result);
-  const data = asRecord(body.data ?? body);
-  const found: string[] = [];
-  const collectProviderHash = (value: unknown) => {
-    const hash = normalizeSha256(value);
-    if (hash && !found.includes(hash)) found.push(hash);
-  };
-
-  for (const candidate of [
-    data.hashed_email,
-    data.normalized_hash,
-    data.hash,
-    data.sha256,
-    asRecord(data.matched_result).hash,
-  ]) {
-    collectProviderHash(candidate);
+/** The plain row, without the tool envelopes a dataset stage adds. */
+function plainRow(row: EnrichedRow): EnrichedRow {
+  const copy = { ...row } as EnrichedRow & Record<string, unknown>;
+  for (const key of Object.keys(copy)) {
+    if (key.endsWith('_result')) delete copy[key];
   }
-  if (Array.isArray(data.hashedEmails)) {
-    for (const entry of data.hashedEmails) collectProviderHash(entry);
-  }
-  if (Array.isArray(data.hashed_emails)) {
-    for (const entry of data.hashed_emails) {
-      const record = asRecord(entry);
-      collectProviderHash(record.normalized_hash ?? record.hash ?? entry);
-    }
-  }
-  return found;
-}
-
-/** First hash only, for deciding whether a layer covered a row. */
-function readProviderHash(result: unknown): string | null {
-  return readProviderHashes(result)[0] ?? null;
-}
-
-/**
- * Pull a raw personal email and hash it once.
- *
- * Only fields explicitly typed as personal count. An untyped trailing email can
- * be a work address, and uploading one as a personal hash quietly pollutes the
- * audience with an identifier the platform already failed to match.
- */
-function readPersonalEmailHashes(result: unknown): string[] {
-  const body = providerData(result);
-  const data = asRecord(body.data ?? body);
-  const found: string[] = [];
-  // Google matches the canonical Gmail form (dots and +tag removed), Meta the
-  // literal form, so a raw Gmail address contributes both digests.
-  const collectPersonalEmailHash = (value: unknown) => {
-    for (const hash of emailHashes(value)) {
-      if (!found.includes(hash)) found.push(hash);
-    }
-  };
-
-  collectPersonalEmailHash(data.personal_email);
-  collectPersonalEmailHash(data.first_personal_email);
-  if (Array.isArray(data.personal_emails)) {
-    for (const entry of data.personal_emails) collectPersonalEmailHash(entry);
-  }
-  return found;
-}
-
-function readPersonalEmailHash(result: unknown): string | null {
-  return readPersonalEmailHashes(result)[0] ?? null;
-}
-
-function chunkProfiles(profiles: string[]): string[][] {
-  const chunks: string[][] = [];
-  for (let i = 0; i < profiles.length; i += CONTACTOUT_MAX_BATCH) {
-    chunks.push(profiles.slice(i, i + CONTACTOUT_MAX_BATCH));
-  }
-  // ContactOut rejects a call with fewer than 5 profiles, so a short tail chunk
-  // borrows from the one before it rather than failing the batch.
-  if (chunks.length > 1) {
-    const last = chunks[chunks.length - 1];
-    if (last.length < CONTACTOUT_MIN_BATCH) {
-      const previous = chunks[chunks.length - 2];
-      const needed = CONTACTOUT_MIN_BATCH - last.length;
-      chunks[chunks.length - 1] = [
-        ...previous.splice(previous.length - needed, needed),
-        ...last,
-      ];
-    }
-  }
-  return chunks;
+  return copy;
 }
 
 export const config = {
   compatibility: { authoringContract: 'explicit-freshness' },
   name: 'ads-audience-enrich-waterfall',
   description:
-    'Enrich a contact list for paid ads audiences: cheap hash layers first, each running only on rows still missing a hash, with ContactOut as a bulk pass over everyone with a LinkedIn URL.',
+    'Enrich a contact list for paid ads audiences, cheapest layer first, each layer only on rows every earlier layer missed: LimaData hashes, ContactOut hashed identifiers in batches, Aviato hashes, then ContactOut phones.',
 };
 
 export default async function (input: {
   file: string;
-  /** Buy raw personal emails for rows the hash layers missed. Costs more per row. */
+  /** Run the Aviato layer. On by default; Aviato bills every request, hit or miss. */
+  includeAviato?: boolean;
+  /** Buy raw personal emails for rows every identifier layer missed. Costs more per row. */
   includeRawEmailFallback?: boolean;
-  /** Run the ContactOut bulk pass. Needs LinkedIn URLs. */
-  includeContactOut?: boolean;
-  /** Send already-covered rows to ContactOut too, for max coverage. */
-  contactOutIncludeCoveredRows?: boolean;
 }) {
   const dataset = await deepline.csv<SourceRow>(input.file);
   const sourceRows = await dataset.materialize();
 
-  const rows: EnrichedRow[] = sourceRows.map((row) => {
+  const pool = new Set<string>();
+  const phonePoolGoogle = new Set<string>();
+  const phonePoolMeta = new Set<string>();
+
+  let rows: EnrichedRow[] = sourceRows.map((row) => {
     const hash = existingHash(row);
+    if (hash) pool.add(hash);
     return {
       ...row,
       personal_hash: hash,
+      phone_google: null,
+      phone_meta: null,
       hash_source: hash ? 'source_csv' : null,
+      needs_fallback: false,
     };
   });
 
-  const stats: Array<{
-    layer: string;
-    attempted: number;
-    hits: number;
-    skipped_already_covered: number;
-  }> = [];
-
+  // --- Layer 1: LimaData, per row -----------------------------------------
   // Each layer is a dataset column with runIf, so the runtime maps rows in
-  // parallel instead of a serial per-row loop, and runIf is what makes this a
-  // waterfall: a row already carrying a hash is skipped without a provider
-  // call. A serial loop over a few thousand rows would also be thousands of
-  // sequential round trips.
-  const enriched = await deepline
+  // parallel, and runIf is what makes this a waterfall: a covered row is
+  // skipped without a provider call.
+  const limaStage = await deepline
     .dataset('audience_rows', rows)
+    .withColumn('limadata_result', {
+      // LimaData accepts linkedin_url and work_email only.
+      runIf: (row) =>
+        !row.hash_source &&
+        Boolean(readLinkedInUrl(row) || normalizeEmail(row.work_email)),
+      run: ({ row, ctx: rowCtx }) => {
+        const linkedinUrl = readLinkedInUrl(row);
+        const workEmail = normalizeEmail(row.work_email);
+        return rowCtx.tools.execute({
+          staleAfterSeconds: 0,
+          id: 'limadata_hash',
+          tool: 'limadata_find_audience_identifiers',
+          input: {
+            ...(linkedinUrl ? { linkedin_url: linkedinUrl } : {}),
+            ...(workEmail ? { work_email: workEmail } : {}),
+          } as never,
+          description: 'Find hashed personal emails for one contact',
+        });
+      },
+    })
+    .run({ description: 'LimaData hashed personal emails, per row' });
+
+  const limaRows = (await limaStage.materialize()) as unknown as Array<
+    EnrichedRow & { limadata_result?: unknown }
+  >;
+  let limaAttempted = 0;
+  let limaHits = 0;
+  rows = limaRows.map((row) => {
+    const next = plainRow(row);
+    if (row.limadata_result === null || row.limadata_result === undefined) {
+      return next;
+    }
+    limaAttempted += 1;
+    const hashes = readProviderHashes(row.limadata_result);
+    for (const hash of hashes) pool.add(hash);
+    if (hashes.length > 0) {
+      limaHits += 1;
+      next.personal_hash = hashes[0];
+      next.hash_source = 'limadata';
+    }
+    return next;
+  });
+
+  // --- Layer 2: ContactOut hashed identifiers, batches of 5-100 -----------
+  const profiles: string[] = [];
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const url = readLinkedInUrl(row);
+    const key = linkedinProfileKey(url);
+    if (row.hash_source || !url || !key || seen.has(key)) continue;
+    seen.add(key);
+    profiles.push(url);
+  }
+
+  const chunks = chunkContactOutProfiles(profiles);
+  const contactOutSent = chunks.length > 0 ? profiles.length : 0;
+  // Below the 5-profile floor nothing is sent, so every profile is a known
+  // miss and goes on to the per-row layers.
+  const missedKeys = new Set<string>(
+    chunks.length === 0
+      ? profiles.map((url) => linkedinProfileKey(url) ?? '')
+      : [],
+  );
+  const unattributedKeys = new Set<string>();
+  const poolBeforeContactOut = new Set(pool);
+  const contactOutHashes = new Set<string>();
+  let contactOutMatched = 0;
+  let contactOutBatchesFailed = 0;
+  for (const chunk of chunks) {
+    let result: unknown;
+    try {
+      result = await deepline.tools.execute({
+        staleAfterSeconds: 0,
+        id: 'contactout_hashes',
+        tool: 'contactout_get_hashed_email_identifiers',
+        input: { profiles: chunk } as never,
+        description: 'Hash a batch of LinkedIn profiles into email identifiers',
+      });
+    } catch (error: unknown) {
+      // ContactOut rejects a whole batch over one profile it dislikes (seen
+      // live: "The profiles.10 must be a valid LinkedIn profile URL"). That is
+      // the provider's failure on this batch, so every profile in it is a
+      // known miss and goes on to the per-row layers. Anything not attributed
+      // to the provider stays loud.
+      if (!isProviderAttemptError(error)) throw error;
+      contactOutBatchesFailed += 1;
+      for (const url of chunk) missedKeys.add(linkedinProfileKey(url)!);
+      continue;
+    }
+    const batch = readContactOutBatch(chunk, result);
+    for (const hash of batch.hashes) contactOutHashes.add(hash);
+    contactOutMatched += batch.matchesFound;
+    const missed = batch.missed;
+    if (missed === null) {
+      for (const url of chunk) unattributedKeys.add(linkedinProfileKey(url)!);
+    } else {
+      for (const url of missed) missedKeys.add(linkedinProfileKey(url)!);
+    }
+  }
+  for (const hash of contactOutHashes) pool.add(hash);
+
+  for (const row of rows) {
+    if (row.hash_source) continue;
+    const key = linkedinProfileKey(readLinkedInUrl(row));
+    if (key) {
+      if (missedKeys.has(key)) row.needs_fallback = true;
+      // A partial batch without `unmatched` cannot say who missed. Those rows
+      // are neither forwarded nor counted as covered.
+      else if (!unattributedKeys.has(key)) row.hash_source = 'contactout_pool';
+    } else if (!key && normalizeEmail(row.work_email)) {
+      // No LinkedIn URL: the ContactOut layers cannot take it, but Aviato can.
+      row.needs_fallback = true;
+    }
+  }
+
+  // --- Layers 3-5: Aviato, ContactOut phones, LeadMagic, per row ----------
+  const fallbackStage = await deepline
+    .dataset('audience_fallback_rows', rows)
     .withColumn('aviato_result', {
       // Aviato takes identifier fields only and is additionalProperties:false,
       // so name and domain cannot be sent. Seed with a LinkedIn URL or an email.
       runIf: (row) =>
-        !row.personal_hash &&
+        input.includeAviato !== false &&
+        row.needs_fallback &&
         Boolean(readLinkedInUrl(row) || normalizeEmail(row.work_email)),
       run: ({ row, ctx: rowCtx }) => {
         const linkedinUrl = readLinkedInUrl(row);
@@ -275,36 +315,40 @@ export default async function (input: {
         });
       },
     })
-    .withColumn('limadata_result', {
-      // LimaData accepts linkedin_url and work_email only.
+    .withColumn('contactout_phone_result', {
       runIf: (row) =>
-        !row.personal_hash &&
-        !readProviderHash((row as Record<string, unknown>).aviato_result) &&
-        Boolean(readLinkedInUrl(row) || normalizeEmail(row.work_email)),
-      run: ({ row, ctx: rowCtx }) => {
-        const linkedinUrl = readLinkedInUrl(row);
-        const workEmail = normalizeEmail(row.work_email);
-        return rowCtx.tools.execute({
+        row.needs_fallback &&
+        Boolean(readLinkedInUrl(row)) &&
+        readProviderHashes((row as Record<string, unknown>).aviato_result)
+          .length === 0,
+      run: ({ row, ctx: rowCtx }) =>
+        rowCtx.tools.execute({
           staleAfterSeconds: 0,
-          id: 'limadata_hash',
-          tool: 'limadata_find_audience_identifiers',
+          id: 'contactout_phone',
+          tool: 'contactout_linkedin_contact_info',
+          // Phones only: 'none' returns no email and spends no email credit,
+          // so only a returned phone bills.
           input: {
-            ...(linkedinUrl ? { linkedin_url: linkedinUrl } : {}),
-            ...(workEmail ? { work_email: workEmail } : {}),
+            profile: readLinkedInUrl(row),
+            email_type: 'none',
+            include_phone: true,
           } as never,
-          description: 'Find hashed audience identifiers for one contact',
-        });
-      },
+          description: 'Find phones for one LinkedIn profile',
+        }),
     })
     .withColumn('leadmagic_result', {
-      // The dearest layer, so it is opt-in and only sees rows the hash layers
-      // missed. LeadMagic takes exactly one required field, profile_url.
-      runIf: (row) =>
-        Boolean(input.includeRawEmailFallback) &&
-        !row.personal_hash &&
-        !readProviderHash((row as Record<string, unknown>).aviato_result) &&
-        !readProviderHash((row as Record<string, unknown>).limadata_result) &&
-        Boolean(readLinkedInUrl(row)),
+      // The dearest layer, so it is opt-in and only sees rows every layer
+      // above missed. LeadMagic takes exactly one required field, profile_url.
+      runIf: (row) => {
+        const record = row as Record<string, unknown>;
+        return (
+          Boolean(input.includeRawEmailFallback) &&
+          row.needs_fallback &&
+          Boolean(readLinkedInUrl(row)) &&
+          readProviderHashes(record.aviato_result).length === 0 &&
+          readPhoneHashes(record.contactout_phone_result).length === 0
+        );
+      },
       run: ({ row, ctx: rowCtx }) =>
         rowCtx.tools.execute({
           staleAfterSeconds: 0,
@@ -314,164 +358,116 @@ export default async function (input: {
           description: 'Find a raw personal email for one contact',
         }),
     })
-    .run({
-      description: 'Personal-identifier waterfall, cheapest layer first',
-    });
+    .run({ description: 'Per-row fallback layers for rows still missing' });
 
-  const enrichedRows = await enriched.materialize();
-
-  // Fold each layer's result into the row, cheapest source winning.
-  for (const row of enrichedRows as unknown as Array<
-    EnrichedRow & Record<string, unknown>
-  >) {
-    if (row.personal_hash) continue;
-    const aviato = readProviderHash(row.aviato_result);
-    if (aviato) {
-      row.personal_hash = aviato;
-      row.hash_source = 'aviato';
-      continue;
-    }
-    const lima = readProviderHash(row.limadata_result);
-    if (lima) {
-      row.personal_hash = lima;
-      row.hash_source = 'limadata';
-      continue;
-    }
-    const leadmagic = readPersonalEmailHash(row.leadmagic_result);
-    if (leadmagic) {
-      row.personal_hash = leadmagic;
-      row.hash_source = 'leadmagic_personal_email';
-    }
-  }
-
-  const layerRows = enrichedRows as unknown as Array<
+  const fallbackRows = (await fallbackStage.materialize()) as unknown as Array<
     EnrichedRow & Record<string, unknown>
   >;
-  for (const [layer, column] of [
-    ['aviato_hash', 'aviato_result'],
-    ['limadata_hash', 'limadata_result'],
-    ['leadmagic_personal_email', 'leadmagic_result'],
-  ] as const) {
-    const attempted = layerRows.filter(
-      (row) => row[column] !== null && row[column] !== undefined,
-    ).length;
-    const hits = layerRows.filter(
-      (row) => row.hash_source === layer.replace('_hash', ''),
-    ).length;
-    stats.push({
-      layer,
-      attempted,
-      hits,
-      skipped_already_covered: layerRows.length - attempted,
-    });
-  }
-
-  rows.length = 0;
-  rows.push(...(layerRows as unknown as EnrichedRow[]));
-
-  // --- ContactOut: bulk pass, not a waterfall step -----------------------
-  // Deliberately not filtered on coverage by default. The response is an
-  // unattributed pool, so its hashes join the audience-level pool rather than
-  // per-row cells, and it is recommended for everyone with a LinkedIn URL.
-  const contactOutHashes = new Set<string>();
-  let contactOutMatched = 0;
-  let contactOutSent = 0;
-  if (input.includeContactOut) {
-    const seen = new Set<string>();
-    const profiles: string[] = [];
-    for (const row of rows) {
-      const url = readLinkedInUrl(row);
-      if (!url) continue;
-      if (
-        !input.contactOutIncludeCoveredRows &&
-        row.hash_source === 'source_csv'
-      ) {
-        // Rows that arrived already hashed are the one cheap exclusion: they
-        // were covered before this run started. Rows covered by a layer above
-        // still go, because ContactOut often returns a second address for a
-        // person another provider already matched.
-        continue;
-      }
-      const key = url.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      profiles.push(url);
+  const counts = {
+    aviato: { attempted: 0, hits: 0 },
+    contactout_phone: { attempted: 0, hits: 0 },
+    leadmagic_personal_email: { attempted: 0, hits: 0 },
+  };
+  rows = fallbackRows.map((row) => {
+    const next = plainRow(row);
+    const attempted = (value: unknown) => value !== null && value !== undefined;
+    if (attempted(row.aviato_result)) counts.aviato.attempted += 1;
+    if (attempted(row.contactout_phone_result)) {
+      counts.contactout_phone.attempted += 1;
+    }
+    if (attempted(row.leadmagic_result)) {
+      counts.leadmagic_personal_email.attempted += 1;
     }
 
-    if (profiles.length >= CONTACTOUT_MIN_BATCH) {
-      contactOutSent = profiles.length;
-      for (const chunk of chunkProfiles(profiles)) {
-        const result = await deepline.tools.execute({
-          staleAfterSeconds: 0,
-          id: 'contactout_hashes',
-          tool: 'contactout_get_hashed_email_identifiers',
-          input: { profiles: chunk } as never,
-          description:
-            'Hash a batch of LinkedIn profiles into email identifiers',
-        });
-        const body = providerData(result);
-        const emails = asRecord(body.matches).emails;
-        if (Array.isArray(emails)) {
-          for (const value of emails) {
-            const hash = normalizeSha256(value);
-            if (hash) contactOutHashes.add(hash);
-          }
-        }
-        const found = asRecord(body).matches_found;
-        if (typeof found === 'number' && Number.isInteger(found) && found > 0) {
-          contactOutMatched += found;
-        }
-      }
+    const aviato = readProviderHashes(row.aviato_result);
+    const phones = readPhoneHashes(row.contactout_phone_result);
+    // Raw personal emails are hashed here once and never returned.
+    const leadmagic = readPersonalEmailHashes(row.leadmagic_result);
+    for (const hash of [...aviato, ...leadmagic]) pool.add(hash);
+    for (const phone of phones) {
+      phonePoolGoogle.add(phone.google);
+      phonePoolMeta.add(phone.meta);
     }
-  }
 
-  const perRowHashes = rows
-    .map((row) => row.personal_hash)
-    .filter((hash): hash is string => Boolean(hash));
-  const pool = new Set(perRowHashes);
-
-  // Providers often return several addresses for one person. The row keeps
-  // one hash for lineage, but every hash bought belongs in the audience pool:
-  // more addresses per person means more chances a platform matches them, and
-  // these cost nothing beyond the call already made.
-  for (const row of layerRows) {
-    for (const extra of [
-      ...readProviderHashes(row.aviato_result),
-      ...readProviderHashes(row.limadata_result),
-      ...readPersonalEmailHashes(row.leadmagic_result),
-    ]) {
-      pool.add(extra);
+    if (aviato.length > 0) {
+      counts.aviato.hits += 1;
+      next.personal_hash = aviato[0];
+      next.hash_source = 'aviato';
+    } else if (phones.length > 0) {
+      counts.contactout_phone.hits += 1;
+      next.phone_google = phones[0].google;
+      next.phone_meta = phones[0].meta;
+      next.hash_source = 'contactout_phone';
+    } else if (leadmagic.length > 0) {
+      counts.leadmagic_personal_email.hits += 1;
+      next.personal_hash = leadmagic[0];
+      next.hash_source = 'leadmagic_personal_email';
     }
-  }
+    return next;
+  });
+
   const contactOutNetNew = [...contactOutHashes].filter(
-    (hash) => !pool.has(hash),
+    (hash) => !poolBeforeContactOut.has(hash),
   );
-  for (const hash of contactOutHashes) pool.add(hash);
+  const rowsWithHash = rows.filter((row) => row.personal_hash).length;
+  const rowsCovered = rows.filter((row) => row.hash_source).length;
+  const layer = (name: string, attempted: number, hits: number) => ({
+    layer: name,
+    attempted,
+    hits,
+    skipped_already_covered: rows.length - attempted,
+  });
 
   return {
     source_rows: rows.length,
-    rows_with_hash: perRowHashes.length,
-    rows_still_missing: rows.length - perRowHashes.length,
-    layers: stats,
+    rows_with_hash: rowsWithHash,
+    rows_covered: rowsCovered,
+    rows_still_missing: rows.length - rowsCovered,
+    layers: [
+      layer('limadata', limaAttempted, limaHits),
+      layer('contactout_hashes', contactOutSent, contactOutMatched),
+      layer('aviato', counts.aviato.attempted, counts.aviato.hits),
+      layer(
+        'contactout_phone',
+        counts.contactout_phone.attempted,
+        counts.contactout_phone.hits,
+      ),
+      layer(
+        'leadmagic_personal_email',
+        counts.leadmagic_personal_email.attempted,
+        counts.leadmagic_personal_email.hits,
+      ),
+    ],
     contactout: {
       profiles_sent: contactOutSent,
       matched_profiles: contactOutMatched,
+      // Billing reads matched_profiles. hashes_returned is larger whenever a
+      // profile resolves to more than one address.
       hashes_returned: contactOutHashes.size,
       net_new_hashes: contactOutNetNew.length,
+      profiles_forwarded: missedKeys.size,
+      profiles_unattributed: unattributedKeys.size,
+      batches_failed: contactOutBatchesFailed,
     },
     audience_hash_pool_size: pool.size,
     // Slim, hash-only rows. The dataset carries a full tool envelope per
-    // provider per row, and the LeadMagic envelope holds the raw personal
-    // email this play otherwise only ever hashes. Returning those rows
-    // verbatim would leak purchased personal emails into the play output and
-    // could also cross the output-size ceiling on a few thousand rows.
+    // provider per row, and the LeadMagic and ContactOut envelopes hold raw
+    // personal data this play otherwise only ever hashes. Returning those rows
+    // verbatim would leak it into the play output and could also cross the
+    // output-size ceiling on a few thousand rows.
     enriched_rows: rows.map((row) => ({
       external_id: row.external_id ?? null,
       company_domain: row.company_domain ?? null,
       person_linkedin_url: readLinkedInUrl(row),
       personal_hash: row.personal_hash,
+      phone_google: row.phone_google,
+      phone_meta: row.phone_meta,
       hash_source: row.hash_source,
     })),
+    // Every email hash bought, including ContactOut's unattributed pool.
     audience_hash_pool: [...pool],
+    // Phone hashes per platform; one digest cannot serve both.
+    audience_phone_pool_google: [...phonePoolGoogle],
+    audience_phone_pool_meta: [...phonePoolMeta],
   };
 }

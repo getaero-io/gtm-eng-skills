@@ -67,6 +67,12 @@
         "account-scoring"
       ],
       "providers": []
+    },
+    "references/play-diagram-quality.md": {
+      "kind": "reference",
+      "title": "Writing Inspectable Plays",
+      "tags": ["plays", "authoring", "diagram", "quality", "validation"],
+      "providers": []
     }
   },
   "prefixes": {

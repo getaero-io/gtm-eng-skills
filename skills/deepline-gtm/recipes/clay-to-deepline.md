@@ -49,7 +49,7 @@ node $S selftest                                 # Clay-semantics assertions, no
 ```
 
 - Add `--tables t_a,t_b` to `export` for a subset of tables.
-- Run `compile` and `check` from a folder pinned to the target Deepline workspace.
+- Run `compile` and `check` from a folder pinned to the target Deepline org.
   `compile` reads tool schemas with `deepline describe`. `check` validates credentials there.
 - `import` and `export` can write to the same `<dir>`. The tables add up.
 - No command in this list runs a paid Deepline call. `sample` only writes a play.

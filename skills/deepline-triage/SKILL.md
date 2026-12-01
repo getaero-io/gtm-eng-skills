@@ -23,7 +23,7 @@ is outside this workflow.
 ## 1. Find the failing work
 
 Use the supplied Play, run, error, notification link, and time window. When no
-Play is named, inspect all workspace-owned Plays and their recent runs, stating
+Play is named, inspect all org-owned Plays and their recent runs, stating
 the chosen window and coverage. Include completed runs with failed rows or
 incorrect output. Group recurring symptoms, and distinguish confirmed failures
 from inaccessible history, intentional waits, or an absence of recent runs.

@@ -1,6 +1,6 @@
 # Final report contract
 
-Deliver one Markdown report per workspace. If publishing to Notion, put the same content on one page. Combine the findings, scoring rules, runnable Play and evaluation results so the reader can decide what to do without opening another report. Link supporting files at the end.
+Deliver one Markdown report per org. If publishing to Notion, put the same content on one page. Combine the findings, scoring rules, runnable Play and evaluation results so the reader can decide what to do without opening another report. Link supporting files at the end.
 
 Lead with the recommendation and its limits. Use plain language, short explanations and tables for comparisons. State the actual completion state: `research_only`, `replay_only`, `exploratory_end_to_end` or `validated_for_named_use_case`. Keep all five sections; mark unfinished work as not run or unavailable with the reason and next step. A polished enrichment sample is not a completed scoring evaluation.
 

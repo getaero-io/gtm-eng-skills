@@ -1,5 +1,11 @@
 Use `ai_inference` for plain text or structured-output model calls with no tool use.
 
+Use `ai_decision` (tool ID `ai_evaluate`) for decision models such as
+`typesafe-ai/jev`: classify, route, filter, match or score a record with typed
+yes/no, choice or score questions. It returns answer probabilities rather than
+text. Only gateway models of type `evaluation` work with it;
+`deepline describe ai_decision` explains how to choose one.
+
 Model IDs are case-sensitive. Use the exact `id` string from the live
 [AI Gateway model catalog](https://ai-gateway.vercel.sh/v1/models); the current
 Deepline default is `openai/gpt-5.6-luna`. The `describe` CLI also shows
@@ -22,7 +28,7 @@ not a partial successful result.
 For inference and `deeplineagent`, read `toolResponse.rawV2.result.text` for
 text, `toolResponse.rawV2.result.object` for optional structured data, and
 `toolResponse.rawV2.extracted_json` for the compatibility JSON field. For
-`ai_evaluate`, use `toolResponse.rawV2.result.answers` and
+`ai_decision`, use `toolResponse.rawV2.result.answers` and
 `toolResponse.rawV2.extracted_json`.
 
 Use `deeplineagent` when the task benefits from streaming output and tool use across the current whitelist: `serper_google_search`, `exa_search`, `firecrawl_scrape`, `firecrawl_map`, `firecrawl_crawl`, and `bash`.

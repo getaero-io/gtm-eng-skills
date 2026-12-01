@@ -62,7 +62,7 @@ That dashboard does not use `AERO_DB.ANALYTICS*` dbt/transformed models. If you 
 
 `snowflake_get_semantic_layer` and `snowflake_run_semantic_query` are Deepline tool IDs invoked with `deepline run <tool-id> --input '{...}'`; do not search for MCP/deferred tool names first.
 
-1. **Confirm workspace context.** If the result depends on customer setup, run `deepline auth status` to see which workspace receives the query.
+1. **Confirm org context.** If the result depends on customer setup, run `deepline auth status` to see which org receives the query.
 2. **Inspect the semantic layer.** Run `deepline run snowflake_get_semantic_layer --input '{"includeYaml": false}'` for a quick table list (`data.tables`), and `{"includeYaml": true}` when choosing exact metrics, dimensions, or filters.
 3. **Map the user's words to semantic objects.** Choose one semantic `table_name`, named `metrics`, named `dimensions` or `time_dimensions`, and named `filters` from the YAML. Do not invent them.
 4. **Pilot the smallest useful query.** One metric and a low `rowLimit`, for example `{"type": "metrics", "params": {"table_name": "OPPORTUNITY", "metrics": ["num_opportunities"]}, "rowLimit": 1}`; expand after it succeeds. This cheaply catches missing credentials, missing semantic objects, and warehouse schema drift.
@@ -73,7 +73,7 @@ That dashboard does not use `AERO_DB.ANALYTICS*` dbt/transformed models. If you 
 
 For a customer metric question where the semantic table is knowable from the wording, use this exact CLI path. Do not call ToolSearch, look for MCP tools, or write raw SQL first.
 
-1. Confirm the workspace: `deepline auth status`.
+1. Confirm the org: `deepline auth status`.
 2. Save the semantic layer and extract its YAML from `data.yaml`:
 
    ```bash
@@ -162,8 +162,8 @@ Filters:
 
 | Error pattern                               | Meaning                                                                                               | Response                                                                                    |
 | ------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `SNOWFLAKE_CREDENTIALS_REQUIRED`            | Workspace has no Snowflake credentials                                                                | Ask user to connect Snowflake; do not retry different payloads                              |
-| "No Snowflake semantic layer is configured" | No saved layer for this workspace                                                                     | Ask for/upload semantic layer before querying                                               |
+| `SNOWFLAKE_CREDENTIALS_REQUIRED`            | Org has no Snowflake credentials                                                                      | Ask user to connect Snowflake; do not retry different payloads                              |
+| "No Snowflake semantic layer is configured" | No saved layer for this org                                                                           | Ask for/upload semantic layer before querying                                               |
 | "table not found" in renderer               | `table_name` is not a semantic table                                                                  | Re-read YAML and use a table under `tables:`                                                |
 | "metric/dimension/filter not found"         | Payload invented or misspelled a semantic object                                                      | Re-read YAML; use canonical names                                                           |
 | SQL compilation `invalid identifier`        | Rendered SQL references a column missing from the active Snowflake schema, or a renderer exposure bug | Show the rendered SQL/error; compare with raw SQL only after preserving the semantic intent |

@@ -6,7 +6,7 @@ These nine TypeScript Plays read records, prepare proposals, or grade evidence. 
 
 Follow the safety rule in SKILL.md. Local file input is uploaded for cloud execution. Obtain approval for that transfer, execution scope, and any charges first.
 
-1. Select the approved Deepline workspace.
+1. Select the approved Deepline org.
 2. Run `bun install --frozen-lockfile` in this folder.
 3. Check the selected source with the command below.
 4. Inspect the returned artifact hash and validation result.

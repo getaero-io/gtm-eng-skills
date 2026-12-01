@@ -27,7 +27,8 @@ the next decision, not a monitoring log.
 
 - **Ready to set up:** confirm scope first, then ask the three cards in
   “Sample-first setup,” one at a time. Keep domains, validation, monitor keys, and observation timing out of
-  every card.
+  every card. An External Monitor skips the Sample card and only its cadence
+  approval turns it on; see [External Monitors](#external-monitors-ask-how-often-it-runs).
 - **Calibrating from matches:** show the actual attributed rows in a Markdown
   table before any roll-up or recommendation. The table is the thing the user
   is calibrating against—counts and labels such as “relevant” are not enough.
@@ -273,10 +274,10 @@ operational timing out of the handoff. If a progress update is useful, make it
 one plain sentence.
 
 **A dry-run is not a test.** It proves a definition can be deployed, not that a
-deployed monitor accepts its event shape. For an internal/test workspace, read
+deployed monitor accepts its event shape. For an internal/test org, read
 back every monitor the user explicitly asked to create or reactivate and run the
 safe validation-only test whenever `monitors get` returns a `sample_payload`.
-In a customer workspace, run it only after the user explicitly approves that
+In a customer org, run it only after the user explicitly approves that
 diagnostic. It writes no rows, dispatches no Plays, and does not spend event
 credits. Mark the monitor as tested only when the response confirms `accepted: true`,
 `test_mode: validation_only`, `persisted_rows: 0`, and
@@ -312,13 +313,42 @@ Put the recommended configuration and live Deepline credit impact in one short
 approval question. The validated dry-run explains scope and price; explicit
 confirmation authorizes the paid mutation.
 
+## External Monitors: ask how often it runs
+
+An External Monitor watches a page, sitemap, site or web search through a
+provider (for example `contextdev.web_monitor` or `exa.search_monitor`). It runs
+on a schedule and every completed run is charged, including runs that find
+nothing, so its cadence sets the bill: daily costs about 7 times weekly, hourly
+about 24 times daily. It has no history sample, and no Sample or Destination
+answer turns it on. After read-only validation, ask one approval that sets the
+cadence, names the destination step and says who pays:
+
+> Turn on <scope>, <destination step>? Each completed check costs <price>.
+>
+> 1. **Daily (recommended):** about <30 × price> a month.
+> 2. **Weekly:** about <4 × price> a month.
+
+Choosing one approves turning it on at that cadence and price. A cadence the
+user names gets the same approval with its own monthly cost. Read the price from
+`pricing.customer_visible` in `deepline tools describe <monitor-type> --json`;
+the deploy dry-run quotes only the free create. Quote Deepline credits only for
+Deepline's managed account: an omitted or `auto` credential uses the workspace's
+own provider key when one is connected, and the provider then bills the
+workspace directly, so say that instead. Pin the confirmed `credential`. Set the
+cadence through the schedule field in the described `payload_schema`
+(`monitor_spec` for an existing monitor): Context.dev `schedule`, for example
+`{ "frequency": 7, "unit": "days" }`; Exa `trigger.period`. Schedules are fixed
+intervals, so weekdays-only is not available: say so and offer daily.
+
 ## Industry radars
 
 `deepline_native.industry_radar` watches an industry (a keyword, a role, or every
 new funding round or company) instead of named accounts. Before setting one up,
 read [industry radars](../references/industry-radars.md): which types take a
-keyword, which are global feeds, and how the sample and destination steps
-change.
+keyword, which take country or round filters, which are global feeds, and how
+the sample and destination steps change. For funding at named accounts, use
+`deepline_native.company_radar` with `radar_type: company_funding_rounds` per
+domain (beta: a sample can miss older rounds).
 
 ## Explain the monitor only when useful
 
@@ -561,7 +591,9 @@ reaction, not ingestion charges.
 
 For Fleet work, prove a bounded scout first and save each deploy/read-back result.
 On a 409, read the new state before retrying. Return provider rate-limit waits;
-never blindly repeat a create. For an empty pilot, use “Observe and refine”
+never blindly repeat a create. A Fleet can converge for hours; members still
+being created are waiting. Never deactivate or redeploy to unstick it: neither
+cancels an accepted create. For an empty pilot, use “Observe and refine”
 readiness checks and the approved history loop; do not widen unrelated filters
 or claim broken coverage. Report live Deepline pricing only, with unknown total
 volume where event-priced; never expose provider spend.

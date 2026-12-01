@@ -1,11 +1,18 @@
 import deepline from 'deepline';
 import { normalizeSha256 } from './shared/audience-hash';
+import {
+  CONTACTOUT_MIN_BATCH,
+  chunkContactOutProfiles,
+  readContactOutBatch,
+} from './shared/provider-responses';
 
 /**
  * ContactOut's hashed identifiers endpoint returns an unattributed pool of
  * email hashes for a batch of LinkedIn URLs. It does not say which hash belongs
  * to which profile, so the output is an audience-level hash pool rather than
- * per-row enrichment.
+ * per-row enrichment. Its `unmatched` list does say which profiles missed, so
+ * this play returns those as `missed_profiles` for the per-row layers after it
+ * (Aviato, then ContactOut phones).
  *
  * Contract details that drive this play:
  * - 5-100 unique LinkedIn URLs per call; fewer than 5 is rejected with HTTP 400
@@ -14,9 +21,6 @@ import { normalizeSha256 } from './shared/audience-hash';
  * - a chunk where nothing matches returns HTTP 404 "No hashed emails found",
  *   which is a normal empty result rather than a failure
  */
-
-const CONTACTOUT_MAX_BATCH = 100;
-const CONTACTOUT_MIN_BATCH = 5;
 
 type SourceRow = {
   linkedin_url?: string;
@@ -36,6 +40,8 @@ type ChunkResult = {
   profiles_sent: number;
   matches_found: number;
   hashes_returned: number;
+  /** Null when a partial match came back without an `unmatched` list. */
+  missed_profiles: number | null;
   status: 'matched' | 'no_match';
 };
 
@@ -70,65 +76,6 @@ function readExistingHash(row: SourceRow): string | null {
     if (hash) return hash;
   }
   return null;
-}
-
-function chunkProfiles(profiles: string[]): string[][] {
-  const chunks: string[][] = [];
-  for (let i = 0; i < profiles.length; i += CONTACTOUT_MAX_BATCH) {
-    chunks.push(profiles.slice(i, i + CONTACTOUT_MAX_BATCH));
-  }
-  // ContactOut rejects a call with fewer than 5 profiles. If the final chunk is
-  // short, pull profiles back from the previous chunk so both stay valid.
-  if (chunks.length > 1) {
-    const last = chunks[chunks.length - 1];
-    if (last.length < CONTACTOUT_MIN_BATCH) {
-      const previous = chunks[chunks.length - 2];
-      const needed = CONTACTOUT_MIN_BATCH - last.length;
-      chunks[chunks.length - 1] = [
-        ...previous.splice(previous.length - needed, needed),
-        ...last,
-      ];
-    }
-  }
-  return chunks;
-}
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object'
-    ? (value as Record<string, unknown>)
-    : {};
-}
-
-/**
- * deepline.tools.execute returns a wrapper, not the provider body. The provider
- * response sits under toolResponse.rawV2. Inspect its declared view before selecting data. Reading the wrapper root returns
- * nothing, which would report zero hashes after a call that already spent
- * credits.
- */
-function providerData(result: unknown): Record<string, unknown> {
-  const toolResponse = asRecord(asRecord(result).toolResponse);
-  if (!Object.prototype.hasOwnProperty.call(toolResponse, 'rawV2')) {
-    throw new Error(
-      'Tool response has no rawV2; upgrade the SDK and rebundle this Play.',
-    );
-  }
-  const response = asRecord(toolResponse.rawV2);
-  return toolResponse.view === 'data' ? asRecord(response.data) : response;
-}
-
-function readHashes(result: unknown): string[] {
-  const emails = asRecord(providerData(result).matches).emails;
-  if (!Array.isArray(emails)) return [];
-  return emails
-    .map((value) => normalizeSha256(value))
-    .filter((value): value is string => Boolean(value));
-}
-
-function readMatchesFound(result: unknown): number {
-  const count = providerData(result).matches_found;
-  return typeof count === 'number' && Number.isInteger(count) && count > 0
-    ? count
-    : 0;
 }
 
 export const config = {
@@ -215,13 +162,18 @@ export default async function (input: {
       net_new_hashes: 0,
       chunk_results: [],
       net_new_hash_pool: [],
+      // Nothing was sent, so every eligible profile goes to the next layer.
+      missed_profiles: limited,
+      unattributed_profiles: 0,
       skipped_reason: `Only ${limited.length} eligible profiles after filtering, below the ${CONTACTOUT_MIN_BATCH}-profile minimum. Nothing was sent and nothing was billed.`,
     };
   }
 
-  const chunks = chunkProfiles(limited);
+  const chunks = chunkContactOutProfiles(limited);
   const chunkResults: ChunkResult[] = [];
   const contactoutHashes = new Set<string>();
+  const missedProfiles: string[] = [];
+  let unattributedProfiles = 0;
   let matchedProfiles = 0;
 
   for (const [index, chunk] of chunks.entries()) {
@@ -233,16 +185,18 @@ export default async function (input: {
       description: 'Hash a batch of LinkedIn profiles into email identifiers',
     });
 
-    const hashes = readHashes(result);
-    const found = readMatchesFound(result);
+    const { hashes, matchesFound, missed } = readContactOutBatch(chunk, result);
     for (const hash of hashes) contactoutHashes.add(hash);
-    matchedProfiles += found;
+    matchedProfiles += matchesFound;
+    if (missed) missedProfiles.push(...missed);
+    else unattributedProfiles += chunk.length;
 
     chunkResults.push({
       chunk_index: index,
       profiles_sent: chunk.length,
-      matches_found: found,
+      matches_found: matchesFound,
       hashes_returned: hashes.length,
+      missed_profiles: missed ? missed.length : null,
       status: hashes.length > 0 ? 'matched' : 'no_match',
     });
   }
@@ -270,6 +224,11 @@ export default async function (input: {
     // not be used to report cost.
     chunk_results: chunkResults,
     net_new_hash_pool: netNew,
+    // From ContactOut's `unmatched` list: the profiles to send to the per-row
+    // layers next (Aviato, then ContactOut phones). A partial match without
+    // that list cannot say who missed; those profiles are only counted.
+    missed_profiles: missedProfiles,
+    unattributed_profiles: unattributedProfiles,
     skipped_reason: null,
   };
 }

@@ -9,12 +9,17 @@
         "google-ads",
         "meta",
         "linkedin",
+        "reddit",
+        "x",
+        "twitter",
         "customer-match"
       ],
       "providers": [
         "google_ads_audiences",
         "meta_audiences",
         "linkedin_ads_audiences",
+        "reddit_ads_audiences",
+        "x_ads_audiences",
         "aviato",
         "limadata",
         "crustdata",

@@ -29,8 +29,8 @@ The Play cannot verify live domains, ownership, enrichment accuracy, employment,
 
 ## Live-source limits
 
-The two HubSpot Plays collect an inventory, then sample companies and their associated contacts. Specify the deployment workspace and expected portal. The contact sample cannot estimate unlinked-contact prevalence. Keep its inventory CSV and manifest together. A completeness flag is an operator claim, not independent proof.
+The two HubSpot Plays collect an inventory, then sample companies and their associated contacts. Specify the deployment org and expected portal. The contact sample cannot estimate unlinked-contact prevalence. Keep its inventory CSV and manifest together. A completeness flag is an operator claim, not independent proof.
 
-For warehouse input, verify read identity, schema, replication time, and native ID normalization. A prefix sample can be biased. Keep source-read scope separate from the workspace that pays for any approved enrichment.
+For warehouse input, verify read identity, schema, replication time, and native ID normalization. A prefix sample can be biased. Keep source-read scope separate from the org that pays for any approved enrichment.
 
 Keep native merge targets, proposed targets, deletion markers, and hierarchy separate. Verify historical operations from events. Report incomplete pages, concurrent scan changes, and missing permissions.

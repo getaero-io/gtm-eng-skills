@@ -45,7 +45,7 @@ Use this response shape after checking access:
 
 Delete unavailable groups and unsupported fields from that response. A
 capability question authorizes inspection, not paid execution. Avoid a vendor
-comparison or an inventory of sources the workspace cannot use. When a
+comparison or an inventory of sources the org cannot use. When a
 requested outcome is unavailable, state the missing outcome briefly; do not
 pad the answer with unavailable provider names.
 
@@ -65,7 +65,7 @@ search and describe the live route before using it. A catalog entry or local
 source file alone is not proof of access.
 
 1. Inspect the selected tool contract, supported outputs, pricing and connection
-   status. Require usable managed/keyless access or an existing workspace
+   status. Require usable managed/keyless access or an existing org
    connection. Omit `connected: false`, `requires_connection`, rollout-denied,
    deprecated and missing routes. Missing access metadata means unknown, not
    available; compact inventory/search results may omit it.

@@ -3,26 +3,26 @@
 <!-- skill-tool-field: aviato_hash -- Existing per-provider hash output column, not a callable tool. -->
 <!-- skill-tool-field: limadata_hash -- Existing per-provider hash output column, not a callable tool. -->
 
-Read this before planning or running a ContactOut hashed-identifier pass. It behaves unlike every other hash provider in this skill, and the differences cost money.
+Read this before planning or running a ContactOut hashed-identifier pass. It behaves unlike the per-row providers in this skill, and the differences cost money.
 
 ## Contents
 
-- [Why it cannot waterfall](#why-it-cannot-waterfall)
+- [Where it sits in the waterfall](#where-it-sits-in-the-waterfall)
+- [What it costs](#what-it-costs)
 - [Expect overlap](#expect-overlap)
 - [The exclusion trade-off](#the-exclusion-trade-off)
 - [What it contributes on Meta](#what-it-contributes-on-meta)
 - [Choosing the send set](#choosing-the-send-set)
 - [Contract details](#contract-details)
 
-## Why it cannot waterfall
+## Where it sits in the waterfall
 
-Every other layer runs row by row, so each can skip rows an earlier layer covered. ContactOut cannot, and slotting it into the ladder as another step quietly overspends.
+It is layer 2: LimaData per row, then ContactOut hashed identifiers over the LimaData misses, then Aviato, then ContactOut phones. Two properties make that work:
 
-- **The output is unattributed.** You send up to 100 LinkedIn URLs and get back a pool of hashes plus a `matches_found` count. Nothing maps a hash to a person, so after the call you still do not know which of those people were covered.
-- **Skipping does not help downstream either.** Because the pool is unattributed, providers running after ContactOut cannot skip anyone. Reordering the ladder recovers nothing.
-- **Attribution cannot be bought back.** Re-sending in smaller batches fails twice over: ContactOut bills per matched profile on every call, so a second pass pays for the same people again, and the 5-profile floor means even the smallest legal batch cannot isolate one person. A live 5-profile probe returned 7 hashes for 4 matched profiles, identifying neither which four matched nor whose hash is whose.
+- **The hashes are unattributed.** You send up to 100 LinkedIn URLs and get back a pool of hashes plus a `matches_found` count. Nothing maps a hash to a person, so the hashes go into the audience-level pool and are uploaded alongside the per-row identifiers, never into a row's `email_sha256` cell.
+- **The misses are attributed.** The response's `unmatched` list names every profile that got no hash. Send exactly those to Aviato and then ContactOut phones, and every profile ContactOut covered is skipped by the later layers.
 
-So it runs as a bulk pass beside the ladder. The only levers are which rows you send and whether to run it at all.
+Two cases have no usable `unmatched` list. A batch where nothing matched comes back as HTTP 404 `No hashed emails found`: every profile in it missed, so all of them go on. A partial `matches_found` without `unmatched` cannot say who missed: forward none of that batch and count those rows as missing. Re-sending to find out does not work: ContactOut bills per matched profile on every call, and the 5-profile floor means even the smallest legal batch cannot isolate one person.
 
 ## What it costs
 
@@ -34,18 +34,18 @@ deepline describe contactout_get_hashed_email_identifiers
 
 What does not change is the billing shape, and it is what makes cost comparisons across these providers misleading:
 
-| Billed on              | Providers                                              | Consequence                                                                                  |
-| ---------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Each matched profile   | ContactOut hashed identifiers                          | Misses in a batch cost nothing, so the effective cost per row sent falls as match rate falls |
-| Each call, hit or miss | The per-row hash providers such as Aviato and LimaData | Every row costs the same whether or not it returns a hash                                    |
+| Billed on              | Providers                                      | Consequence                                                                                  |
+| ---------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Each matched profile   | ContactOut hashed identifiers                  | Misses in a batch cost nothing, so the effective cost per row sent falls as match rate falls |
+| Each call, hit or miss | The per-row hash providers LimaData and Aviato | Every row costs the same whether or not it returns a hash                                    |
 
-So a per-row price comparison flatters ContactOut on a low-match list and penalises it on a high-match one. To compare like for like, multiply ContactOut's per-match price by the match rate you actually observe, then compare that against a per-call provider's price.
+So a per-row price comparison flatters ContactOut on a low-match list and penalises it on a high-match one. To compare like for like, divide each provider's price by the hit rate it gets on the rows that actually reach it. That comparison is what puts ContactOut second: on the LimaData remainder it is free on every miss, and its `unmatched` list hands the rest to Aviato at no extra cost.
 
 When quoting cost to a user, quote per matched profile and say so. At the roughly 75% match rate measured on a real B2B list, a 100-profile batch bills about 75 profiles, so the per-row figure is around three quarters of the per-match price. Presenting that lower number as the price understates the bill.
 
 ## Expect overlap
 
-In one production audience run, ContactOut returned 1,691 unique hashes. 979 were already in the pool from other providers and 712 were net-new, so roughly 58% of that spend bought hashes the audience already had. That is a property of the endpoint rather than a mistake in the run, and it is the reason the send set matters.
+In one production audience run, ContactOut returned 1,691 unique hashes. 979 were already in the pool from other providers and 712 were net-new, so roughly 58% of that spend bought hashes the audience already had. That run sent ContactOut the full list after the other providers; sending only the LimaData misses, as the waterfall does, is what avoids most of that overlap.
 
 ## The exclusion trade-off
 
@@ -79,18 +79,18 @@ Note that the overall percentage moved only 31.5% to 31.8% while 250 more real p
 
 Decide on inputs known before the call:
 
-| Situation                                                   | Do                                                                                |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Many rows have a verified LinkedIn URL and no personal hash | Send those rows. Best case, lowest overlap.                                       |
-| Most rows already carry a hash, `cost_effective`            | Send only the rows still missing one.                                             |
-| Most rows already carry a hash, `max_coverage`              | Send them anyway, for the additional addresses.                                   |
-| Few rows have a verified LinkedIn URL                       | Skip it, or run LinkedIn repair first. A LinkedIn URL is the only accepted input. |
-| Strict cost control on a small list                         | Skip it. Per-row providers give attributable spend; this one does not.            |
+| Situation                                      | Do                                                                                |
+| ---------------------------------------------- | --------------------------------------------------------------------------------- |
+| Default waterfall                              | Send the LimaData misses that have a verified LinkedIn URL. Lowest overlap.       |
+| Most rows already carry a hash, `max_coverage` | A second pass over them buys extra addresses, within the budget cap.              |
+| Few rows have a verified LinkedIn URL          | Skip it, or run LinkedIn repair first. A LinkedIn URL is the only accepted input. |
+| Fewer than 5 rows left after LimaData          | Skip it; those rows go straight to Aviato.                                        |
 
 ## Contract details
 
 - Batch of 5 to 100 unique LinkedIn URLs. Fewer than 5 is rejected with HTTP 400.
 - A chunk where nothing matches returns HTTP 404 `No hashed emails found`. That is a normal empty result, not a failure, and it is not billed. Keep processing the other chunks.
 - Billing reads `matches_found`, never the length of `matches.emails`. One matched profile can return several hashes, so the hash list overstates the charge.
+- `unmatched` lists the profiles that got no hash. Compare on the profile slug, not the whole URL: ContactOut may echo a different host or trailing slash than you sent.
 - Merge results into the audience-level hash pool, never into per-row `email_sha256` cells.
-- Report contribution as net-new hashes added to the pool plus the summed `matches_found`. A per-row hit rate is not computable here, so quoting one would be invented.
+- Report contribution as matched profiles (sent minus `unmatched`, which agrees with `matches_found`) plus net-new hashes added to the pool.

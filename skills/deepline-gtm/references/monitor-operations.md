@@ -27,8 +27,8 @@ inconclusive, and current coverage does not prove future delivery.
 ### Verify every requested deployment
 
 Read back every created/reactivated monitor. When `get` supplies `sample_payload`,
-run the safe diagnostic in an internal/test workspace; obtain explicit approval
-first in a customer workspace:
+run the safe diagnostic in an internal/test org; obtain explicit approval
+first in a customer org:
 
 ```bash
 deepline monitors test <key> '<sample_payload from monitors get>' --json

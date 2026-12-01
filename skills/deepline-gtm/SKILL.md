@@ -1,6 +1,6 @@
 ---
 name: deepline-gtm
-description: "GTM leads, enrichment, outreach, Plays, developer signals/Reo.dev. Providers: adyntel,affinity,ai_ark,akta,allegrow,amplemarket,apify,attention,attio,aviato,bettercontact,bigquery,bluesky,bounceban,brave,browserbase,builtwith,buyercaddy,cbinsights,clay,clickhouse,close,cloudflare,contactout,contextdev,crunchbase,crustdata-v3,customer_db,databricks,dataforseo,datagma,dealroom,deepline_ip_to_company,deepline_native,deeplineagent,deepseek,discolike,dnb,edges,emailbison,emailguard,enformion,enigma,exa,findymail,firecrawl,fireflies,firmable,forager,fullenrich,fundable,generic_http,getleads,gong,google_ads_audiences,google_workspace,govfiles,grain,hackernews,harvestapi,heyreach,hubspot,hunter,icypeas,instantly,intercom,ipqs,kaspr,kernel,kickbox,leadmagic,lemlist,limadata,linkedin_ads_audiences,luma,lusha,meerapi,meta_audiences,millionverifier,nooks,notion,openmart,opensosdata,openwebninja,outreach,parallel,particle,peopledatalabs,pitchbook,podscan,polymarket,postgres,predictleads,prospeo,quickenrich,rapidapi,…."
+description: "GTM prospecting, enrichment, outreach, and workflows through Deepline. Providers: adyntel,affinity,ai_ark,akta,allegrow,amplemarket,apify,attention,attio,aviato,bettercontact,bigquery,bluesky,bounceban,brave,browserbase,builtwith,buyercaddy,cbinsights,clay,clickhouse,close,cloudflare,contactout,contextdev,crunchbase,crustdata-v3,customer_db,databricks,dataforseo,datagma,dealroom,deepline_ip_to_company,deepline_native,deeplineagent,deepseek,discolike,dnb,edges,emailbison,emailguard,enformion,enigma,exa,findymail,firecrawl,fireflies,firmable,forager,fullenrich,fundable,generic_http,getleads,gong,google_ads_audiences,google_workspace,govfiles,grain,hackernews,harvestapi,heyreach,hubspot,hunter,icypeas,instantly,intercom,ipqs,kaspr,kernel,kickbox,leadmagic,lemlist,limadata,linkedin_ads_audiences,luma,lusha,meerapi,meta_audiences,millionverifier,nooks,notion,openmart,opensosdata,openwebninja,outreach,parallel,particle,peopledatalabs,pitchbook,podscan,polymarket,postgres,predictleads,prospeo,quickenrich,rapidapi,…."
 ---
 
 # Deepline GTM
@@ -33,6 +33,11 @@ Search and help are how you learn Deepline. Search finds what to run;
 `deepline <command> --help` explains how to run it: its purpose, inputs,
 outputs and cost, with `--verbose` for field-level detail. Read a command's
 help before you first use it. `deepline --help` lists every command.
+
+When you have a tool ID, use `deepline tools describe <tool-id>`. On an exact
+miss, check the active org and account, then search by the input and
+outcome you need. Describe any alternative before using it and check its
+inputs, side effects, and connection requirements.
 
 When search returns a relevant doc, read it with `deepline describe <doc id>`
 before you start: docs have steps you haven't thought of or may miss.
@@ -145,6 +150,28 @@ Then choose what to run:
   `deepline plays --help --verbose` before choosing a sandbox size.
 - **A Play or run was supplied:** use it. Do not rediscover or replace it.
 
+### Play diagrams people can inspect
+
+The diagram is the Play's user interface. Most people who use a Play never
+read its code: they open it to learn what it does, why a result came out as it
+did, and what to change. So first name the job the reader hires the diagram
+for ("see how inbound leads get routed", "find why this account
+scored low"), then draw for that job: each box a business question or outcome
+in plain words ("Find the person's work email", not a tool name), each
+run's path and values readable at a glance. The output is the product: return
+flat, named, plain values (`workEmail`, `fit`, `status`, `why`), never a
+nested object, raw tool response or internal code.
+
+**Read the real run.** Before you finish, run the Play once and read its
+output as the person who asked: in one glance, can they see what was found or
+decided, for whom, whether anything was done or it is only a preview or
+draft, and why? If not, rename and flatten the outputs until they can.
+
+Follow [the Play writing guide](references/play-diagram-quality.md): a
+state-machine diagram, one template and the rules `deepline plays check`
+enforces. Keep an authoring-only task scoped to the Play source, the CLI
+help and check results.
+
 ### Specialized recipes
 
 Open one when the task matches:
@@ -168,7 +195,15 @@ deepline run <play> --input '{"csv":"leads.csv"}' --csv-out <new-path>  # a batc
 deepline plays check <file>                                  # required before running local source
 ```
 
-Describe before the first call. Name an output path in the working directory
+Describe before the first call. For a named workspace authorization, use
+the authorized connection name from the tool's auth metadata and check its
+required permissions. See `deepline tools execute --help` for one-off calls.
+Before publishing a Play that books meetings, verify the intended calendars
+with a read-only availability call using the same connection. For Google
+Workspace this uses primary work emails. The connection grants access and
+the booking input names the organizer's calendar.
+
+Name an output path in the working directory
 for anything you deliver; without one the CLI writes to a temp directory.
 `deepline run --help` covers output, waiting, reuse and exit codes.
 After a timeout, reconnect with `deepline runs watch <run-id>`; do not launch
@@ -273,7 +308,7 @@ connects to many external systems. Search to find the right connection.
 **Reusing results in a Play.** `staleAfterSeconds` on a tool call chooses
 whether a finished answer may be reused. `0` is a fresh call, and leaving it
 out is the same as `0`. A positive number
-accepts a completed, successful answer to the same request (same workspace,
+accepts a completed, successful answer to the same request (same org,
 credential and tool version) up to that many seconds old, otherwise the tool
 runs; `null` accepts any age. A reused answer makes no provider call and no
 provider charge. This holds for every tool: a positive window on a write, send

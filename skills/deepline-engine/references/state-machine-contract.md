@@ -161,14 +161,14 @@ Before publication, prove with static checks and provider-free fixtures:
 - two different business keys remain independent
 - the Play passes `deepline plays check <file.play.ts>`
 
-Do not execute a provider during this pre-publication matrix. Defer provider-backed edge tests to the bounded pilot after the caps and workspace gate below are verified. Use synthetic rows for all tests. An explicit request to build an engine authorizes publication. The multi-record authoring pilot below runs only in an explicit internal/test workspace; it does not authorize third-party customer workspaces, real customer rows, trigger installation, a larger run, or unrelated Customer DB mutations.
+Do not execute a provider during this pre-publication matrix. Defer provider-backed edge tests to the bounded pilot after the caps and org gate below are verified. Use synthetic rows for all tests. An explicit request to build an engine authorizes publication. The multi-record authoring pilot below runs only in an explicit internal/test org; it does not authorize third-party customer orgs, real customer rows, trigger installation, a larger run, or unrelated Customer DB mutations.
 
 This section governs the new-engine authoring pilot. It does not replace the
 required post-fix Production acceptance when a code fix depends on a real
 paid-provider response or Production usage admission/settlement. Run that
 separate one-case check through the public SDK/API path in an owner-verified
-operator personal workspace or designated Deepline-owned internal Production
-workspace, following
+operator personal org or designated Deepline-owned internal Production
+org, following
 [post-fix verification](post-fix-verification.md).
 The acceptance uses that runbook's budget and keeps the ordinary settled
 charge; do not apply this pilot's multi-record/replay or credit-restoration
@@ -184,7 +184,7 @@ Check the capped orchestrator against the live child contracts and publish it on
 
 Calculate and disclose the aggregate pilot maximum as `(number of pilot top-level runs + one replay attempt) × billing.maxCreditsPerRun`. A per-run cap resets for each top-level run, so presenting it as the whole pilot bound understates exposure. Do not hardcode a credit-to-currency conversion. If credits are zero or unavailable, stop; quote any CLI-provided recovery commands exactly, but do not run them without approval.
 
-Run this authoring pilot without another approval in an explicit internal/test workspace. Do not substitute a customer workspace for the authoring pilot. These pilot rules do not gate or replace the separate post-fix Production acceptance described above, which is one case in an owner-verified operator personal or designated Deepline-owned Production workspace. Do not turn this into a second design review or ask again between pilot records covered by the same bound.
+Run this authoring pilot without another approval in an explicit internal/test org. Do not substitute a customer org for the authoring pilot. These pilot rules do not gate or replace the separate post-fix Production acceptance described above, which is one case in an owner-verified operator personal or designated Deepline-owned Production org. Do not turn this into a second design review or ask again between pilot records covered by the same bound.
 
 Submit one representative synthetic record through the published engine and its real paid transitions with `deepline run <orchestrator-name> --input '{...}'`; keep the run id and cost from its receipt. Add at most two more synthetic records only when distinct branches need coverage, and keep all records within one bounded pilot. Stop when outputs are wrong, coverage is poor, a required field is missing, or observed cost per usable result is too high. Replaying a completed transition by rerunning its record with the same command and idempotency key, without `--fresh`, must not create another provider charge, output, or handoff. When the engine has no paid transition, run the same live pilot and report zero spend; adding an unrelated provider would test a different workflow.
 

@@ -2,21 +2,21 @@
 
 This reference distinguishes engine authoring from verification of a Deepline
 product fix. It does not authorize an engine-authoring pilot in a personal or
-third-party customer workspace.
+third-party customer org.
 
 When a product fix depends on a real paid-provider response or Production usage
 admission or settlement, its acceptance check is one synthetic case through the
 deployed public SDK, CLI, API, or Play entrypoint. Run only after the fix reaches
 Production; provider-free fixtures remain the pre-release check.
 
-Use either a designated Deepline-owned internal Production workspace or the
-operator's personal workspace. Personal ownership requires the operator's
+Use either a designated Deepline-owned internal Production org or the
+operator's personal org. Personal ownership requires the operator's
 explicit identification and the authenticated `owner` role. Access, membership,
-or a workspace name alone does not establish ownership. Never use third-party
+or an org name alone does not establish ownership. Never use third-party
 customer credentials, credits, or data.
 
-Before dispatch, verify the Production host and selected workspace using the
-CLI's authentication and workspace commands. Read the funded balance, billing
+Before dispatch, verify the Production host and selected org using the
+CLI's authentication and org commands. Read the funded balance, billing
 status, and automatic-recharge status. Require automatic recharge to be off and
 idle; do not change billing settings to satisfy this gate. Inspect current
 pricing and bound the entire case to at most **5 Deepline credits**, honoring any
@@ -45,7 +45,7 @@ Keep the normal settled charge and usage record. Restore only separately
 allocated fixture funding through its existing accounting path, after retaining
 settlement evidence; do not refund or grant credits to erase the test. Report
 the sanitized input, revision, outcome, and settled Deepline usage. Keep
-credentials, stable workspace identifiers, and internal provider costs out of
+credentials, stable org identifiers, and internal provider costs out of
 customer reports.
 
 This one-case acceptance does not replace the new-engine author's multi-record

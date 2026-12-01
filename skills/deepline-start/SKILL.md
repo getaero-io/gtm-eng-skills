@@ -110,7 +110,7 @@ commands in this session. Use `--maintenance off` for every pre-confirmation
 CLI check, including catalog search and org status, so automatic updates or
 skill synchronization do not install anything before approval.
 Search with the known input and desired result, then inspect a
-candidate's input, output, and Deepline-facing price. If the CLI or workspace
+candidate's input, output, and Deepline-facing price. If the CLI or org
 is unavailable, recommend the workflow category and label the exact route and
 price unverified. Never invent a prebuilt, provider result, coverage, or cost.
 

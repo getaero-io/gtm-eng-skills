@@ -2,7 +2,7 @@
 
 ## Freeze the decision
 
-Record customer/workspace, analysis unit, supported identifier types, full scoring population, target/horizon, cutoff policy, requested dimensions, reference population, destination and spend scope. Resolve “main” to a named table/project and version before writes. Never switch customer data through another customer's workspace.
+Record customer/org, analysis unit, supported identifier types, full scoring population, target/horizon, cutoff policy, requested dimensions, reference population, destination and spend scope. Resolve “main” to a named table/project and version before writes. Never switch customer data through another customer's org.
 
 Return every input row with its original key. Invalid identity, insufficient evidence, and out-of-scope rows remain visible with null score/grade and a reason. Never silently drop them or assign D for missing data.
 
@@ -56,7 +56,7 @@ Output: input, resolved identity, enriched attributes, requested numeric scores/
 - Compare trade/geo/size baseline and feature-family ablations. Report grade N/wins/losses/pending, precision@K, lift@K, PR-AUC and uncertainty at natural prevalence. Band shares are not performance.
 - Calibrate before claiming probabilities. Test outreach impact prospectively, not from observational association alone.
 - Fixtures: normal, sparse, ambiguous, wrong entity, stale/future source, import/backfill, negative evidence, provider error, ties, exact boundaries, zero variation, unknown domain, reference mismatch, singleton/batch parity, replay after version changes.
-- Invariants: engagement cannot change fit; AE edits cannot change pre-contact scores; batch membership cannot change frozen-reference grades; customer data cannot cross workspaces.
+- Invariants: engagement cannot change fit; AE edits cannot change pre-contact scores; batch membership cannot change frozen-reference grades; customer data cannot cross orgs.
 
 Completion states: `research_only`, `replay_only`, `exploratory_end_to_end`, `validated_for_named_use_case`. Name unmet gates. Preserve report/HTML, signal inventory, evidence, score export, model/reference artifacts, Play source/checks, backtest, costs and unresolved rows.
 
