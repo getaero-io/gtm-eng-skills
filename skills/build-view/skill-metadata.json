@@ -1,0 +1,12 @@
+{
+  "documents": {
+    "SKILL.md": {
+      "kind": "entrypoint",
+      "title": "Build and Share a View",
+      "tags": [
+        "recipe"
+      ],
+      "providers": []
+    }
+  }
+}
