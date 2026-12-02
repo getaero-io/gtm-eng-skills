@@ -172,6 +172,39 @@ state-machine diagram, one template and the rules `deepline plays check`
 enforces. Keep an authoring-only task scoped to the Play source, the CLI
 help and check results.
 
+### Every Play needs a diagram
+
+Publishing refuses a Play without one: a run records what each step read and
+produced only for the steps a diagram binds. The smallest valid shape is a
+flowchart above the imports and one marker above each step it draws:
+
+```ts
+/** @mermaid
+ * flowchart TD
+ *   lookup["Look up the company"] --> score["Score the fit"]
+ */
+import deepline from 'deepline';
+
+export default async function (input: { domain: string }) {
+  // @mermaid-node lookup in:"input.domain" out:"company"
+  const company = await findCompany(input.domain);
+  // @mermaid-node score in:"company" out:"score"
+  const score = scoreFit(company);
+  return { score };
+}
+```
+
+1. Bind every box: put `// @mermaid-node <id>` on the line above the
+   statement it draws.
+2. Name what a step reads in `in:` and what it produces in `out:`.
+3. `out:` names a finished value, not one created empty and filled later.
+   Prefer the plain value a step uses over a whole tool result.
+4. Run `deepline plays check <file>` and fix every diagram error before
+   publishing; each one names its line and the lines to paste.
+
+`/** @mermaid off: <why this Play has no diagram> */` publishes without a
+diagram, but its runs record no per-step values; it is not recommended.
+
 ### Specialized recipes
 
 Open one when the task matches:
