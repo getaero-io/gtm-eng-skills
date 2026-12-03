@@ -29,8 +29,8 @@ Note: Data Manager v1 does not separate "customer" vs "manager" account-type val
 
 ## Lifecycle
 
-- Pick the ad account first: call `google_ads_audiences_list_ad_accounts` and confirm the target by `name`. Only accounts with `enabled: true` can be targeted, and manager (MCC) accounts cannot receive uploads. Pass that row's `account_id` (and its `login_account_id` when set), or omit `account_id` to use `is_default`. Never copy an account id from old runs, files, or another workspace: it can belong to a customer.
-- If discovery reports a missing Google Ads scope, the Data Manager connection can still run audience tools. Use an approved workspace default by omitting `account_id`. If the target is ambiguous, ask for the customer ID or have a workspace admin add it in Google Ads Audiences settings.
+- Pick the ad account first: check the saved accounts in the workspace's Google Ads Audiences integration settings and confirm the target by name. Pass its `account_id` (and `login_account_id` if the account is reached through a manager), or omit `account_id` to use the workspace default. Never copy an account id from old runs, files, or another workspace: it can belong to a customer.
+- If the target account is not configured, ask for the customer ID and have a workspace admin add it in Google Ads Audiences settings using the Data Manager connection.
 - Prefer `google_ads_audiences_create_audience` once per list, then reuse the returned audience ID.
 - Use `google_ads_audiences_sync_audience_members` with `mode: "replace"` for full refreshes and `mode: "append"` for incremental adds.
 - Include `login_account_id` when the OAuth user accesses the advertiser through a manager (MCC) account.
