@@ -116,7 +116,10 @@ Then choose what to run:
 - **Play:** TypeScript that expresses GTM work as code. It combines tools with
   custom logic and processes batches. Deepline handles provider rate limits and
   retries, persists progress and results, and supports recovery after failures.
-- **A tool or prebuilt Play covers the task:** use it directly.
+- **A tool or prebuilt Play covers the task:** use it directly. A prebuilt usually
+  gets you most of the way, not all of it. Spot-check a few rows it filled.
+  When it falls short of the goal, extend it rather than start over: adapt its
+  Play as a template, or search and experiment for the rows it missed.
 - **Prefer sources that return evidence** for each answer, such as a source URL
   or a verified status, over lists without it. Report unverified results, such
   as catch-all emails, apart from verified ones.
