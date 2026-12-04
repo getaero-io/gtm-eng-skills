@@ -1,4 +1,4 @@
-<!-- GENERATED FROM ProviderMonitorCapabilityDefinition; content-sha256: 0977adb7ed9bba2093520042b076221fd7be50a38f58931ea6b83acf28ef32f5; run bun run docs:monitor-contract -->
+<!-- GENERATED FROM ProviderMonitorCapabilityDefinition; content-sha256: f8b48e665f08dbad5dda71c8850f04895fc58d5395329ce578ba7def12b4244d; run bun run docs:monitor-contract -->
 
 # Monitor Contract Reference
 
@@ -259,51 +259,6 @@ Ingest RB2B identified-visitor webhook events after you add the Deepline endpoin
 | Stream   | Customer DB table     | Meaning                                                                                                                                                |
 | -------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `events` | `rb2b.visitor_events` | RB2B visitor webhook events delivered to Deepline. profile_type is person or company; company rows carry company_linkedin_url and null person columns. |
-
-#### Pricing, identity, and updates
-
-- Pricing: Use the Deepline pricing returned by describe, check, or deploy --dry-run. Provider spend is not exposed.
-- Identity: This monitor uses the provider capability identity declared by Deepline.
-- Update: Use monitors update for a patch or deploy for a complete desired definition.
-- Backfill: Existing Customer DB rows are retained; this capability does not promise provider backfill unless its provider documentation says otherwise.
-
-#### Troubleshooting
-
-- **Validation failed:** Correct the reported payload path, then run monitors check again.
-
-## `deepline.analytics`
-
-Capture signed, session-based Radar website activity from the Deepline Analytics tracker.
-
-### Executable examples
-
-#### Website sessions
-
-```json
-{
-  "key": "deepline-analytics-sessions",
-  "tool": "deepline.analytics",
-  "payload": {
-    "domains": ["example.com"]
-  }
-}
-```
-
-### Outputs
-
-| Stream     | Customer DB table             | Meaning                                          |
-| ---------- | ----------------------------- | ------------------------------------------------ |
-| `sessions` | `deepline_analytics.sessions` | Signed, session-based Deepline Analytics events. |
-
-#### Fields
-
-| Field            | Semantics                                        |
-| ---------------- | ------------------------------------------------ |
-| `domains`        | Provider-specific domains monitor filter.        |
-| `formTracking`   | Provider-specific formTracking monitor filter.   |
-| `clickTracking`  | Provider-specific clickTracking monitor filter.  |
-| `customEvents`   | Provider-specific customEvents monitor filter.   |
-| `waitForConsent` | Provider-specific waitForConsent monitor filter. |
 
 #### Pricing, identity, and updates
 
