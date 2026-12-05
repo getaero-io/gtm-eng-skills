@@ -50,21 +50,21 @@ Supplemental searches should be attributable to the lead that produced them so e
 
 Every result should fit a common evidence shape:
 
-| Field | Meaning |
-| --- | --- |
-| `source_family` | social, web, company, person, jobs, technographic, funding, CRM, warehouse, workflow, support, sheet, custom-language |
-| `route_status` | native, generic route, private connector, gap |
-| `tool_or_provider` | Deepline tool id, provider, connector, or proposed gap |
-| `source_id_or_url` | stable id, URL, CRM id, workflow id, or dataset id |
-| `title_or_label` | human-readable result label |
-| `text_or_excerpt` | quoted evidence or normalized text |
-| `author_or_owner` | author, channel, CRM owner, source system, or blank |
-| `timestamp` | created/published/observed date when available |
-| `engagement_or_outcome` | public engagement or private outcome metric |
-| `join_key` | domain, email, LinkedIn URL, account id, contact id, dataset key |
-| `cost_basis` | Deepline credit basis or unknown until describe/probe |
-| `confidence` | extraction/match confidence |
-| `provenance` | query, supplemental lead, run id, file id, or connector object path |
+| Field                   | Meaning                                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `source_family`         | social, web, company, person, jobs, technographic, funding, CRM, warehouse, workflow, support, sheet, custom-language |
+| `route_status`          | native, generic route, private connector, gap                                                                         |
+| `tool_or_provider`      | Deepline tool id, provider, connector, or proposed gap                                                                |
+| `source_id_or_url`      | stable id, URL, CRM id, workflow id, or dataset id                                                                    |
+| `title_or_label`        | human-readable result label                                                                                           |
+| `text_or_excerpt`       | quoted evidence or normalized text                                                                                    |
+| `author_or_owner`       | author, channel, CRM owner, source system, or blank                                                                   |
+| `timestamp`             | created/published/observed date when available                                                                        |
+| `engagement_or_outcome` | public engagement or private outcome metric                                                                           |
+| `join_key`              | domain, email, LinkedIn URL, account id, contact id, dataset key                                                      |
+| `cost_basis`            | Deepline credit basis or unknown until describe/probe                                                                 |
+| `confidence`            | extraction/match confidence                                                                                           |
+| `provenance`            | query, supplemental lead, run id, file id, or connector object path                                                   |
 
 ### Stage 4: Score
 
@@ -90,6 +90,7 @@ Then add Deepline-specific consolidation:
 
 - company identity joins by domain, CRM account id, LinkedIn company URL, or verified provider id
 - person identity joins by email, LinkedIn profile URL, CRM contact id, and company/title
+- anchor every named entity before using results about it: a company to its verified domain (resolve with a free company-identity tool, confirming the price with `deepline describe`, and keep the match only when one candidate's name and domain both agree), a person to an employer, LinkedIn URL, or email. Keep a result about a person only when it names both the person and the anchor; drop the rest instead of guessing
 - dataset canonicalization by agency/API/repo URL and stable dataset id
 - private/public evidence clusters that keep CRM/workflow ids separate from public citations
 - custom-language clusters grouped by phrase, persona, pain, objection, and reuse field
@@ -100,12 +101,16 @@ Before synthesis, emit a coverage table for each required source family:
 
 - `searched and useful`
 - `searched and weak`
+- `searched, completed, zero matches`
+- `searched, partial or rate-limited`
 - `searched and errored`
 - `not searched because missing credentials`
 - `not available in catalog`
 - `not relevant to this job`
 
 Only synthesize after the user can see what is strong, weak, missing, and cost-unknown.
+
+Only a search that completed and matched nothing proves a source is quiet. A partial, rate-limited, timed-out, errored, or uncredentialed search proves nothing: never write "nothing on Reddit" for it, and qualify any finding that relied on it.
 
 ### Stage 7: Segment Synthesis And Handoff
 

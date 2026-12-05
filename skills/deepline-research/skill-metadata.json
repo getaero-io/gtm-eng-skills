@@ -46,48 +46,16 @@
       "tags": ["search", "query-design", "source-discovery"],
       "providers": []
     },
-    "scripts/evaluate_examples.py": {
-      "kind": "script",
-      "title": "Side-By-Side Coverage Evaluator",
-      "tags": ["evaluation", "last30days", "coverage"],
-      "providers": []
-    },
     "scripts/query_design.py": {
       "kind": "script",
       "title": "Query Design Planner",
       "tags": ["search", "query-design", "fanout"],
       "providers": []
     },
-    "evals/side-by-side.md": {
-      "kind": "evaluation",
-      "title": "Side-By-Side Eval Report",
-      "tags": ["evaluation", "last30days", "coverage"],
-      "providers": []
-    },
-    "evals/side-by-side.json": {
-      "kind": "evaluation",
-      "title": "Side-By-Side Eval Data",
-      "tags": ["evaluation", "last30days", "coverage"],
-      "providers": []
-    },
-    "evals/last30days-public-private-corpus.json": {
-      "kind": "evaluation",
-      "title": "Last30Days Public And Private Prompt Corpus",
-      "tags": ["evaluation", "last30days", "public-data", "private-data"],
-      "providers": [
-        "scrapecreators",
-        "twitterapi",
-        "hackernews",
-        "bluesky",
-        "salesforce",
-        "hubspot",
-        "snowflake"
-      ]
-    },
-    "evals/last30days-public-private-corpus.md": {
-      "kind": "evaluation",
-      "title": "Last30Days Public And Private Corpus Summary",
-      "tags": ["evaluation", "last30days", "public-data", "private-data"],
+    "references/signal-judgment.md": {
+      "kind": "guide",
+      "title": "Signal Judgment",
+      "tags": ["jobs", "ads", "recommendations", "evidence"],
       "providers": []
     }
   }

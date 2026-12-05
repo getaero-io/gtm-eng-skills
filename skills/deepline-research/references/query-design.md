@@ -29,6 +29,16 @@ The script emits JSON with:
 - `extraction_keys`: what to pull from phase-one results before supplemental fanout
 - `scoring_notes`: how to rank results before synthesis
 
+## Keyword Traps
+
+Check the objective against these classes before the first search. When one matches, rewrite the query or ask one clarifying question, and say which you did in the parsed scope.
+
+- **Company name that is a common word** (Notion, Linear, Close, Apollo, Clay, Ramp): add the category or domain to every social and web query (`"Clay" GTM enrichment`, `clay.com`), and anchor the company to its domain before company-data lookups (`fanout-consolidation.md`, Stage 5).
+- **Ambiguous acronym** (ADV, PE, MSP, NPI outside healthcare): expand it in at least one variant and keep the expanded form in social queries.
+- **Bare vertical noun** ("dentists", "contractors", "agencies"): ask for the angle (who buys, which region, which size, which outcome) before running when the session is interactive and the objective does not already say. In non-interactive use, pick the most likely angle and state it in the parsed scope.
+- **Job-title strings**: social posts rarely use formal titles. Rewrite "VP of Revenue Operations" as the work people discuss ("revops", "pipeline reporting", "CRM cleanup").
+- **Tutorial phrasing** ("how to use X"): rewrite it as discussion phrasing ("X workflows", "X setup", "switched from X").
+
 ## What Was Ported
 
 Preserve these behaviors:
