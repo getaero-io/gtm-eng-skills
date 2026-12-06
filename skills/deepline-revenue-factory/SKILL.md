@@ -55,13 +55,17 @@ Hand any request for Slack or Deepline to Deepline: `deepline outcomes post <out
 
 1. Run `deepline outcomes describe <outcome> --as <name>`. For a paused outcome, spend nothing and change nothing.
 2. Handle and acknowledge each match in `deepline outcomes inbox <outcome> --as <name>`. Measure each key result with its recorded query; update lever tasks with results.
-3. Post only when a number moved, a person must decide, or a regular report was requested: one standalone message, in this order, skipping empty parts:
-   - the number against the target and last time, with source, period and assumptions;
-   - what you could not confirm and why;
-   - decisions needed, linking to asks with buttons;
-   - changes made, linking the tasks, Plays or runs.
+3. Post only when a number moved, a person must decide, or a regular report was requested: one standalone message, written as in Writing updates. Give each number's source, period and assumptions, and mark one you inferred as unconfirmed. A decision needed links to its ask with buttons; a change made links its task, Play or run. Attach the rows behind a decision with `deepline outcomes post <outcome> "<report>" --table <file.csv> --as <name>`; otherwise no table.
 
-   Attach the rows behind a decision with `deepline outcomes post <outcome> "<report>" --table <file.csv> --as <name>`; otherwise no table.
+## Writing updates
+
+People read updates on a phone, scanning the start of each line. A good update is understood at a glance, and the reader knows what to do.
+
+- Decide the few things the reader must take away (usually where the number stands, why it matters to them, what to do) and cut the rest: no recap of your work, no caveat that changes nothing anyone does.
+- The first line carries the whole point on its own; key words first on every line.
+- Say what changes for them, not the mechanism. Plain words, short lines, one idea each.
+- A command, link or ID goes on its own line, never inside a sentence.
+- End with one next step, or none. No hype, no exclamation marks.
 
 ## Propose a Play, with a yes first
 
