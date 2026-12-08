@@ -24,44 +24,55 @@ flowchart TD
   rep -->|Territory| done
   review -->|Review| done
 */
+import { definePlay } from 'deepline';
+
 const TERRITORY_REPS: Record<string, string> = { US: 'Christian', GB: 'Saf' };
 
-export default async function (input: {
-  crmOwner?: string | null;
-  company: { domain: string; country?: string | null };
-}) {
-  // @mermaid-node lead in:"input" out:"lead" show:"domain,country"
-  const lead = {
-    domain: input.company.domain.toLowerCase(),
-    country: input.company.country?.toUpperCase() ?? null,
-    crmOwner: input.crmOwner ?? null,
-  };
+export default definePlay(
+  'route-inbound-lead',
+  async (
+    ctx,
+    input: {
+      crmOwner?: string | null;
+      company: { domain: string; country?: string | null };
+    },
+  ) => {
+    // @mermaid-node lead in:"input" out:"lead" show:"domain,country"
+    const lead = {
+      domain: input.company.domain.toLowerCase(),
+      country: input.company.country?.toUpperCase() ?? null,
+      crmOwner: input.crmOwner ?? null,
+    };
 
-  // @mermaid-node owned type:"decision" in:"lead.crmOwner" out:"isAccountOwned"
-  const isAccountOwned = lead.crmOwner !== null;
-  let routing: { owner: string; why: string };
-  if (isAccountOwned) {
-    // @mermaid-node keep in:"lead.crmOwner" out:"kept" show:"owner,why"
-    const kept = { owner: lead.crmOwner!, why: 'Already owns the account' };
-    routing = kept;
-  } else {
-    // @mermaid-node territory type:"decision" in:"lead.country" out:"territoryRep"
-    const territoryRep =
-      lead.country === null ? null : (TERRITORY_REPS[lead.country] ?? null);
-    if (territoryRep !== null) {
-      // @mermaid-node rep in:"territoryRep" out:"assigned" show:"owner,why"
-      const assigned = { owner: territoryRep, why: `Covers ${lead.country}` };
-      routing = assigned;
+    // @mermaid-node owned type:"decision" in:"lead.crmOwner" out:"isAccountOwned"
+    const isAccountOwned = lead.crmOwner !== null;
+    let routing: { owner: string; why: string };
+    if (isAccountOwned) {
+      // @mermaid-node keep in:"lead.crmOwner" out:"kept" show:"owner,why"
+      const kept = { owner: lead.crmOwner!, why: 'Already owns the account' };
+      routing = kept;
     } else {
-      // @mermaid-node review in:"lead.country" out:"queued" show:"owner,why"
-      const queued = { owner: 'Review queue', why: 'No rep covers this lead' };
-      routing = queued;
+      // @mermaid-node territory type:"decision" in:"lead.country" out:"territoryRep"
+      const territoryRep =
+        lead.country === null ? null : (TERRITORY_REPS[lead.country] ?? null);
+      if (territoryRep !== null) {
+        // @mermaid-node rep in:"territoryRep" out:"assigned" show:"owner,why"
+        const assigned = { owner: territoryRep, why: `Covers ${lead.country}` };
+        routing = assigned;
+      } else {
+        // @mermaid-node review in:"lead.country" out:"queued" show:"owner,why"
+        const queued = {
+          owner: 'Review queue',
+          why: 'No rep covers this lead',
+        };
+        routing = queued;
+      }
     }
-  }
 
-  // @mermaid-node done in:"routing" out:"$output" show:"owner,why"
-  return routing;
-}
+    // @mermaid-node done in:"routing" out:"$output" show:"owner,why"
+    return routing;
+  },
+);
 ```
 
 ## Rules

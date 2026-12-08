@@ -66,11 +66,13 @@ deliver the result another way.
    items"), so put it after the subject.
 
    ```ts
-   export default async function (input: {
+   import { definePlay } from 'deepline';
+
+   export default definePlay('account-brief', async (ctx, input: {
      account: string;          // labels the run: "Acme Corp"
      domain?: string;
      limit?: number;
-   }) { ... }
+   }) => { ... });
    ```
 
 3. **Get the data with an ordinary Play.** Build or reuse the Play that does
@@ -93,7 +95,6 @@ deliver the result another way.
 
 5. **Write the page in this format.** One self-contained document, built by a
    function in the Play from the run's own data:
-
    - `<!doctype html>`, `<meta charset="utf-8">`, a viewport meta and a
      `<title>`. The `<title>` and the first `<h1>` are the subject, the same
      value as the first string input (`Acme Corp — account brief`).
@@ -114,7 +115,6 @@ deliver the result another way.
 
    Make it usable. The Play fetches and computes each record; the page only
    sorts, filters and totals the rows it was given.
-
    - **Tables:** every column sorts on a header click (numbers as numbers,
      blanks last), and a table over about 20 rows gets a search box. Readers
      look for their own rows; a table they cannot sort or search sends them
@@ -134,7 +134,7 @@ deliver the result another way.
      can close the block. Escape nothing else there; the page reads it with
      `JSON.parse` and draws values with `textContent`, never `innerHTML`.
      Check the page holds every row a reader can filter to (`deepline plays
-     --help --verbose` covers datasets too large for `materialize()`), and
+--help --verbose` covers datasets too large for `materialize()`), and
      keep it to a few MB by sending only the fields the page shows.
 
 6. **Add buttons only for members.** To let a signed-in member who may
@@ -145,7 +145,14 @@ deliver the result another way.
    return {
      type: 'html',
      content: html, // contains <button data-deepline-action="enrich">Find contacts</button>
-     actions: [{ id: 'enrich', type: 'run_play', play: 'company-contacts', input: { domain } }],
+     actions: [
+       {
+         id: 'enrich',
+         type: 'run_play',
+         play: 'company-contacts',
+         input: { domain },
+       },
+     ],
    };
    ```
 
@@ -184,16 +191,16 @@ deliver the result another way.
 9. **Share it with the narrowest access that works.** Check with the user
    before widening access or emailing anyone.
 
-   | Who needs it | Do this |
-   | --- | --- |
-   | The user's workspace | A view in a named workspace opens for that workspace. A view in the default workspace starts open to the whole org; narrow it with `deepline views set-access <id> workspace`. |
-   | Everyone in the org | `deepline views set-access <id> org` |
-   | Specific people, including outside the org | `deepline views links create <id> --expires 7d [--email a@b.com]` |
-   | Anyone with the URL, or an iframe embed | `deepline views set-access <id> public [--embed-origin https://site.com]` |
+   | Who needs it                               | Do this                                                                                                                                                                        |
+   | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | The user's workspace                       | A view in a named workspace opens for that workspace. A view in the default workspace starts open to the whole org; narrow it with `deepline views set-access <id> workspace`. |
+   | Everyone in the org                        | `deepline views set-access <id> org`                                                                                                                                           |
+   | Specific people, including outside the org | `deepline views links create <id> --expires 7d [--email a@b.com]`                                                                                                              |
+   | Anyone with the URL, or an iframe embed    | `deepline views set-access <id> public [--embed-origin https://site.com]`                                                                                                      |
 
    Prefer a share link over `public` for people outside the org: it expires,
    can be revoked, and opens only this view. Its URL prints once (`URL
-   (shown once)`): give it to the user in full right away, as the link to
+(shown once)`): give it to the user in full right away, as the link to
    send, since it cannot be shown again. An embed prints its own Embed URL;
    give that too. `--email` sends from Deepline, so only add the addresses the user
    named. Making a view public publishes the output of **every** run of its

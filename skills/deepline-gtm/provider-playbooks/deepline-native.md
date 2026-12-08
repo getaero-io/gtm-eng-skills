@@ -163,13 +163,13 @@ cached tool hints `company_titles`, `deeplineagent`, and
 `deepline_native_search_contact` using `deepline describe <tool-id>`.
 Do not substitute IDs based on provider names.
 
-Build `qualified-titles.play.ts` as a default-exported async function of its
-input (`import deepline from 'deepline'`, then
-`export default async function (input: { csv: string })`); top-level play code
-is rejected. Read `companies.csv` through `deepline.csv(input.csv, { required: ['domain'] })` and
-materialize the work with `deepline.dataset('companies', companies)`. Within its row
-resolver, use `deepline.tools.execute({ id, tool, input, description })` for each
-provider call, with the following steps:
+Import `definePlay` from `deepline` and default-export
+`definePlay('qualified-titles', async (ctx, input: { csv: string }) => { ... }, options)`
+in `qualified-titles.play.ts`. Read `companies.csv` with
+`ctx.csv<{ domain: string }>(input.csv, { required: ['domain'] })` and materialize the work with
+`ctx.dataset('companies', companies)`. In the row resolver, call
+`rowCtx.tools.execute({ id, tool, input, description, staleAfterSeconds: 0 })`
+using the context passed as the second argument. Run these steps for each company.
 
 1. **`titles` / `company_titles`**: pass `{ domain: row.domain }` (free).
    Extract the provider's `output.titles` using the described response contract.
@@ -303,25 +303,33 @@ For a custom CSV workflow, save this as `job-change.play.ts`. It keeps the origi
 operation's required payload fields.
 
 ```ts
-import deepline from 'deepline';
+import { definePlay } from 'deepline';
 
-export default async function (input: { csv: string }) {
-  const contacts = await deepline.csv(input.csv, {
-    required: ['domain', 'email'],
-  });
-  const rows = await deepline
-    .dataset('contacts', contacts)
-    .withColumn('job_change', (row) =>
-      deepline.tools.execute({
-        id: 'job_change',
-        tool: 'deepline_native_job_change',
-        input: { company_domain: row.domain, professional_email: row.email },
-        description: 'Check whether this contact changed employers.',
-      }),
-    )
-    .run({});
-  return { rows };
-}
+export default definePlay(
+  'job-change',
+  async (ctx, input: { csv: string }) => {
+    const contacts = await ctx.csv<{ domain: string; email: string }>(
+      input.csv,
+      {
+        required: ['domain', 'email'],
+      },
+    );
+    const rows = await ctx
+      .dataset('contacts', contacts)
+      .withColumn('job_change', (row, rowCtx) =>
+        rowCtx.tools.execute({
+          id: 'job_change',
+          tool: 'deepline_native_job_change',
+          input: { company_domain: row.domain, professional_email: row.email },
+          description: 'Check whether this contact changed employers.',
+          staleAfterSeconds: 0,
+        }),
+      )
+      .run({});
+    return { rows };
+  },
+  { description: 'Check contacts for employer changes.' },
+);
 ```
 
 ```bash

@@ -1,4 +1,4 @@
-import deepline from 'deepline';
+import { definePlay } from 'deepline';
 import {
   auditHashRows,
   emailHashes,
@@ -157,87 +157,88 @@ function dedupe(rows: HashOnlyRow[]): HashOnlyRow[] {
   return output;
 }
 
-export const config = {
-  name: 'ads-audience-build-hash-only',
-  description:
-    'Build a validated hash-only paid-ads upload file from contact rows, normalizing and hashing identifiers exactly once.',
-};
+export default definePlay(
+  'ads-audience-build-hash-only',
+  async (ctx, input: { file: string }) => {
+    const dataset = await ctx.csv<AudienceInputRow>(input.file);
+    const rows = await dataset.materialize();
+    const baseline: HashOnlyRow[] = [];
+    const enriched: HashOnlyRow[] = [];
+    const phones: PhoneHashRow[] = [];
 
-export default async function (input: { file: string }) {
-  const dataset = await deepline.csv<AudienceInputRow>(input.file);
-  const rows = await dataset.materialize();
-  const baseline: HashOnlyRow[] = [];
-  const enriched: HashOnlyRow[] = [];
-  const phones: PhoneHashRow[] = [];
+    rows.forEach((row, index) => {
+      const rowId = sourceRow(row, index);
+      for (const hash of emailHashes(row.work_email || row.email)) {
+        baseline.push({
+          email_sha256: hash,
+          source_row: rowId,
+          provider_used: 'work_email',
+          identifier_type: 'work_email',
+        });
+        enriched.push({
+          email_sha256: hash,
+          source_row: rowId,
+          provider_used: 'work_email',
+          identifier_type: 'work_email',
+        });
+      }
+      phones.push(...phoneRows(row, rowId));
 
-  rows.forEach((row, index) => {
-    const rowId = sourceRow(row, index);
-    for (const hash of emailHashes(row.work_email || row.email)) {
-      baseline.push({
-        email_sha256: hash,
-        source_row: rowId,
-        provider_used: 'work_email',
-        identifier_type: 'work_email',
-      });
-      enriched.push({
-        email_sha256: hash,
-        source_row: rowId,
-        provider_used: 'work_email',
-        identifier_type: 'work_email',
-      });
-    }
-    phones.push(...phoneRows(row, rowId));
+      for (const providerHash of allProviderHashes(row)) {
+        enriched.push({
+          email_sha256: providerHash.hash,
+          source_row: rowId,
+          provider_used: providerHash.provider,
+          identifier_type: 'provider_hash',
+        });
+      }
 
-    for (const providerHash of allProviderHashes(row)) {
-      enriched.push({
-        email_sha256: providerHash.hash,
-        source_row: rowId,
-        provider_used: providerHash.provider,
-        identifier_type: 'provider_hash',
-      });
-    }
-
-    for (const hash of personalEmailHashes(row)) {
-      enriched.push({
-        email_sha256: hash,
-        source_row: rowId,
-        provider_used: 'personal_email',
-        identifier_type: 'personal_email',
-      });
-    }
-  });
-
-  const baselineRows = dedupe(baseline);
-  const enrichedRows = dedupe(enriched);
-  const baselineAudit = auditHashRows(baselineRows);
-  const enrichedAudit = auditHashRows(enrichedRows);
-
-  const baselineDataset = await deepline
-    .dataset('baseline_hash_only_audience', baselineRows)
-    .run({ description: 'Baseline work-email hash-only audience rows.' });
-  const enrichedDataset = await deepline
-    .dataset('enriched_hash_only_audience', enrichedRows)
-    .run({ description: 'Enriched hash-only audience rows.' });
-  const seenPhones = new Set<string>();
-  const phoneRowsDeduped = phones.filter((row) => {
-    if (seenPhones.has(row.phone_google_sha256)) return false;
-    seenPhones.add(row.phone_google_sha256);
-    return true;
-  });
-  const phoneDataset = await deepline
-    .dataset('phone_hash_rows', phoneRowsDeduped)
-    .run({
-      description:
-        'Phone digests, one column per platform (Google: +digits, Meta: digits).',
+      for (const hash of personalEmailHashes(row)) {
+        enriched.push({
+          email_sha256: hash,
+          source_row: rowId,
+          provider_used: 'personal_email',
+          identifier_type: 'personal_email',
+        });
+      }
     });
 
-  return {
-    baseline_rows: baselineDataset,
-    enriched_rows: enrichedDataset,
-    phone_rows: phoneDataset,
-    phone_hashes: phoneRowsDeduped.length,
-    baseline_audit: baselineAudit,
-    enriched_audit: enrichedAudit,
-    unique_hash_lift: enrichedAudit.outputRows - baselineAudit.outputRows,
-  };
-}
+    const baselineRows = dedupe(baseline);
+    const enrichedRows = dedupe(enriched);
+    const baselineAudit = auditHashRows(baselineRows);
+    const enrichedAudit = auditHashRows(enrichedRows);
+
+    const baselineDataset = await ctx
+      .dataset('baseline_hash_only_audience', baselineRows)
+      .run({ description: 'Baseline work-email hash-only audience rows.' });
+    const enrichedDataset = await ctx
+      .dataset('enriched_hash_only_audience', enrichedRows)
+      .run({ description: 'Enriched hash-only audience rows.' });
+    const seenPhones = new Set<string>();
+    const phoneRowsDeduped = phones.filter((row) => {
+      if (seenPhones.has(row.phone_google_sha256)) return false;
+      seenPhones.add(row.phone_google_sha256);
+      return true;
+    });
+    const phoneDataset = await ctx
+      .dataset('phone_hash_rows', phoneRowsDeduped)
+      .run({
+        description:
+          'Phone digests, one column per platform (Google: +digits, Meta: digits).',
+      });
+
+    return {
+      baseline_rows: baselineDataset,
+      enriched_rows: enrichedDataset,
+      phone_rows: phoneDataset,
+      phone_hashes: phoneRowsDeduped.length,
+      baseline_audit: baselineAudit,
+      enriched_audit: enrichedAudit,
+      unique_hash_lift: enrichedAudit.outputRows - baselineAudit.outputRows,
+    };
+  },
+  {
+    description:
+      'Build a validated hash-only paid-ads upload file from contact rows, normalizing and hashing identifiers exactly once.',
+  },
+);

@@ -132,23 +132,32 @@ Then choose what to run:
   in this skill description are a bounded discovery hint. For a supplied tool
   ID, use `deepline describe <tool-id>`; absence from discovery does not prove
   that an existing tool or Play is unavailable.
-- **Authoring a Play:** a Play is a `.play.ts` file:
+- **Authoring a Play:** default-export a `definePlay(...)` declaration from a
+  `.play.ts` file.
 
   ```ts
-  import deepline from 'deepline';
+  import { definePlay } from 'deepline';
 
-  export default async function (input: { domain: string }) {
-    const company = await deepline.tools.execute({
-      id: 'company', tool: '<tool-id>', input: { domain: input.domain },
-      description: 'Look up the company.',
-    });
-    return { company };
-  }
+  export default definePlay(
+    'company-lookup',
+    async (ctx, input: { domain: string }) => {
+      const company = await ctx.tools.execute({
+        id: 'company',
+        tool: '<tool-id>',
+        input: { domain: input.domain },
+        description: 'Look up the company.',
+        staleAfterSeconds: 0,
+      });
+      return { company };
+    },
+    { description: 'Look up one company by domain.' },
+  );
   ```
 
-  Call tools with `deepline.tools.execute({ id, tool, input, description })`. A
-  call's `id` is a fixed name for that call site: Deepline keys repeated calls
-  by input, so a loop keeps one id. Return an object (`return { rows }`).
+  Pass `id`, `tool`, `input`, and `description` to `ctx.tools.execute`.
+  Set `staleAfterSeconds` when choosing a result reuse window. A call's `id` is a fixed name for that call site.
+  Deepline keys repeated calls by input, so a loop keeps one id.
+  Return an object (`return { rows }`).
   Users see dataset columns in the order you declare them, so write row keys
   and `withColumn`s with the most important columns first and ids last. The
   run page uses the order of the run being viewed. Prefix a column with `_` to
@@ -200,15 +209,18 @@ flowchart above the imports and one marker above each step it draws:
  * flowchart TD
  *   lookup["Look up the company"] --> score["Score the fit"]
  */
-import deepline from 'deepline';
+import { definePlay } from 'deepline';
 
-export default async function (input: { domain: string }) {
-  // @mermaid-node lookup in:"input.domain" out:"company"
-  const company = await findCompany(input.domain);
-  // @mermaid-node score in:"company" out:"score"
-  const score = scoreFit(company);
-  return { score };
-}
+export default definePlay(
+  'score-company-fit',
+  async (ctx, input: { domain: string }) => {
+    // @mermaid-node lookup in:"input.domain" out:"company"
+    const company = await findCompany(input.domain);
+    // @mermaid-node score in:"company" out:"score"
+    const score = scoreFit(company);
+    return { score };
+  },
+);
 ```
 
 1. Bind every box: put `// @mermaid-node <id>` on the line above the

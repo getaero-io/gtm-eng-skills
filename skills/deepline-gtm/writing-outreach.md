@@ -155,7 +155,7 @@ Write the two columns as a play, `qualify.play.ts`. A play reads only its
 input, so the ICP and product context arrive as input fields:
 
 ```ts
-import deepline from 'deepline';
+import { definePlay } from 'deepline';
 
 // The output contracts above, as JSON Schemas.
 const strictObject = (properties: Record<string, object>) => ({
@@ -187,58 +187,57 @@ const SEQUENCE_SCHEMA = strictObject({
   }),
 });
 
-export const config = {
-  name: 'qualify-and-sequence',
-  description:
-    'Qualify prospects against the ICP and write a 4-step email sequence.',
-};
-
-export default async function (input: {
-  csv: string;
-  icp: string;
-  product: string;
-}) {
-  const prospects = await deepline
-    .dataset('prospects', await deepline.csv(input.csv))
-    .withColumn('qualification_output', async (row) => {
-      const result = await deepline.tools.execute({
-        id: 'qualification',
-        tool: 'deeplineagent',
-        input: {
-          model: 'openai/gpt-5.6-luna',
-          prompt: `You are a B2B qualification analyst. Use only the provided evidence.
+export default definePlay(
+  'qualify-and-sequence',
+  async (ctx, input: { csv: string; icp: string; product: string }) => {
+    const prospects = await ctx
+      .dataset('prospects', await ctx.csv(input.csv))
+      .withColumn('qualification_output', async (row, rowCtx) => {
+        const result = await rowCtx.tools.execute({
+          id: 'qualification',
+          tool: 'deeplineagent',
+          input: {
+            model: 'openai/gpt-5.6-luna',
+            prompt: `You are a B2B qualification analyst. Use only the provided evidence.
 ICP context:
 ${input.icp}
 Prospect payload:
 ${row.prospect_payload}`,
-          jsonSchema: QUALIFICATION_SCHEMA,
-        },
-        description: 'Score this prospect against the ICP.',
-      });
-      return result.toolResponse.rawV2.result.object;
-    })
-    .withColumn('email_sequence_output', async (row) => {
-      const result = await deepline.tools.execute({
-        id: 'email_sequence',
-        tool: 'deeplineagent',
-        input: {
-          model: 'openai/gpt-5.6-luna',
-          prompt: `You are a B2B email strategist. Write 4 concise emails tied to the qualification output and product context.
+            jsonSchema: QUALIFICATION_SCHEMA,
+          },
+          description: 'Score this prospect against the ICP.',
+          staleAfterSeconds: 0,
+        });
+        return result.toolResponse.rawV2.result.object;
+      })
+      .withColumn('email_sequence_output', async (row, rowCtx) => {
+        const result = await rowCtx.tools.execute({
+          id: 'email_sequence',
+          tool: 'deeplineagent',
+          input: {
+            model: 'openai/gpt-5.6-luna',
+            prompt: `You are a B2B email strategist. Write 4 concise emails tied to the qualification output and product context.
 Product context:
 ${input.product}
 Qualification payload:
 ${JSON.stringify(row.qualification_output)}
 Prospect payload:
 ${row.prospect_payload}`,
-          jsonSchema: SEQUENCE_SCHEMA,
-        },
-        description: 'Write a 4-step email sequence for this prospect.',
-      });
-      return result.toolResponse.rawV2.result.object;
-    })
-    .run({ key: 'id' });
-  return { prospects };
-}
+            jsonSchema: SEQUENCE_SCHEMA,
+          },
+          description: 'Write a 4-step email sequence for this prospect.',
+          staleAfterSeconds: 0,
+        });
+        return result.toolResponse.rawV2.result.object;
+      })
+      .run({ key: 'id' });
+    return { prospects };
+  },
+  {
+    description:
+      'Qualify prospects against the ICP and write a 4-step email sequence.',
+  },
+);
 ```
 
 Seed one prospect, then check and run the play:
