@@ -37,7 +37,7 @@ State the number, the period, both counts and the query, then the gap both as a 
 
 Under about 30 events in the numerator, say the number is too noisy to steer by and lengthen the period.
 
-A key result is that line with its date: `<number> of <target> on <population> by <date> (<baseline> on <date>)`. The query goes in `measure`. A number whose source is not connected yet is a task, not a key result.
+A key result is that line with its date: `<target> of <population> by <date>`. Today's number is not part of it (it goes stale): record it as the first measurement with `deepline outcomes measure`. The query goes in `measure`. A number whose source is not connected yet is a task, not a key result.
 
 ## 6. Levers
 
@@ -57,7 +57,7 @@ A key result is that line with its date: `<number> of <target> on <population> b
 
 4. An estimate's basis is a better segment in the same data, a past change in the same account, or a stated assumption: name which. Label an estimate from a small sample as thin, and take the low end when the basis differs from the rows the lever changes. With no basis, say the data is too thin and propose a small test instead of a number.
 5. Add the estimates and compare with the gap. If short, say by how much and offer a lower target, a later date or a lever outside the data. "Not reachable from these levers" is a valid result. Thin data that clears the gap: proceed, and check after the first cycle.
-6. Record each chosen lever as a task and reply on it with the result at each check-in. A rejected lever becomes a `never` guardrail.
+6. Ask the person which lever to start with, each as a one-line choice; the table above is your working, not the message. Record each chosen lever as a task and reply on it with the result at each check-in. A rejected lever becomes a `never` guardrail.
 
    ```bash
    deepline outcomes tasks create <outcome> "Lever: <change>. Expect: <effect> (estimate: <basis>). Check: <count, by when>. Play: <name or to draft>." --label lever --as <name>

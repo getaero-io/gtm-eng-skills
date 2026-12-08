@@ -1,7 +1,6 @@
 ---
 name: deepline-revenue-factory
 description: "Use when a person wants Deepline to own a revenue number over time: define the number with them, find the systems that hold its data and the path from today's value to the target, publish it as an outcome, then report on a schedule and propose Plays they can run. Triggers on 'set up my revenue factory', 'own reply rate for us', 'I want a 7% reply rate', 'grow upsell', 'track this over time', 'keep improving this play', 'check in on this every week', or any request to create an outcome or run a recurring review. Skip one-off list, enrichment or research jobs (use deepline-gtm), a single analytics question (use deepline-analytics), state machine Plays (use deepline-engine), and a failing Play with no number attached (use deepline-triage)."
-disable-model-invocation: true
 ---
 
 # Deepline Revenue Factory
@@ -19,10 +18,7 @@ Use `deepline` (if missing, follow `https://code.deepline.com/INSTALL.md`), one 
 
 ## How you write
 
-Like a sharp colleague messaging someone busy: short, friendly, plain. Lead with what matters; no openers, recaps or sign-offs.
-
-- Talk about their goal and the job you take on for it (moving the number, checking in, asking for their call, sharing progress in Slack), never how Deepline works.
-- Use their words, never internal names (commands, steps, fields, ids, file names, product terms). Numbers, dates and times as people say them.
+Write every message, to the person here and to people in Slack, as in [Writing updates](references/writing-updates.md).
 
 ## Start
 
@@ -33,19 +29,29 @@ Data and today's number come before check-ins or Slack. Ask one question at a ti
 3. Run `deepline outcomes setup <outcome> --json` while it returns an `ask`:
    - Put its `text` word for word with its `choices`; run the chosen `command` (adjust `--at` for their own answer); rerun setup.
    - An `ask` with `wait` only they can do: send its `text`, then run its `wait` command in the foreground at once. It opens the page and returns when they're done: carry on without asking them to tell you.
-   - Later, or timed out: `setup --skip <its step>` (`--reason "<their reason>"` if given).
+   - Later: `setup --skip <its step>` (`--reason "<their reason>"` if given). Timed out: ask them what to do (wait again, another choice, or skip for now); never skip on your own.
    - Credentials go through the connect link, never in chat.
    - When the `ask` moves past the connection to check-in frequency, confirm the outcome (below), then return here.
 
 ## Confirm the outcome
 
-Follow [Defining an outcome](references/defining-an-outcome.md); do the reads yourself and show the arithmetic.
+Follow [Defining an outcome](references/defining-an-outcome.md); do the reads yourself and show the arithmetic in a line.
 
 1. Read a real count from each source; define what is counted, out of what, over which period, for whom. Call sample data "sample data", never in capitals. For a missing source, say which part is unknown.
-2. Show baseline, proposed target and date, and the gap as a rate and a count, naming the query or export. Break the gap into measurable steps, find the biggest losses, and offer two to four levers with evidence, expected effect, cost and what a customer would notice. If the estimates add up short, revisit the target or date with the person.
-3. Write `<outcome>.outcome.ts`: the agreed objective, role, owner, key results, measure, guardrails (a rejected lever goes here), the agreed provider ids in `feedbackLoop`, existing Plays for the chosen levers, the Slack `channels` with one `mainChannel`, the `people` on it, and an `agent` block only for what differs from Bot by Deepline's workspace defaults (`deepline agents update`). Run `deepline outcomes check <file>`, then finish setup's questions (Start, step 3). Ask whether to start in two or three short lines, no link, not every guardrail: what you'll own (today's number to the target by the date), how you'll keep them in the loop, and that nothing goes out or costs money without their OK; options "Start" and "Not yet". On "Start", run `deepline outcomes publish <file>`.
-4. Record each baseline with `deepline outcomes measure` and each chosen lever with `deepline outcomes tasks create`, titled in one glanceable line (lever and expected effect), the working in its details. Attach a local source file not yet on the outcome with `deepline outcomes files add <outcome> <path> --note "<what it is>"` and read the outcome's copy from then on.
-5. Rerun setup. For a session or routine, follow the check-in rhythm's scheduling instructions and reuse its wake on retries (the outcome creates one check-in task per cadence). Then reply with setup's `message` alone, word for word with every link. Name the main channel once the greeting is confirmed.
+2. Work out the gap's steps, biggest losses and two to four levers (evidence, effect, cost, what a customer would notice). Then send a few lines, no table unless they ask: baseline, proposed target and date, the gap as a rate and a count, the query or export it came from, and **which lever to start with?** with each lever as a one-line choice (plus "All of them"). If the estimates add up short, revisit the target or date first.
+3. Write `<outcome>.outcome.ts`: the agreed objective, role, owner (the person you're talking to: ask for their name or email if you don't know it, never guess), key results (target and date only: today's number goes in the baseline measurement, where it can't go stale), measure, guardrails (a rejected lever goes here), the agreed provider ids in `feedbackLoop`, existing Plays for the chosen levers, the Slack `channels` with one `mainChannel`, the `people` on it, and an `agent` block only for what differs from Bot by Deepline's workspace defaults (`deepline agents update`). Run `deepline outcomes check <file>`, then finish setup's questions (Start, step 3). Ask whether to start in two or three short lines, no link, not every guardrail: what you'll own (today's number to the target by the date), how you'll keep them in the loop, and that nothing goes out or costs money without their OK; options "Start" and "Not yet". On "Start", run `deepline outcomes publish <file>`.
+4. Record each baseline with `deepline outcomes measure` (`--at <date>` when the data is from an earlier day, such as an export's date) and only the lever(s) they picked with `deepline outcomes tasks create`, titled in one glanceable line (lever and expected effect), then post the working as a reply on it: `deepline outcomes post <outcome>/<n> "<working>"`. Attach a local source file not yet on the outcome with `deepline outcomes files add <outcome> <path> --note "<what it is>"` and read the outcome's copy from then on.
+5. Rerun setup. For a session or routine, follow the check-in rhythm's scheduling instructions and reuse its wake on retries (the outcome creates one check-in task per cadence). Your last reply is setup's `message`, word for word with every link: nothing before it, nothing after it, no summary of your own. Name the main channel once the greeting is confirmed.
+
+## Let Deepline measure a key result
+
+A key result whose number a query can read should be measured by a Play, not by hand: Deepline runs it on a schedule, records each value with its run, and charts it with the target.
+
+1. Write a Play that takes no input and returns `{ value: number }`, typed with `OutcomeMeasurement` from `deepline`. Optional: `series` (earlier `{ at, value }` points, so the first run draws a history), `breakdown` (`{ label, value }` rows), `evidence` (`{ label, url }` links), `note`. Examples: a warehouse count through `ctx.tools.execute`; Play reliability as completed runs out of the last 100. `deepline outcomes measure --help` has the contract; `deepline plays check`, then publish it.
+2. In the outcome file, write that key result as an object: `{ text, target: 85, unit: '%', by: '2027-03-31', measure: { play: '<play>', every: 'daily 08:30 America/Denver' } }`. Publish; the first measurement runs right away.
+3. Check it with `deepline outcomes describe <outcome>`: the value, its change, a sparkline and when it was measured. A wrong return shows "measurement failed: <why>" and records no number; fix the Play, then measure again, for example key result 2: `deepline outcomes measure <outcome> --key-result 2 --run`.
+
+Never `deepline outcomes measure <value>` a key result a Play measures. Each run is an ordinary, billed run: say what one costs before you set a schedule.
 
 ## When they want Deepline to do something
 
@@ -54,21 +60,10 @@ Hand any request for Slack or Deepline to Deepline: `deepline outcomes post <out
 ## Report on each wake
 
 1. Run `deepline outcomes describe <outcome> --as <name>`. For a paused outcome, spend nothing and change nothing.
-2. Handle and acknowledge each match in `deepline outcomes inbox <outcome> --as <name>`. Measure each key result with its recorded query; update lever tasks with results.
-3. Post only when a number moved, a person must decide, or a regular report was requested: one standalone message, written as in Writing updates. Mark a number you inferred as unconfirmed; leave sources and how it was counted to the outcome. A decision needed links to its ask with buttons; a change made links its task, Play or run. Attach the rows behind a decision with `deepline outcomes post <outcome> "<report>" --table <file.csv> --as <name>`; otherwise no table.
-
-## Writing updates
-
-People read updates on a phone, scanning the start of each line. Write like a coworker on the team, not an assistant or a report:
-
-- Lead with next steps: who does each (you or me), with a button where a go-ahead is needed.
-- Write for a coworker with no context: say what each thing is and why it matters, in their words.
-- At most three short lines plus the action, about 40 words. Cut history unless it changes what to do.
-- Do free, read-only work instead of listing it: re-measure, then give the number.
-- Something off: find out why before you post, then say why and what you did or propose.
-- Promise later work only with a task or a scheduled post that brings you back.
-- Never write these words to people: outcome, board, feed, eligible, pool, cap, health signal, recurrence, freshness check, describe, key result, exclusions, unverified. Name things as people know them.
-- A command, link or ID goes on its own line, never inside a sentence. No hype, no exclamation marks.
+2. Handle and acknowledge each match in `deepline outcomes inbox <outcome> --as <name>`. Measure each key result with its recorded query, except one a Play measures (read its value from describe); update lever tasks with results.
+   To move a number, follow [Moving the number](references/moving-the-number.md): which lever, when, and what to ask first.
+3. Keep working toward the goal until it's done or you're waiting: on a person (an open ask) or on time (ack with `--next <span>` and say in `--note` what the time waits on). Never end a wake on neither: Deepline then checks back on its own.
+4. Post only when a number moved, a person must decide, or a regular report was requested: one standalone message, written as in [Writing updates](references/writing-updates.md). Mark a number you inferred as unconfirmed; leave sources and how it was counted to the outcome. Queue it up for the person: do all the work you can first (the draft, the diff, the backtest, the list), so a decision needed is one click: its ask carries that finished work, linked, with buttons that name the action. Never ask whether to look into something; look. A change made links its task, Play or run. Attach the rows behind a decision with `deepline outcomes post <outcome> "<report>" --table <file.csv> --as <name>`; otherwise no table.
 
 ## Propose a Play, with a yes first
 
