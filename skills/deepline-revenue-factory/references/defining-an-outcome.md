@@ -23,7 +23,7 @@ Break the number one level deep into steps that multiply or add back to it, each
 
 Billing, product analytics and support data usually arrive through the warehouse: ask where usage and invoices land.
 
-Start setup as soon as the person names the systems: add each provider id with `deepline outcomes setup <outcome> --system <provider> --json`, use its connection links, then its Slack step (`deepline integrations slack install` connects Slack). Keep the provider ids for the file's `feedbackLoop`. Only systems on the person's own account or key belong there; a data provider Deepline runs on its own account is refused. A CSV has no provider id: record its source and export date so the baseline can be repeated.
+Start setup as soon as the person names the systems: add each provider id with `deepline outcomes setup <outcome> --system <provider> --json`, use its connection links, then its Slack step (`deepline integrations slack install` connects Slack). Keep the provider ids for the file's `feedbackLoop`. Only systems on the person's own account or key belong there, or `deepline` for this workspace's Play runs (a number like Play reliability); a data provider Deepline runs on its own account is refused. A CSV has no provider id: record its source and export date so the baseline can be repeated.
 
 ## 4. Read
 
