@@ -55,8 +55,8 @@ deliver the result another way.
 
 1. **Decide what the reader needs.** Name the reader and the decision the
    page serves ("the AE decides which accounts to call this week"). Pick the
-   few numbers and rows that answer it. A view is read, not explored: lead
-   with the answer.
+   few numbers and rows that answer it. Lead with the answer: the page opens
+   on it, and filters only narrow it.
 
 2. **Put the subject first in the Play's input.** The view's run picker labels
    each run by the Play's **first non-empty string input**, so make that the
@@ -108,10 +108,34 @@ deliver the result another way.
      from providers and the web; never insert it as raw markup.
    - The page runs in a sandbox with no cookies or storage: `localStorage`
      throws, so do not depend on it. Scripts and `https:` requests work. Links
-     to other sites ask the reader before leaving. Keep scripts to small
-     touches (sorting, filtering, tabs); the Play, not the page, does the work.
+     to other sites ask the reader before leaving.
    - Never put secrets, API keys or internal IDs in the page. A view may become
      public, and then every run's output is public.
+
+   Make it usable. The Play fetches and computes each record; the page only
+   sorts, filters and totals the rows it was given.
+
+   - **Tables:** every column sorts on a header click (numbers as numbers,
+     blanks last), and a table over about 20 rows gets a search box. Readers
+     look for their own rows; a table they cannot sort or search sends them
+     to a spreadsheet.
+   - **Charts:** hovering a bar or point shows its label and exact value, and
+     two or more series get a legend. Use horizontal bars for long labels and
+     one y-axis per chart: a second axis makes unrelated scales look related.
+   - **Filters:** filter in the page over the rows the Play returned, so a
+     change shows at once. A filter that needs a new run makes readers wait
+     and spends credits. The Play's input decides what is loaded; change the
+     saved input with `deepline views edit <id> --input '<json>'`. Give every
+     box a visible label: placeholder text disappears once a box has a value,
+     and readers then mistake a title filter for a name search. Add a reset,
+     and say on the page when a filter reaches past the loaded rows.
+   - **Data:** put the rows in one `<script type="application/json">` block
+     written as `JSON.stringify(rows).replace(/</g, '\\u003c')`, so no value
+     can close the block. Escape nothing else there; the page reads it with
+     `JSON.parse` and draws values with `textContent`, never `innerHTML`.
+     Check the page holds every row a reader can filter to (`deepline plays
+     --help --verbose` covers datasets too large for `materialize()`), and
+     keep it to a few MB by sending only the fields the page shows.
 
 6. **Add buttons only for members.** To let a signed-in member who may
    refresh the view (`deepline views permissions --help`) start another Play
@@ -128,12 +152,14 @@ deliver the result another way.
    A click opens a launch form where a member reviews the input and cost
    first. Public visitors and share-link holders never see buttons work.
 
-7. **Check, run once, read the page.** `deepline plays check <file>`, then run
+7. **Check, run once, use the page.** `deepline plays check <file>`, then run
    it with `--json-out <path>`, write `content` to an `.html` file in the
-   working directory and read it as the reader would. Fix wording, empty
-   states and escaping before you publish. Then `deepline plays publish
-   <file>`: a view shows runs of a Play saved in this workspace (or a
-   `prebuilt/<name>`). Never create a view to preview a change; a view made
+   working directory, open it in a browser and use it as a reader would: type
+   in every box, click every sort, hover the charts and check phone width.
+   Reading the source misses a box that cannot be typed in or a chart that
+   draws wrong. Fix wording, empty states and escaping before you publish.
+   Then `deepline plays publish <file>`: a view shows runs of a Play saved
+   in this workspace (or a `prebuilt/<name>`). Never create a view to preview a change; a view made
    by mistake is removed with `deepline views delete <id>`.
 
 8. **Reuse a view before creating one.** Run `deepline views list` first.

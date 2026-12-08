@@ -394,6 +394,8 @@ Before delivery, verify no duplicate node IDs, dangling selected parents, self-l
 
 Save to `deepline/data/{company-slug}-orgchart/{company}-orgchart.html` (same descriptive working dir as the data, so the chart and its backing data files live together and the user can find them).
 
+To share the chart or keep it current, return the same page from a Play and publish it as a view, following the Views recipe: use a light default palette and move the dark one above into its `prefers-color-scheme: dark` override. A view has no browser storage, so corrections there export instead of saving in the page.
+
 ## Priority scoring
 
 ```
