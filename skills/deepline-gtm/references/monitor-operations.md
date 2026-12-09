@@ -126,8 +126,10 @@ Use `deepline describe <tool-id>` without `--json` for discovery.
 | `monitors audit [--fleet <id>]`                           | Read upstream evidence; `--watch` waits for completion. Does not resume billing-paused ingestion.                   |
 | `monitors repair [--fleet <id>]`                          | Converge observed state disagreements; audit and dry-run first. Does not bypass billing recovery.                   |
 | `monitors fleets init` / `sync` / `get`                   | Define, converge or inspect a Fleet; `sync --dry-run` plans, `sync --wait` follows its durable operation.           |
-| `monitors fleets deactivate <id>`                         | Stop the owned Fleet; supports `--dry-run`, `--yes` and `--wait`.                                                   |
-| `monitors fleets reactivate <id>`                         | Explicit recovery after credit suspension; inspect costs before `--yes --wait`.                                     |
+| `monitors fleets stop <id>`                               | Pause the Fleet: removes its provider monitors, keeps its definition; nothing restarts it but `start`.              |
+| `monitors fleets start <id>`                              | Start a stopped Fleet, or recover one after credit suspension; inspect costs before `--yes --wait`.                 |
+| `monitors fleets deactivate <id>`                         | Tear the Fleet down for good; it stays listed and keeps its id. Supports `--dry-run`, `--yes` and `--wait`.         |
+| `monitors fleets delete <id>`                             | Tear the Fleet down, remove it from every list and free its id; `--dry-run` first, `--yes` to confirm.              |
 
 Prefix these commands with `deepline`. Use live `--help` for flags. Definition
 commands accept positional JSON or `--file <path>` / `--file -`. When listing,
