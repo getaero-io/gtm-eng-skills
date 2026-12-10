@@ -53,6 +53,6 @@ One row per observation, not one guessed boolean per account:
 
 Require no false confirmations on: vendor.com.evil.test; evilvendor.com; URL userinfo; vendor name only in query; commented script; sample code; generic GTM tag; blocked request; redirected login; old cached page; shared agency tag; duplicated widget traces. Test genuine subdomains and successful resource responses too. Human-review snippets in executable context; a regex hit remains a candidate.
 
-Use a labeled, cross-vertical site set and known counterexamples before release. Report precision by evidence level, coverage by page/consent/region, unknown rate, source freshness, incremental recall over the static baseline, and credits per verified finding. Do not optimize for raw match count. Offline tests are not live collection validation.
+Use a labeled, cross-vertical site set and known counterexamples before release. Report precision by evidence level, coverage by page/consent/region, unknown rate, source freshness, incremental recall over the static baseline, and cost in US dollars per verified finding. Do not optimize for raw match count. Offline tests are not live collection validation.
 
 Sources: each tool's contract from `deepline describe`, [Playwright network events](https://playwright.dev/docs/network).

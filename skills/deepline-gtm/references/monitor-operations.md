@@ -127,7 +127,7 @@ Use `deepline describe <tool-id>` without `--json` for discovery.
 | `monitors repair [--fleet <id>]`                          | Converge observed state disagreements; audit and dry-run first. Does not bypass billing recovery.                   |
 | `monitors fleets init` / `sync` / `get`                   | Define, converge or inspect a Fleet; `sync --dry-run` plans, `sync --wait` follows its durable operation.           |
 | `monitors fleets stop <id>`                               | Pause the Fleet: removes its provider monitors, keeps its definition; nothing restarts it but `start`.              |
-| `monitors fleets start <id>`                              | Start a stopped Fleet, or recover one after credit suspension; inspect costs before `--yes --wait`.                 |
+| `monitors fleets start <id>`                              | Start a stopped Fleet, or recover one after a balance suspension; inspect costs before `--yes --wait`.                 |
 | `monitors fleets deactivate <id>`                         | Tear the Fleet down for good; it stays listed and keeps its id. Supports `--dry-run`, `--yes` and `--wait`.         |
 | `monitors fleets delete <id>`                             | Tear the Fleet down, remove it from every list and free its id; `--dry-run` first, `--yes` to confirm.              |
 
@@ -176,12 +176,12 @@ a value.
 
 `status: active` is control-plane intent, not delivery proof; start with
 `health` when a feed is quiet. `audit` records provider evidence and `repair`
-converges existing intent. Neither resumes a zero-credit pause.
+converges existing intent. Neither resumes a zero-balance pause.
 
-There is no org-wide direct-monitor resume. After credits or a cap are fixed:
+There is no org-wide direct-monitor resume. After the balance or a cap is fixed:
 
 1. Read `deepline monitors health` until it no longer reports refreshing.
-2. Reactivate a credit-suspended Fleet through its retained owner:
+2. Reactivate a balance-suspended Fleet through its retained owner:
 
    ```bash
    deepline monitors fleets reactivate <fleet-id> --yes --wait
@@ -200,8 +200,9 @@ can race delete/create. Report that gap rather than inventing bulk recovery.
 ## Recover from errors by code
 
 Read the returned state before retrying. For validation errors, correct every
-reported field against the live contract and rerun `check`. For insufficient
-credits, report the required credits, balance, and shortfall, then stop. Retry a
+reported field against the live contract and rerun `check`. For an insufficient
+balance, report the required amount, balance, and shortfall in US dollars
+from `required_usd`, `balance_usd` and `shortfall_usd`, then stop. Retry a
 transient read or check once; do not blindly repeat a create, settlement, or
 cleanup failure.
 

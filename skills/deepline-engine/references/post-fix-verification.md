@@ -19,7 +19,7 @@ Before dispatch, verify the Production host and selected org using the
 CLI's authentication and org commands. Read the funded balance, billing
 status, and automatic-recharge status. Require automatic recharge to be off and
 idle; do not change billing settings to satisfy this gate. Inspect current
-pricing and bound the entire case to at most **5 Deepline credits**, honoring any
+pricing and bound the entire case to at most **\$0.50**, honoring any
 lower user cap. A Deepline operator must also establish the separate internal
 provider-cost limit before dispatch. If ownership, existing funding, recharge
 state, pricing, or an enforceable limit cannot be verified, report the check as

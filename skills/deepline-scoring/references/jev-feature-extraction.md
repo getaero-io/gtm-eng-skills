@@ -18,7 +18,7 @@ Do not ask Jev a question a roster regex already answers, and do not feed a rege
 ## Why it is the default for typed judgments
 
 - **Accuracy.** An internal benchmark ran Jev and Claude Haiku 4.5 on the same 24 webpage excerpts and 28 yes/no flags. Against agent-adjudicated reference labels (not human gold labels), agreement was 98.3% for Jev and 96.4% for Haiku, with 3 false positives for Jev and 13 for Haiku.
-- **Cost.** Billing is computed from usage. One call answers about 25 questions together. In a 475-account run, total spend was about 11.5 Deepline credits including a 0.02-credit homepage scrape per row, so Jev was well under a hundredth of a credit per account. Check the current price with `deepline tools describe ai_evaluate`; quote Deepline credits only.
+- **Cost.** Billing is computed from usage. One call answers about 25 questions together. In a 475-account run, total spend was about \$1.15 including a \$0.002 homepage scrape per row, so Jev cost well under \$0.001 per account. Check the current price with `deepline tools describe ai_evaluate`; quote Deepline cost in US dollars only.
 - **Speed.** About 2.5 s per call; the rate limit is 30 requests per second.
 
 ## Design the questions

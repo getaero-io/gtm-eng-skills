@@ -68,7 +68,7 @@ most reliable. Prefer those over plain company-name searches.
   documented success fields rather than treating every non-empty profile as a
   personal-email hit.
 - Catch-all email results are free.
-- Deepline credit pricing for these actions is generated from the provider
+- Deepline pricing for these actions is generated from the provider
   pricing metadata and rendered on the public provider pages.
 
 ## Endpoint guidance

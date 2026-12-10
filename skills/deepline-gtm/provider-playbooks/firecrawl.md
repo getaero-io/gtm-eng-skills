@@ -15,7 +15,7 @@
 
 - Cost scales with pages processed: scrape, crawl, batch scrape, and map are billed per page, search is billed per result, and agent is dynamic.
 - Scrape options increase per-page cost. PDF parsing, JSON format, Enhanced Mode, and Zero Data Retention each add to the base page cost, and they stack.
-- Deepline credit pricing for these actions is generated from the provider pricing metadata and rendered on the public provider pages.
+- Deepline pricing for these actions is generated from the provider pricing metadata and rendered on the public provider pages.
 - Firecrawl can charge when infrastructure processes a request even if the target returns 403/404. Avoid blind retries of blocked URLs; inspect `metadata.statusCode`.
 - Crawl defaults to `limit: 10000` and Firecrawl preflights available balance against that limit. Always pass an explicit lower `limit` unless a 10000-page crawl is intentional.
 - `crawl_params_preview` is free and shows estimated usage before committing.

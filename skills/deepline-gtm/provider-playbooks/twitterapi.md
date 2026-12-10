@@ -62,5 +62,5 @@ large fast — prefer `twitterapi_user_followers_ids` for big audiences, and
 bound pages/time windows before fanning out. `article`,
 `check_follow_relationship`, and `community/info` are fixed higher-cost calls.
 
-Deepline credit pricing for these actions is generated from the provider pricing
+Deepline pricing for these actions is generated from the provider pricing
 metadata and rendered on the public provider pages.

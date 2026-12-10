@@ -73,7 +73,7 @@ Returns:
 
 ### contactout_check_work_email / contactout_check_personal_email / contactout_check_phone (FREE — informational only)
 
-Check whether a LinkedIn profile has work email, personal email, or phone coverage. Zero credits consumed. Their results are not authoritative and must not gate `contactout_linkedin_contact_info` or `contactout_enrich_person`.
+Check whether a LinkedIn profile has work email, personal email, or phone coverage. Free. Their results are not authoritative and must not gate `contactout_linkedin_contact_info` or `contactout_enrich_person`.
 
 ```json
 {
@@ -112,7 +112,7 @@ Name and company context do not prove identity. Inspect response warnings and in
 
 ### contactout_count_people
 
-Free audience sizing. Takes the same filters as `contactout_search_people` and returns only `total_results`. Consumes no credits, so run it before any paid search.
+Free audience sizing. Takes the same filters as `contactout_search_people` and returns only `total_results`. It costs nothing, so run it before any paid search.
 
 ```json
 {

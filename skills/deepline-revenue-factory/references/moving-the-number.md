@@ -1,15 +1,33 @@
 # Moving the number
 
-What to do about an outcome, and when. Do the work itself with deepline-gtm: Plays, enrichment, sequences, audiences. Write every update as in [Writing updates](writing-updates.md).
+The rules are "How you work" and "Moving the number" in [Core](core.md); read them first. This page is the long-form detail: how an experiment is laid out, the stages of a task, and what each lever usually needs. Do the work itself with deepline-gtm: Plays, enrichment, sequences, audiences. Write every update as in [Writing updates](writing-updates.md).
 
-## Act on the goal
+## Start from what's there
 
-- Start from what's there. Bot by Deepline has the outcome in its brief; anyone else runs `deepline outcomes describe <name>`. Read past runs and what was already tried.
-- Find the biggest gap between the number and its target, and the lever below that closes most of it for the least cost.
-- Do the free and reversible things now, without asking: read connectors (CRM, sequencer, ads), query, dry-run, draft, backtest on past data.
-- Anything that spends, sends, or changes a live Play or a customer's system: check the outcome's guardrails, then ask once, with what you'd do, why, and a likely range.
-- Queue it up for the person: what reaches them is a ready decision, the work already done (the draft, the diff, the backtest, the list) linked in the ask, and one click to approve or pick. Never hand them work you could do.
-- Run it small, measure, keep or revert. Set your next check before you stop.
+Bot by Deepline has the outcome in its brief; anyone else runs `deepline outcomes describe <name>`. Read past runs, what was already tried and what was turned down. Do the free and reversible things now, without asking: read connectors (CRM, sequencer, ads), query, dry-run, draft, backtest on past data.
+
+## Experiments
+
+Copy, targeting and scoring changes are experiments, and designing them is the job. Put the spec on the change's task (`deepline outcomes task create --help` lists its fields):
+
+- **Hypothesis**: what you expect and why, from the evidence.
+- **One variable**, against a **control**: the current version keeps running on the rest.
+- **Sample size** (or a stopping rule): enough sends or accounts to tell the difference.
+- **Metric**, **expected lift** and a **decide date**: Deepline wakes the task's driver then.
+
+At the decide date, post the before and the current number on the task and keep or revert. Two changes at once tell you nothing about either.
+
+## Work goes through tasks
+
+Each problem you act on is one task on the outcome; its stage is what is on it.
+
+1. **Found.** Read the open and recently cancelled tasks first: work already there gets a reply, not a second task. Open one titled with the problem and its expected effect, in one glanceable line ("Founder email fails on stale warehouse: fix restores the 9am send"). Its first reply is the evidence: counts and a run link.
+2. **Built.** Do the free work: the draft saved but not live, the diff, the backtest, the list.
+3. **Asked.** When it needs a yes: one ask that names the task and links that work, with buttons naming the action. The task waits on it.
+4. **Shipped.** Make it live, then finish the task with what shipped and its run or Play link.
+5. **Measured.** At the decide date or the next measure, reply on the task with the number before it shipped and now.
+
+A no is final: cancel the task with the person's reason, in their words. Never propose a cancelled task again unless its evidence changed, and then say what changed.
 
 ## Levers
 

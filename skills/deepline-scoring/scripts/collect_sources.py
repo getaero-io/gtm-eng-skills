@@ -5,8 +5,8 @@ Writes a copy of the CSV with `website` and `jobs` JSON cells in the shapes the 
 plus `website_status` / `jobs_status` and per-domain receipts under `<out>.receipts/`. Reruns are
 resumable: domains with an existing receipt are not re-purchased.
 
-Tools (price at time of writing): firecrawl_crawl, 0.02 credits per page (async; polled with
-firecrawl_get_crawl_status); predictleads_company_job_openings, 0.56 credits per call.
+Tools (price at time of writing): firecrawl_crawl, $0.002 per page (async; polled with
+firecrawl_get_crawl_status); predictleads_company_job_openings, $0.056 per call.
 
 Point-in-time rule: when a row has `known_at`, the provider is asked for openings first seen before it
 and the result is filtered again with a strict timezone-aware comparison; undated openings are dropped.

@@ -2,7 +2,7 @@
 
 Connect your own Reo.dev **Read** API key before calling these tools (Reo:
 Settings → Configurations → API Keys → Product Export & Zapier Integration).
-The Product Usage (Write) key does not work. Deepline charges 0 credits for
+The Product Usage (Write) key does not work. Deepline charges nothing for
 Reo.dev calls. Every tool reads data from the connected Reo workspace only.
 To create lists or send product usage, use the `reo_write_*` tools, which
 need the Write key on their own Reo.dev Write API connection.

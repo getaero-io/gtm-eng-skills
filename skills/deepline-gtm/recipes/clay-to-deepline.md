@@ -75,7 +75,7 @@ node $S selftest                                 # Clay-semantics assertions, no
 
 - Each `deeplineKey: required` provider (CRMs, sequencers: HubSpot, Salesforce, HeyReach). Deepline has no managed access for them. Their plays fail until connected.
 - Each `optional` provider where `clayKeys` includes `own`. The user paid that vendor directly in Clay. The user keeps that contract and rate in Deepline.
-- An `optional` provider that ran on a Clay-managed key runs on Deepline credits. A key is optional.
+- An `optional` provider that ran on a Clay-managed key runs on the Deepline balance. A key is optional.
 
 The user connects each provider with `deepline tools connect <provider>` (owner or admin; OAuth opens a browser),
 or at the `setupUrl` in `keys.json`. Suggest `! deepline tools connect <provider>` so that it runs in the user's session.
@@ -93,7 +93,7 @@ The command reads the completed Clay rows in `<dir>`. It does not start any Clay
 | Clay credits, from metadata | A credit key inside a cell `metadata` object. This is Clay's own record. When it exists, the command uses it (`claySource: metadata`).                                                               |
 | Clay credits, from catalog  | If no metadata credit exists, the command uses the public Clay price catalog (`claySource: catalog`): data credits plus action credits, and the USD for each run on the chosen plan.                 |
 | Vendor-reported credits     | A credit key inside `fields` (`credits_consumed`, `creditBurn`). The vendor wrote it. Clay did not bill this number. The command reports it as `vendorReportedAvg` and does not use it for Clay USD. |
-| Deepline cost               | The mapped tool in `migration-report.json`, priced by `deepline describe` ("credits / $ per result").                                                                                                |
+| Deepline cost               | The mapped tool in `migration-report.json`, priced by `deepline describe` ("$ per result").                                                                                                          |
 
 **Choose the plan**
 
@@ -163,7 +163,7 @@ How the compiler maps a vendor:
 - **Clay field names.** Clay formulas read Clay field names (`{{finder}}?.email`). A provider column is read through `__clay.view`. It finds the first non-null field with that name in the Deepline response. Without it, every gate reads empty and every step runs.
 - **Empty input.** A tool call with an empty required input is skipped, as in Clay.
 
-Pilot one waterfall with `sample`. Run it with `--max-credits`. Compare each row's step trace with the step that Clay hit.
+Pilot one waterfall with `sample`. Run it with `--max-usd`. Compare each row's step trace with the step that Clay hit.
 Clay's stored hits can be months old. A same-vendor miss today is a data difference, not a mapping error.
 Check that no later step ran after a validated hit.
 
@@ -277,7 +277,7 @@ For provider and AI columns, run a pilot. Then export it and compare each column
 
 ```bash
 node $S check  <dir>                                                               # step 1: compile only, no spend
-deepline run <dir>/plays/<table>.play.ts --input '{"csv":"<dir>/seeds/<table>.csv"}' --max-credits <cap>   # step 2: pilot rows
+deepline run <dir>/plays/<table>.play.ts --input '{"csv":"<dir>/seeds/<table>.csv"}' --max-usd <cap>   # step 2: pilot rows
 deepline runs export <run-id> --out pilot.csv
 deepline csv show pilot.csv --summary                                               # fill rate for each column
 ```
@@ -290,7 +290,7 @@ If a mismatch appears, check these in order: prompt parity, model parity, true a
 Authority and spend:
 
 - Planning, `compile`, `parity`, `check` and `cost` permit no paid run.
-- Start a paid pilot only with the user's approval of the scope and the cap. State the row count and the credit estimate.
+- Start a paid pilot only with the user's approval of the scope and the cap. State the row count and the dollar estimate.
 - After a good pilot, run the rest of the approved scope. Ask again only if scope, cost or risk changes.
 - `deepline plays check` calls the Deepline compile API. It needs auth and network.
 

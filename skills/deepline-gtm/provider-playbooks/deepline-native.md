@@ -21,7 +21,7 @@
 - **`search_contact` (Deepline Native People Search)** finds employee profiles by company or across a filtered company set. Search is free within an eligible workspace’s remaining allowance. Use `deepline describe search_contact` for the workspace’s current rate and allowance. Zero results and validation failures before provider execution are free.
 - **`company_titles`**: free. Returns every current job title available for a domain. Use before contact discovery when you want LLM-assisted ICP matching against the real title list rather than guessing keyword filters - then feed matched titles to `search_contact` via `title_lists`. See the ICP title-match pipeline pattern below.
 - **`prospector` / `enrich_contact`**: use for company-scoped prospecting and contact enrichment.
-- **`enrich_company`**: `0.98` Deepline credits per call. Use when firmographic data is required and other sources have been exhausted.
+- **`enrich_company`**: `$0.098` per call. Use when firmographic data is required and other sources have been exhausted.
 
 ## Key Behaviors
 
@@ -70,7 +70,7 @@ deepline tools execute company_titles --payload '{"domain":"stripe.com"}'
 
 ### job_change
 
-- Preferred job-change provider. Only charges `1.96` Deepline credits when status is `moved`.
+- Preferred job-change provider. Only charges `$0.196` when status is `moved`.
 - Field names match the API exactly: `company_domain`, `professional_email`, `contact_linkedin`, etc.
   Do NOT use `email`, `linkedin`, `domain` — those are wrong field names for this operation.
 - Best coverage combo: `company_domain` + `contact_linkedin`.
@@ -84,10 +84,10 @@ deepline tools execute company_titles --payload '{"domain":"stripe.com"}'
 
 - Search a known LinkedIn profile, people at one company, or people across companies by HQ country, industry, or headcount. Company-set mode requires `experience_start_date` or `experience_start_date_new_hire` (`YYYY-MM-DD`) and nonempty `title_filters` or `title_lists`. No company domain is required in this mode.
 - Example: `{"company_location_countries":["United States"],"title_filters":[{"name":"gtm","filter":"GTM Engineer"}],"experience_start_date":"2020-01-01","page_size":10}`. This finds profiles within that date range; it does not establish the total number of GTM engineers worldwide.
-- **Standard pricing: `0.56` Deepline credits per contact returned (post-deduct, billed on success). Zero returned contacts are free. Deepline `422` schema validation errors, such as `title_lists[0].titles` not being an array, happen before provider execution and should not bill.** A `page_size: 10` call that returns 10 contacts costs `5.6` credits — keep `page_size` small (`1-3`) for targeted lookups.
+- **Standard pricing: `$0.056` per contact returned (post-deduct, billed on success). Zero returned contacts are free. Deepline `422` schema validation errors, such as `title_lists[0].titles` not being an array, happen before provider execution and should not bill.** A `page_size: 10` call that returns 10 contacts costs `$0.56` — keep `page_size` small (`1-3`) for targeted lookups.
 - Synchronous. Returns LinkedIn URLs and profile/title data only. There is no request option to reveal contact data: `professional_email`, `personal_email`, `mobile_phone`, `phone_numbers`, and `email_verified` are present in each person but always empty, and every returned profile still bills. Use `enrich_contact` / `enrich_phone` on the rows you keep.
 - Treat returned profiles as candidates to verify. It is good at surfacing plausible current people at a company, but broad title queries can still return adjacent or support roles.
-- To enrich selected results, pass the returned `linkedin_url` as `linkedin` to `enrich_contact`. Email enrichment costs `0.98` Deepline credits when a usable email is returned. Set `include_phones: true` for an additional `3.5` Deepline credits when phone data is returned: up to `4.48` Deepline credits for email plus phone. For phone-only enrichment, use `enrich_phone`, billed `3.5` Deepline credits per distinct returned number. These charges are additional to search. Redacted fields do not guarantee an available channel; this is a separate enrichment lookup, with no reveal-by-person-ID endpoint or search unlock flag in the documented API.
+- To enrich selected results, pass the returned `linkedin_url` as `linkedin` to `enrich_contact`. Email enrichment costs `$0.098` when a usable email is returned. Set `include_phones: true` for an additional `$0.35` when phone data is returned: up to `$0.448` for email plus phone. For phone-only enrichment, use `enrich_phone`, billed `$0.35` per distinct returned number. These charges are additional to search. Redacted fields do not guarantee an available channel; this is a separate enrichment lookup, with no reveal-by-person-ID endpoint or search unlock flag in the documented API.
 - For a company-specific search, prefer `domain` as the company anchor. Omit it when searching a company set.
 - `company_titles` returns the available current title roster at a known company for free. Select relevant titles and pass them in `title_lists`. Verify returned titles and current employment; matching can be loose.
 - `free_simple_company_search` offers free SQL company search by industry, location, headcount, founding year, name, or domain. Use its returned domains as company anchors for people search. To discover values in that company corpus, use bounded aggregates such as `SELECT industry, COUNT(*) AS n FROM companies GROUP BY industry ORDER BY n DESC LIMIT 100`. Its industry taxonomy is separate from the `search_contact` filters.
@@ -105,7 +105,7 @@ deepline tools execute company_titles --payload '{"domain":"stripe.com"}'
 
 ### enrich_company
 
-- Pre-reserves `0.98` Deepline credits per launch.
+- Pre-reserves `$0.098` per launch.
 - Input: domain is most reliable; linkedin also works.
 - Result is nested under `output.company.*` — not top-level.
 

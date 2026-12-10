@@ -16,15 +16,15 @@ AI Ark provides company search, people search, reverse lookup, mobile phone find
 current Deepline rate. Managed async email finding/export settles from terminal
 `statistics.found`; misses add no Deepline email charge. People Search is charged
 separately. An initial hold is an estimate, not a final charge. Statistics and
-results reads add no Deepline credits. With your own AI Ark credentials,
-Deepline charges no tool credits; provider usage still counts against your
+results reads add no Deepline charge. With your own AI Ark credentials,
+Deepline does not charge for the tool; provider usage still counts against your
 AI Ark account.
 
 [AI Ark's current public contract](https://docs.ai-ark.com/docs/ai-agents)
 differs from Deepline's retained settlement policy: the provider documents
 1 AI Ark credit per found valid email for Find Emails, and 0.5 per exported
-person plus 0.5 per found valid email for Export. These are provider units,
-not Deepline credits. Use describe for the Deepline price, rather than
+person plus 0.5 per found valid email for Export. These are AI Ark units,
+not Deepline prices. Use describe for the Deepline price, rather than
 converting the provider's tariff.
 
 ## Filter Structure (CRITICAL)

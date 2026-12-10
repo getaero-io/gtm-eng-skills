@@ -21,7 +21,7 @@ Deepline result envelope. Read rows from `result.data.data`, pagination metadata
 from `result.data.meta`, and pagination links from `result.data.links`. Do not
 unwrap or discard pagination metadata.
 
-Deepline charges no credits for ZoomInfo enrichment actions. Do not use customer
+Deepline charges nothing for ZoomInfo enrichment actions. Do not use customer
 credentials for testing; rely on the provider-owned OpenAPI examples unless an
 explicit Deepline internal/test Partner App is available.
 

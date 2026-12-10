@@ -2,7 +2,7 @@
 
 ## Key patterns
 
-- **Async submit + async fetch.** `fullenrich_bulk_enrich` and `fullenrich_reverse_email` start background jobs and return an `enrichment_id`. A Play waits synchronously for terminal data, prints the status command before polling, and reports progress about every 15 seconds. Status checks run every 15 seconds. If a run is canceled or reaches its wait limit, the provider job can continue and may still incur Deepline credits; use the logged status command with `fullenrich_get_result` or `fullenrich_get_reverse_result` to check it.
+- **Async submit + async fetch.** `fullenrich_bulk_enrich` and `fullenrich_reverse_email` start background jobs and return an `enrichment_id`. A Play waits synchronously for terminal data, prints the status command before polling, and reports progress about every 15 seconds. Status checks run every 15 seconds. If a run is canceled or reaches its wait limit, the provider job can continue and may still be charged; use the logged status command with `fullenrich_get_result` or `fullenrich_get_reverse_result` to check it.
 - Submit at most 50 contacts or emails per batch. Split larger inputs into multiple calls.
 - **Use `enrich_fields`** to control what's enriched: `contact.emails` is the cheapest, `contact.personal_emails` costs more, and `contact.phones` is by far the most expensive.
 - **LinkedIn URL** improves accuracy significantly (5-20% for emails, 10-60% for phones).

@@ -53,7 +53,7 @@ The useful pattern is not the local script itself. Preserve:
 Deepline adaptation:
 
 - route through Deepline tools, plays, workflows, CRM connectors, and warehouse connectors
-- quote Deepline credits only
+- quote Deepline cost only, in US dollars
 - save outputs in CSVs/runs/playgrounds where agents and users can inspect them
 - convert the source plan into a repeatable workflow when the user wants automation
 - add private/source-of-truth joins, provider-cost checks, approval gates, and workflow activation paths that `last30days` does not own
@@ -142,7 +142,7 @@ These are the remaining gaps against `last30days` parity:
 For each proposed provider, require:
 
 - test endpoint or tool action for agent validation
-- pricing in Deepline credits
+- pricing in US dollars (the tool's `usdPerUnit`)
 - sample payload and sample output fixture
 - evidence fields: URL, author/channel, timestamp, engagement, text excerpt
 - failure modes and rate-limit behavior
@@ -172,7 +172,7 @@ A good pre-research answer is opinionated and operational:
 
 - A good O&P report should surface the actual research learning: official taxonomy over-includes wig shops and generic DME suppliers, Google reviews are a patient-volume proxy but not an absolute estimate, and the useful public source is the registry plus storefront validation, not generic company databases.
 - "Use web search to find source URLs, page extraction to read them, a job-posting tool for hiring signals, the CRM for customer context, and note the gap for Reddit comments."
-- "Pilot should cost about X Deepline credits under these assumptions; full run is unknown until we know result count."
+- "Pilot should cost about $X under these assumptions; full run is unknown until we know result count."
 - "This source is weak because it lacks comments/transcripts/author timestamps."
 - "After the public research pass, this private dataset should be joined because it tells us which accounts actually converted."
 

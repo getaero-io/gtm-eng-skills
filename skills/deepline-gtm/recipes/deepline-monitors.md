@@ -108,7 +108,7 @@ them without `updates_since` or priority. Honor an explicit future-only or valid
 with history; see
 [preview samples](../references/monitor-operations.md#preview-samples). The
 Sample card covers up to three previews per signal type, each at most
-`preview.max_credits`. Otherwise sample through deployment; never deploy a
+`preview.max_usd` (US dollars). Otherwise sample through deployment; never deploy a
 throwaway monitor to imitate a preview.
 Preview before Sample card approval only if the user asked to see matches.
 
@@ -278,8 +278,8 @@ deployed monitor accepts its event shape. For an internal/test org, read
 back every monitor the user explicitly asked to create or reactivate and run the
 safe validation-only test whenever `monitors get` returns a `sample_payload`.
 In a customer org, run it only after the user explicitly approves that
-diagnostic. It writes no rows, dispatches no Plays, and does not spend event
-credits. Mark the monitor as tested only when the response confirms `accepted: true`,
+diagnostic. It writes no rows, dispatches no Plays, and does not charge for
+events. Mark the monitor as tested only when the response confirms `accepted: true`,
 `test_mode: validation_only`, `persisted_rows: 0`, and
 `dispatched_bound_plays: 0`. If no sample payload exists, report that the
 provider offers no safe payload test and do not claim the monitor was tested.
@@ -301,15 +301,15 @@ Use these defaults unless the request says otherwise:
 
 Before presenting a recommendation, read the live monitor contract, build the
 definition, run `monitors check`, and run `monitors deploy --dry-run`. Report
-the actual deploy/reactivation charge, recurring charge, and/or Deepline credits
-per accepted event returned by those commands. Do not ask the user whether they
+the actual deploy/reactivation charge, recurring charge, and/or price per
+accepted event returned by those commands, in US dollars. Do not ask the user whether they
 want a more expensive option before looking up its price. For unknown event
 volume, explain that charges accrue as matches arrive; do not invent a total.
 
 Ask only to complete a missing requirement: which signal matters, which targets
 belong in scope, or where an explicitly requested alert/action should go. Ask
 when a deployment check exposes an unaffordable or invalid configuration too.
-Put the recommended configuration and live Deepline credit impact in one short
+Put the recommended configuration and live Deepline cost (USD) in one short
 approval question. The validated dry-run explains scope and price; explicit
 confirmation authorizes the paid mutation.
 
@@ -331,7 +331,7 @@ cadence, names the destination step and says who pays:
 Choosing one approves turning it on at that cadence and price. A cadence the
 user names gets the same approval with its own monthly cost. Read the price from
 `pricing.customer_visible` in `deepline tools describe <monitor-type> --json`;
-the deploy dry-run quotes only the free create. Quote Deepline credits only for
+the deploy dry-run quotes only the free create. Quote Deepline prices only for
 Deepline's managed account: an omitted or `auto` credential uses the workspace's
 own provider key when one is connected, and the provider then bills the
 workspace directly, so say that instead. Pin the confirmed `credential`. Set the
@@ -422,7 +422,7 @@ signal from either timeout.
 ## How to communicate
 
 Use one decision-shaped response, not a recap. Do not open with deployment,
-credits, timing, history, or a checklist; those matter only once a real decision
+cost, timing, history, or a checklist; those matter only once a real decision
 is ready. Translate internal language: say “first pass,” “matches,” and “look
 further back,” not “forward scout,” “accepted events,” or “historical rung.”
 

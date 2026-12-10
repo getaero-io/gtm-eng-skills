@@ -4,7 +4,7 @@ The method for refining a draft once its sources are connected, and the shapes o
 
 ## 1. Number
 
-Write the goal as `counted ÷ out of`, for a population, over a period (a vague "grow X" becomes, say, expansion revenue closed per quarter from accounts that were customers at its start). Check the definition against the data before asking the person to confirm a target.
+Write the number as `counted ÷ out of`, for a population, over a period (a vague "grow X" becomes, say, expansion revenue closed per quarter from accounts that were customers at its start). Check the definition against the data before asking the person to confirm a target.
 
 ## 2. Data
 
@@ -60,7 +60,7 @@ A key result is that line with its date: `<target> of <population> by <date>`. T
 6. Ask the person which lever to start with, each as a one-line choice; the table above is your working, not the message. Record each chosen lever as a task and reply on it with the result at each check-in. A rejected lever becomes a `never` guardrail.
 
    ```bash
-   deepline outcomes tasks create <outcome> "Lever: <change>. Expect: <effect> (estimate: <basis>). Check: <count, by when>. Play: <name or to draft>." --label lever --as <name>
+   deepline outcomes task create <outcome> "Lever: <change>. Expect: <effect> (estimate: <basis>). Check: <count, by when>. Play: <name or to draft>." --label lever --as <name>
    ```
 
 ## A report

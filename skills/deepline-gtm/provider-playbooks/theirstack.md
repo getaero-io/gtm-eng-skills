@@ -26,7 +26,7 @@ TheirStack has no people/contact enrichment or person database search.
 
 5. **Tech stack enrichment:** Use `theirstack_technographics` for a single known company — provide `company_domain` when possible (most reliable identifier).
 
-6. **Check credits:** Use `deepline billing balance` before large batch runs.
+6. **Check balance:** Use `deepline billing balance` before large batch runs.
 
 ## Key Filters
 
@@ -44,7 +44,7 @@ TheirStack has no people/contact enrichment or person database search.
 - Job search is billed per job returned and is cheaper per row. Safe to use with `limit: 25`.
 - Technographics is billed per company lookup, regardless of result count.
 - Catalog keyword lookup is free.
-- `deepline tools describe <tool> --pricing-only` shows the Deepline credits per
+- `deepline tools describe <tool> --pricing-only` shows the US dollar price per
   returned company or job. Estimate a search as `limit` times that price; TheirStack
   returns up to 25 rows when `limit` is omitted.
 

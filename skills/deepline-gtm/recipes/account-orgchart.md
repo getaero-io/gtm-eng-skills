@@ -59,7 +59,7 @@ Label every edge as `inferred`, `sourced`, or `manual`, with its basis and quali
 | 3    | Classify + infer | Title-based seniority + tenure + recency signals + Claude reasoning |
 | 4    | Generate output  | HTML org chart file                                                 |
 
-When the user asks about spend, show only Deepline-facing credits or estimates from the tool catalog. Do not discuss supplier-side cost structure.
+When the user asks about spend, show only Deepline-facing prices or estimates from the tool catalog, in US dollars. Do not discuss supplier-side cost structure.
 
 Match exact source person IDs or canonical profile URLs first. Collapse exact normalized name-and-employer repeats when no profile, email, role or location evidence conflicts. Filter unrelated names before using Jev for remaining cross-source people; use Jev through `ai_evaluate` to compare names and employment evidence in context. Keep shared-name coworkers and uncertain matches separate, and retain probabilities with source-ID mappings.
 
@@ -156,7 +156,7 @@ deepline run prebuilt/company-to-contact --input '{"domain": "'"$DOMAIN"'", "rol
 
 Each file's `contacts` list holds the people; merge those. Expected: up to `limit` people per run (3 by default, 10 at most).
 
-**Source 2: the wider roster.** Find the people-search and employee-list tools and prebuilts for a company, and confirm each one's current Deepline credits before running it:
+**Source 2: the wider roster.** Find the people-search and employee-list tools and prebuilts for a company, and confirm each one's current Deepline price before running it:
 
 ```bash
 deepline search "a company domain -> the people who work there, with titles and LinkedIn URLs"
@@ -164,7 +164,7 @@ deepline search "a company domain -> the people who work there, with titles and 
 
 Each tool's `deepline describe` output carries its paging and billing notes; read them before requesting large pages.
 
-**Source 3: surgical gap-fill, ONLY for missing senior people.** After building the initial hierarchy, identify gaps (e.g., "5 Sales Directors but no VP Sales") and search for that seniority at that company with a small limit. Fetch another small page only if the specific gap remains: a broad page followed by deduplication still spends credits on duplicates.
+**Source 3: surgical gap-fill, ONLY for missing senior people.** After building the initial hierarchy, identify gaps (e.g., "5 Sales Directors but no VP Sales") and search for that seniority at that company with a small limit. Fetch another small page only if the specific gap remains: a broad page followed by deduplication still pays for duplicates.
 
 Merge by stable provider ID within a provider, then canonical LinkedIn URL across providers. Name plus employer is only a candidate match: retain same-name people separately until another signal confirms identity. Keep all merged source IDs and field provenance.
 
@@ -379,7 +379,7 @@ Keep `reporting_edge` separate from `committee_role`. Set `inferred` to true onl
 
 Save the normalized dataset, scope, cursors, exclusion reasons, candidate edges, and manual overrides beside the HTML. Refresh by stable identity and preserve overrides; flag a departed/missing manager instead of silently rewiring. Export edits because browser-local storage does not follow a shared file. Build the chart from saved data without repeating paid discovery.
 
-Escape provider strings and allow only safe HTTP(S) links when generating HTML; render titles/names as text. Keep credentials out of the artifact. Contact enrichment is optional and requires a real authenticated action with the selected person and Deepline credit estimate visible. A standalone HTML file should export selected IDs or provide a follow-up prompt, not pretend it can run a connector.
+Escape provider strings and allow only safe HTTP(S) links when generating HTML; render titles/names as text. Keep credentials out of the artifact. Contact enrichment is optional and requires a real authenticated action with the selected person and Deepline cost estimate visible. A standalone HTML file should export selected IDs or provide a follow-up prompt, not pretend it can run a connector.
 
 Before delivery, verify no duplicate node IDs, dangling selected parents, self-links, or cycles; every visible edge has a basis; every retained person is placed or in review; counts reconcile. Exercise search, filters, focus, empty states, correction persistence/export, and a refresh that preserves manual edits. Use fixtures with same-name people, a promotion, a subsidiary employee, a scoped CTO, and tied manager candidates. Report what was actually exercised; a skill description alone does not prove a working viewer.
 

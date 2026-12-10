@@ -58,7 +58,7 @@ Use `isRegisteredAgentService()` from `opensosdata-shared.ts`.
 
 ### 4. Balance monitoring
 
-Each lookup costs Deepline credits. Check remaining balance before large batch runs.
+Each lookup is charged. Check the remaining balance before large batch runs.
 Check balance: `GET /v1/account/balance` → `lookupsRemaining`.
 Topup URL: https://app.opensosdata.com#billing
 

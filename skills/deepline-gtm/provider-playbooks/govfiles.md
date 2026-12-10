@@ -35,7 +35,7 @@ The result carries `email`, `phone`, and `do_not_call`. Replace
 `per_01abcdef` with a `person_id` from the search result.
 
 GovFiles uses an `X-API-Key` credential. GovFiles provider charges remain on
-the connected account, while Deepline separately charges Deepline credits for
+the connected account, while Deepline separately charges the Deepline balance for
 billable search, direct lookup, and matched local-business operations.
 
 ## OpenSOSData migration
@@ -57,5 +57,5 @@ operator legal names, locations, and people, and provider billing applies
 to rows that return at least one person. The contracted provider price is $0.10
 per matched location; Deepline applies its standard customer markup on top of
 that provider amount. Search rows are $0.01 each and direct entity lookup is
-one $0.01 provider credit; no-result searches and documented not-found lookups
+one $0.01 GovFiles credit; no-result searches and documented not-found lookups
 are not charged.

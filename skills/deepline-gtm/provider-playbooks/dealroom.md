@@ -1,7 +1,7 @@
 # Dealroom
 
 Connect your own Dealroom Premium API key before calling these tools. Deepline
-charges no credits for Dealroom calls; your Dealroom contract governs usage.
+charges nothing for Dealroom calls; your Dealroom contract governs usage.
 
 Use the matching filter catalog before constructing a search filter, and look
 up location IDs when filtering by geography. Search companies, founders,

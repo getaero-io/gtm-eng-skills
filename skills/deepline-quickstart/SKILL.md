@@ -25,7 +25,7 @@ Run quick demos with a maintained Play.
    deepline describe prebuilt/<play-from-search>
    ```
 
-3. Show the `--dry-run` price, confirm the user wants to spend credits, then
+3. Show the `--dry-run` price, confirm the user wants to spend that amount, then
    run the same command without `--dry-run` to pilot one real record:
 
    ```bash

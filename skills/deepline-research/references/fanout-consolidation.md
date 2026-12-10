@@ -62,7 +62,7 @@ Every result should fit a common evidence shape:
 | `timestamp`             | created/published/observed date when available                                                                        |
 | `engagement_or_outcome` | public engagement or private outcome metric                                                                           |
 | `join_key`              | domain, email, LinkedIn URL, account id, contact id, dataset key                                                      |
-| `cost_basis`            | Deepline credit basis or unknown until describe/probe                                                                 |
+| `cost_basis`            | Deepline price basis (USD) or unknown until describe/probe                                                            |
 | `confidence`            | extraction/match confidence                                                                                           |
 | `provenance`            | query, supplemental lead, run id, file id, or connector object path                                                   |
 
@@ -74,7 +74,7 @@ Preserve `last30days`-style relevance, recency, engagement, and source-quality s
 - private-outcome value: does it connect to conversion, retention, revenue, support load, or usage?
 - activation value: can the result drive a CRM field, enrichment column, campaign step, or play branch?
 - join confidence: are stable join keys present?
-- cost/coverage value: does the source justify its Deepline credit cost?
+- cost/coverage value: does the source justify its Deepline cost?
 - custom-language fit: is the phrase tied to the right persona, segment, stage, and context?
 
 ### Stage 5: Dedupe And Cluster

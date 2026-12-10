@@ -12,4 +12,4 @@ Use Openmart for local-business and SMB workflows where store-level location dat
 - Openmart docs require `country` on each `/api/v2/brands/search` location entry.
 - The configured provider token should be rotated if it has been pasted into chat, logs, or other plaintext surfaces.
 
-Pricing note: search, enrichment, and technographics are billed per returned record, and phone lookups are the most expensive result type — bound `limit` when exploring. Openmart bills successful results only; failed calls and no-result calls are not billed. Deepline credit pricing for these actions is generated from the provider pricing metadata and rendered on the public provider pages.
+Pricing note: search, enrichment, and technographics are billed per returned record, and phone lookups are the most expensive result type — bound `limit` when exploring. Openmart bills successful results only; failed calls and no-result calls are not billed. Deepline pricing for these actions is generated from the provider pricing metadata and rendered on the public provider pages.

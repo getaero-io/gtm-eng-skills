@@ -78,5 +78,5 @@ await client.monitors.delete('company-job-openings', { dryRun: true });
 Read-only calls (`getTool`, `status`, `available`, `check`, `list`, `get`,
 `dependents`, and a `{ dryRun: true }` mutation preview) are safe before
 approval. `deploy`, `update`, `reactivate`, and `delete` change org or
-provider state and can spend Deepline credits. Use the CLI recipe's approval
+provider state and can spend Deepline balance. Use the CLI recipe's approval
 summary and verify the stored definition after every approved mutation.

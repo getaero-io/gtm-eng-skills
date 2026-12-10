@@ -32,7 +32,9 @@ often turns up different tools.
 Search and help are how you learn Deepline. Search finds what to run;
 `deepline <command> --help` explains how to run it: its purpose, inputs,
 outputs and cost, with `--verbose` for field-level detail. Read a command's
-help before you first use it. `deepline --help` lists every command.
+help before you first use it. `deepline --help` lists every command. If a
+command rejects an option named here, such as `unknown option '--max-usd'`, the
+installed CLI is older than these instructions: run `deepline update`, then retry.
 
 When you have a tool ID, use `deepline tools describe <tool-id>`. On an exact
 miss, check the active org and account, then search by the input and
@@ -53,7 +55,7 @@ Reply in this shape and nothing else:
 - <What is missing, as counts by reason, e.g. "1 not found, 1 unconfirmed".>
 - **[Open the view](<view url>)** · <who can open it> (only when you made or refreshed a view)
 - **[View the run in your browser](<runUrl>)** · [Get the CSV](<path>)
-- Spend: <N> Deepline credits.
+- Spend: $<N> (the run's `billingTotalUsd`).
 
 | <columns the user asked for> |
 | --- |
@@ -314,8 +316,8 @@ not explain a miss: read the affected rows, then their receipts.
    Otherwise state the assumption and proceed.
 3. **Estimate cost** from the described price and observed spend. Label
    extrapolations. A monthly cap or an estimate is not a per-run limit.
-4. **Test first** when the run covers more than 10 rows or an estimated 5
-   credits: run a small representative sample inside the approved scope and
+4. **Test first** when the run covers more than 10 rows or an estimated
+   \$0.50: run a small representative sample inside the approved scope and
    check identity, coverage, shape and cost. Stop for a decision on wrong
    matches, low coverage or a changed cost. Do not reprocess sampled rows.
 5. **Execute** the full scope. Do not ask again because the test passed.
@@ -332,12 +334,12 @@ Sample
 Cost
 - Route: <Play or prebuilt>
 - Scope: <rows/items>
-- Estimated credits: <range and basis>
+- Estimated cost: $<range> (<basis>)
 
 Approve full run?
 ```
 
-Out of credits: stop paid work, quote the returned `top_up_command` and
+Out of balance: stop paid work, quote the returned `top_up_command` and
 `checkout_command` exactly, and wait for approval. An exact charge is the
 billing command the receipt lists; a held or pending charge is not final.
 

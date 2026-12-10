@@ -6,8 +6,8 @@ Lusha for B2B email + direct dial enrichment. Strong North American and European
 
 A workspace does not need its own Lusha account. Connect Lusha before calling a Lusha tool, one of two ways:
 
-- **Deepline-managed key**: accept Lusha's terms and Deepline creates a Lusha key for the workspace. Calls are billed in Deepline credits per email, phone or company returned; contact search is free. Connect with `deepline integrations connect lusha --managed --accept-terms <terms version> --company-domain <domain> --company-legal-name <name> --company-country <ISO code>`, or in Dashboard → Integrations. `deepline describe <tool>` prints the price, the current terms version and the exact command.
-- **Your own Lusha API key**: Lusha bills that account and Deepline charges no credits.
+- **Deepline-managed key**: accept Lusha's terms and Deepline creates a Lusha key for the workspace. Calls are billed in US dollars from the Deepline balance per email, phone or company returned; contact search is free. Connect with `deepline integrations connect lusha --managed --accept-terms <terms version> --company-domain <domain> --company-legal-name <name> --company-country <ISO code>`, or in Dashboard → Integrations. `deepline describe <tool>` prints the price, the current terms version and the exact command.
+- **Your own Lusha API key**: Lusha bills that account and Deepline charges nothing.
 
 **Key strength**: Direct dials (not just HQ numbers). Lusha often surfaces mobile and desk direct numbers that other providers miss.
 

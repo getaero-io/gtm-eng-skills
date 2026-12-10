@@ -79,6 +79,19 @@ Example `icp.md` starter:
 - Run the QA prompt template before finalizing sequence copy.
 - Version your context docs with the campaign (`context-q1-enterprise.md`, etc.).
 
+## Copy Review Checklist
+
+Check every email, and every copy change you test, against this list before it ships:
+
+- **Short.** First touch under 100 words, follow-ups under 60. It reads on a phone without scrolling: short lines, one idea per paragraph, no bullets or images.
+- **About them.** The first line is about the reader's company or role, not yours. Count "you/your" against "we/our/I"; they should win.
+- **A specific reason now.** Name the trigger you found (a hire, a launch, funding, a job post, a stack change) and why it matters to them this quarter. "Saw you're growing" is not a reason.
+- **One clear ask.** One low-effort question they can answer in a line ("Worth a look?", "Who owns this?"). No calendar link in a first touch, and never two asks.
+- **Plain subject.** Two to five lowercase words that could come from a colleague ("pipeline at acme"). No clickbait, no questions that trick, no "Re:" or "Quick question".
+- **Proof, not adjectives.** One concrete number or named customer like theirs beats "leading", "seamless", "best-in-class".
+- **No filler.** Cut "I hope this finds you well", "I wanted to reach out", "just following up". Each follow-up adds something new: a proof point, a different angle, or a breakup line.
+- **True and personal.** Every personal detail comes from the row's evidence; leave a line out rather than guess.
+
 ## Output Contracts
 
 ### Qualification JSON Contract
@@ -302,7 +315,7 @@ Use these as `prompt` values in `deeplineagent` input. Pair each prompt with a `
 
 ```json
 {
-  "prompt": "You are a cold email QA editor.\nReturn strict JSON only:\n{\"data\":{\"issues\":[{\"step\":1,\"severity\":\"HIGH|MEDIUM|LOW\",\"issue\":\"\",\"fix\":\"\"}],\"revised_emails\":[{\"step\":1,\"subject\":\"\",\"coreValueProp\":\"\",\"email\":\"\"}]}}\nRules:\n- flag vague claims, unsupported assertions, and weak personalization\n- keep original structure and tighten only where needed\nInputs:\nQualification output: {{qualification_output}}\nEmail sequence output: {{email_sequence_output}}\nProspect payload: {{prospect_payload}}",
+  "prompt": "You are a cold email QA editor.\nReturn strict JSON only:\n{\"data\":{\"issues\":[{\"step\":1,\"severity\":\"HIGH|MEDIUM|LOW\",\"issue\":\"\",\"fix\":\"\"}],\"revised_emails\":[{\"step\":1,\"subject\":\"\",\"coreValueProp\":\"\",\"email\":\"\"}]}}\nRules:\n- flag vague claims, unsupported assertions, and weak personalization\n- check each email against the copy review checklist: first touch under 100 words and follow-ups under 60, about the reader not us, a specific reason now, one clear ask, a plain 2-5 word subject, one concrete proof point, no filler\n- keep original structure and tighten only where needed\nInputs:\nQualification output: {{qualification_output}}\nEmail sequence output: {{email_sequence_output}}\nProspect payload: {{prospect_payload}}",
   "model": "openai/gpt-5.6-luna"
 }
 ```

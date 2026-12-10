@@ -2,7 +2,7 @@
 
 Connect your own Particle API key (a `pp_` key) before calling these tools.
 Particle bills the connected Particle account for each call; Deepline charges
-0 credits for Particle calls.
+nothing for Particle calls.
 
 ## Slugs are Particle handles
 

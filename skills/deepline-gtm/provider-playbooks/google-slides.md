@@ -8,4 +8,4 @@ Read a presentation to find slide/page and element IDs. Get Page reads one page.
 
 Root-level global API controls, partial-response masks, JSONP and token/query overrides are unavailable. Nested batch field masks remain supported. Only the 44 existing batch request kinds in the input schema are exposed; newer comment-write requests are unavailable. This does not copy or share Drive files, upload/export PowerPoint/PDF, or generate slide content with AI.
 
-Deepline charges no credits for these actions. Your Google project quotas and any Google account charges remain yours.
+Deepline charges nothing for these actions. Your Google project quotas and any Google account charges remain yours.

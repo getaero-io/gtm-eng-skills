@@ -38,7 +38,7 @@ search across every transcript.
 Deepline supplies the Podscan credential (`PODSCAN_API_KEY`). Billing applies per
 successful search — a well-formed response with at least one result. Zero-match
 searches are free; a malformed provider response is rejected rather than billed
-as an empty result. Deepline credit pricing for these actions is generated from
+as an empty result. Deepline pricing for these actions is generated from
 the provider pricing metadata and rendered on the public provider pages.
 
 ## Rate limits

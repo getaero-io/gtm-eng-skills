@@ -1821,7 +1821,7 @@ function compileWorkspace() {
     workflows: (inv.workflows || []).length,
   };
   // Keys: one row per Deepline provider. `required` providers fail until connected; an `optional` provider runs on
-  // Deepline-managed credits unless the user connects their own key (do so when they used their own key in Clay).
+  // the Deepline balance unless the user connects their own key (do so when they used their own key in Clay).
   const keys = {};
   for (const r of all.filter((x) => x.tool)) {
     const k = (keys[r.provider] ??= {
@@ -1853,7 +1853,7 @@ function compileWorkspace() {
           : k.deeplineKey === 'optional' && k.clayKeys.has('own')
             ? 'connect your own key (you used one in Clay)'
             : k.deeplineKey === 'optional'
-              ? 'optional: runs on Deepline credits until you connect a key'
+              ? 'optional: runs on your Deepline balance until you connect a key'
               : 'none: Deepline-managed only',
     }))
     .sort((x, y) => x.action.localeCompare(y.action) || y.columns - x.columns);
@@ -1907,7 +1907,7 @@ function compileWorkspace() {
 
 // ---------------------------------------------------------------- sample (paid only when you run it)
 // One column and everything it reads, as its own play plus an N-row seed: pilot a waterfall without the table's
-// CRM writes or unrelated paid columns. `deepline run` it with --max-credits.
+// CRM writes or unrelated paid columns. `deepline run` it with --max-usd.
 function sampleColumn() {
   const [tableId, column] = [opt('table'), opt('column')];
   const n = Number(opt('rows', '3'));
@@ -2009,7 +2009,7 @@ function sampleColumn() {
       rows: chosen.length,
       columns: rep.length,
       tools: rep.filter((x) => x.tool).map((x) => x.tool),
-      run: `deepline run ${dir}/plays/${name}.play.ts --input '{"csv":"${dir}/seeds/${name}.csv"}' --max-credits <cap>`,
+      run: `deepline run ${dir}/plays/${name}.play.ts --input '{"csv":"${dir}/seeds/${name}.csv"}' --max-usd <cap>`,
     }),
   );
 }
@@ -2503,17 +2503,17 @@ const creditsOf = (cell) => ({
   clay: scanCredits(cell?.metadata),
   vendor: scanCredits(cell?.fields),
 });
-// `deepline describe` prints "0.34 Deepline credits / $0.034 per result (managed by Deepline)".
+// `deepline describe` prints "$0.034 per result (managed by Deepline)". CLIs and servers before
+// dollar prices printed "0.34 Deepline credits / $0.034 per result (managed by Deepline)".
 function parseDeeplineCost(text) {
   const m =
-    /([\d.]+)\s+Deepline credits?\s*\/\s*\$([\d.]+)\s*(per [a-z ]+?)?\s*(\(|$)/i.exec(
-      String(text || ''),
+    /^(?:[\d.,]+\s+Deepline credits?\s*\/\s*)?\$([\d.,]+)\s*(per [a-z ]+?)?\s*(\(|$)/i.exec(
+      String(text || '').trim(),
     );
   return m
     ? {
-        credits: Number(m[1]),
-        usd: Number(m[2]),
-        unit: (m[3] || 'per call').trim(),
+        usd: Number(m[1].replace(/,/g, '')),
+        unit: (m[2] || 'per call').trim(),
       }
     : null;
 }
@@ -3080,8 +3080,13 @@ async function selftest() {
     parseDeeplineCost(
       '0.34 Deepline credits / $0.034 per result (managed by Deepline)',
     ),
-    { credits: 0.34, usd: 0.034, unit: 'per result' },
-    'cost: Deepline price parsed from describe text',
+    { usd: 0.034, unit: 'per result' },
+    'cost: Deepline price parsed from describe text with a credit amount',
+  );
+  eq(
+    parseDeeplineCost('$0.034 per result (managed by Deepline)'),
+    { usd: 0.034, unit: 'per result' },
+    'cost: Deepline price parsed from dollar describe text',
   );
   eq(
     clayRunPrice(

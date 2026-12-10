@@ -3,7 +3,7 @@
 Connect your own Reo.dev **Write** API key before calling these tools (Reo:
 Settings → Configurations → API Keys → Product Usage API). It is a different
 key from the Read key the `reo_*` read tools use; neither works in place of
-the other. Deepline charges 0 credits. Every tool writes to the connected Reo
+the other. Deepline charges nothing. Every tool writes to the connected Reo
 workspace, so confirm the target and contents before calling one.
 
 ## Lists

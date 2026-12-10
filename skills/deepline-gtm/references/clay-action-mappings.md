@@ -306,10 +306,10 @@ enriched = json.loads(result.stdout).get("company", {})
 
 ### Cost comparison
 
-| Clay                                          | Deepline                                                                                             |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Mixrank source — bundled in Clay subscription | CrustData company search + optional Prospeo enrichment; check live tool catalog for Deepline credits |
-| Returns all fields in one step                | Two passes; Pass 2 optional if downstream uses only domain/name/linkedin                             |
+| Clay                                          | Deepline                                                                                               |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Mixrank source — bundled in Clay subscription | CrustData company search + optional Prospeo enrichment; check live tool catalog for the Deepline price |
+| Returns all fields in one step                | Two passes; Pass 2 optional if downstream uses only domain/name/linkedin                               |
 
 ### Key questions to ask the user before generating the script
 

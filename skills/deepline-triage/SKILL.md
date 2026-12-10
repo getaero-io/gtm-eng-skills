@@ -52,7 +52,7 @@ the expected case failing before the change and passing after the smallest fix.
 Use deepline-gtm for source validation and authoring guidance.
 
 Reproduction must not resend messages, rewrite records, trigger downstream work,
-or spend credits without approval. Use simulation or a dry-run mode only when
+or spend Deepline balance without approval. Use simulation or a dry-run mode only when
 its behavior actually suppresses those effects. If safe reproduction is
 unavailable, explain the limit and propose a bounded verification plan. Do not
 reproduce an external outage just to demonstrate it, or hide failures to make a
