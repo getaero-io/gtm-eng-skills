@@ -16,16 +16,7 @@ Lists can hold a single key type or a mix. For Customer Match (the common B2B pa
 
 ## Account types
 
-`account_type` (and `login_account_type`) accepts the Data Manager v1 `accountTypes` enum:
-
-- `GOOGLE_ADS` (default — used for Google Ads customer + manager accounts)
-- `DISPLAY_VIDEO_PARTNER`
-- `DISPLAY_VIDEO_ADVERTISER`
-- `DATA_PARTNER`
-- `GOOGLE_ANALYTICS_PROPERTY`
-- `GOOGLE_AD_MANAGER_AUDIENCE_LINK`
-
-Note: Data Manager v1 does not separate "customer" vs "manager" account-type values like the legacy Google Ads API. Both use `GOOGLE_ADS`.
+This connector manages Google Ads accounts only. `account_type` and `login_account_type` accept only `GOOGLE_ADS`, which Data Manager v1 uses for both customer and manager accounts, and an `audience_id` resource name must be a Google Ads user list. Data Manager's other account types (Display & Video 360, data partners, Google Analytics, Ad Manager) are not supported.
 
 ## Lifecycle
 
