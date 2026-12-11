@@ -51,7 +51,7 @@ A number a query can read is measured by a Play on a schedule, which records and
 
 1. Write a Play that takes no input and returns `{ value: number }`, typed with `OutcomeMeasurement` from `deepline` (`deepline outcomes measure --help` has the contract). Run `deepline plays check`, then publish it.
 2. In the outcome file, give that key result a `measure`: `{ text, target: 85, unit: '%', by: '2027-03-31', measure: { play: '<play>', every: 'daily 08:30 America/Denver' } }`. Publish. The first measurement runs right away.
-3. Check it with `deepline outcomes describe <outcome>`. A failed measurement records no number and says why. Fix the Play, then `deepline outcomes measure <outcome> --key-result <n> --run`.
+3. Check it with `deepline outcomes describe <outcome>`. A failed measurement records no number and says why. Fix the Play, then `deepline outcomes measure <outcome> --key-result 1 --run`, with that key result's number (counting from 1) in place of 1.
 
 A key result a Play measures takes no hand-entered value. Each run is billed, so say what one costs before you set a schedule.
 
