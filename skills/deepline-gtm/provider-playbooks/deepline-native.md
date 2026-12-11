@@ -45,7 +45,7 @@
 - Output: `output.titles` - a flat string array of current job titles at the company (e.g. `["Head of Sales", "VP Engineering", "Software Engineer"]`).
 - Returns 404-category error when the company is not in the title database - handle gracefully.
 - **Primary use case:** feed `output.titles` to an LLM step with your ICP criteria. The LLM returns the subset of titles that match. Then pass those exact titles as `title_lists` to `search_contact` (the title_lists-capable contact tool), giving you real titles rather than guessed keyword patterns. See the ICP title-match pipeline below.
-- Do not use `title_filters` (boolean expressions) on the contact follow-up - use `title_lists` (verbatim roster strings) so the match is tighter. It is still not exact: re-check returned titles.
+- Do not use `title_filters` (boolean expressions) on the contact follow-up - use `title_lists` (verbatim roster strings) so the match is tighter. `title_lists` matches the whole title exactly and is case-sensitive, so pass the roster strings unchanged.
 
 ```bash
 deepline tools execute company_titles --payload '{"domain":"stripe.com"}'
@@ -94,7 +94,8 @@ deepline tools execute company_titles --payload '{"domain":"stripe.com"}'
 - For other people-search filter values, inspect the `company_employee_ranges` enum in `deepline describe search_contact`. Departments accept `Leadership`, `Engineering`, `Product Management`, `Sales`, `Marketing`, `Customer Success`, `Finance`, `Accounting`, `Legal`, `Human Resources`, `Information Technology`, `Operations`, `Education`, `Other`. Seniorities accept only `Director`, `Manager`, `Senior`, `Entry`, or `Partner` and reject any other value; filter VP, C-level, founder, or owner roles with `title_filters`. Choose `company_industries` from the [supported industry list](https://deepline.com/people-search-industries.txt), such as `Software Development`. Countries use full names such as `United States` or `France`, from the [accepted country list](https://deepline.com/people-search-countries.txt); current names such as `Czechia` are mapped to the accepted spelling. The integration exposes no country autocomplete/facet endpoint. Identify people by `linkedin_url`. Pages can come back shorter than `page_size`, and a small page can come back empty mid-results, because duplicates and bad records are dropped after the page is cut, so a short page does not mean the end. To collect a full list, use `page_size` 25 or more and keep paging, incrementing `page_number`, until a page is empty. Free-company-search industry values are not automatically interchangeable with the people-search list.
 - The upstream applies an email-domain blocklist to `domain` and can reject real companies (e.g. `asics.com`, `business.cableone.net` as "disposable email provider"). That returns `DEEPLINE_NATIVE_SEARCH_CONTACT_DOMAIN_REJECTED` (422, no charge); retry the company with `company_name` or `company_linkedin` instead of `domain`.
 - `company_name` must be at least 3 characters (upstream limit). For names like "2U", use `domain` or `company_linkedin`.
-- Prefer `title_filters` as `{name, filter}` objects. Use `title_lists` for a named list of roster titles, but it is NOT exact matching: live results include titles that merely contain a listed title (e.g. "Staff Engineer Heat Transfer Group" for "Staff Engineer"; 128 of 380 results in one run). Re-check `title` on returned rows if you need exact matches. Legacy string arrays are normalized into a single `title_lists` entry, but raw object form is clearer and more reliable.
+- Pass `title_filters` as `{name, filter}` objects. A filter matches whole words in the title, ignoring case, with no prefix, wildcard or stemming: `procure` does not match `procurement`, and `*` is not a wildcard (`procur*` does not match `procurement`). Words not separated by `OR` must all appear, in any order, and quotes do not make a phrase (`procurement manager`, `manager procurement` and `"procurement manager"` return the same people). Join alternatives with `OR` to broaden, listing each word form you want (`procurement OR procure OR purchasing`).
+- Use `title_lists` for a named list of roster titles. Each title must equal the whole current title exactly, including case (2026-12 live checks, company-set and domain searches): `["Procurement Manager"]` returns people titled exactly "Procurement Manager", not "Senior Procurement Manager", and `["procurement manager"]` or `["Manager Procurement"]` does not match "Procurement Manager". Titles in a list are ORed. A person can also match through another current role, so the returned `title` can differ from every listed title; drop those rows if you need the listed title itself. Legacy string arrays are normalized into a single `title_lists` entry, but raw object form is clearer and more reliable.
 - Best live pattern: function-specific leadership queries such as `VP Sales OR Head of Sales OR Director of Sales` or `VP Engineering OR Head of Engineering OR Director of Engineering`.
 - Risky pattern: broad executive/founder searches such as `CEO OR Founder OR Co-Founder`, which can return noisy founder-adjacent or regional-entity matches.
 - Live API `seniorities` support is narrower than our higher-level plays. Confirmed safe values: `Director`, `Manager`, `Entry`, `Senior`, `Partner`.
@@ -128,12 +129,12 @@ Provider rules from prior live verification (the Play recipe below is not a new 
 
 - **Use `title_lists`, not `title_filters`.** `title_lists` returns holders of each title
   you pass (OR across the list). The matched titles come straight from `company_titles`,
-  so they are the company's own verbatim strings and resolve well. It is **not** exact
-  full-string matching, though: live runs return titles that only contain a listed title
-  (e.g. "Staff Engineer Heat Transfer Group" for "Staff Engineer"; 128 of 380 rows in one
-  run). If you need exact holders, drop returned rows whose `title` is not in your list.
-  `title_filters` is boolean keyword/substring matching - only reach for it when you did
-  NOT qualify against the real roster and want a broad keyword sweep.
+  so they are the company's own verbatim strings and resolve well. Matching is exact and
+  case-sensitive on the whole title, so pass the strings unchanged: a lowercased or
+  reworded title does not match the original. A person can also match through another current role,
+  so drop returned rows whose `title` is not in your list if you need the listed title.
+  `title_filters` is boolean whole-word matching (no prefix or wildcard) - only reach for
+  it when you did NOT qualify against the real roster and want a broad keyword sweep.
 - **`title_lists` is supported by `search_contact`, NOT by `prospector`.** Verified live:
   `prospector` returns `422 unexpected key 'title_lists'` - its schema only accepts
   `title_filter`/`title_filters` and `limit`. (Deepline's prospector parser does not wire
@@ -354,4 +355,4 @@ do not rerun, add paid enrichment, or repair the workflow just to retrieve resul
 - Do not loop finder endpoints more than 20 times — jobs that don't complete in ~5 minutes have failed.
 - Do not run `prospector` without a title filter — results will be unbounded.
 - Do not read `enrich_company` result at top level — data is nested under `output.company.*`.
-- Do not pass `company_titles` output into `title_filters` (boolean keyword expressions) - use `title_lists` (exact string arrays) on `search_contact` so the match uses the actual titles returned, not keywords derived from them (still re-check returned titles; matching is not exact). Note `prospector` does not accept `title_lists`; use `search_contact` for the matched-title step.
+- Do not pass `company_titles` output into `title_filters` (boolean keyword expressions) - use `title_lists` (exact string arrays) on `search_contact` so the match uses the actual titles returned, not keywords derived from them (matching is exact and case-sensitive, so pass the strings unchanged). Note `prospector` does not accept `title_lists`; use `search_contact` for the matched-title step.
