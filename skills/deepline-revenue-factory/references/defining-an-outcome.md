@@ -1,10 +1,10 @@
 # Defining an outcome
 
-The method for refining a draft once its sources are connected, and the shapes of a report and a Play proposal. Tool, Play and provider names change: find current ones with the commands below, never from memory.
+How to refine a draft once its sources are connected, and the shape of a Play proposal. Tool, Play and provider names change, so find current ones with the commands below.
 
 ## 1. Number
 
-Write the number as `counted ÷ out of`, for a population, over a period (a vague "grow X" becomes, say, expansion revenue closed per quarter from accounts that were customers at its start). Check the definition against the data before asking the person to confirm a target.
+Write the number as `counted ÷ out of`, for a population, over a period. A vague "grow X" becomes, say, expansion revenue closed per quarter from accounts that were customers at its start. Check the definition against the data before asking for a target.
 
 ## 2. Data
 
@@ -23,7 +23,7 @@ Break the number one level deep into steps that multiply or add back to it, each
 
 Billing, product analytics and support data usually arrive through the warehouse: ask where usage and invoices land.
 
-Start setup as soon as the person names the systems: add each provider id with `deepline outcomes setup <outcome> --system <provider> --json`, use its connection links, then its Slack step (`deepline integrations slack install` connects Slack). Keep the provider ids for the file's `feedbackLoop`. Only systems on the person's own account or key belong there, or `deepline` for this workspace's Play runs (a number like Play reliability); a data provider Deepline runs on its own account is refused. A CSV has no provider id: record its source and export date so the baseline can be repeated.
+Keep the provider ids from setup for the file's `feedbackLoop`. Only systems on the person's own account or key belong there, or `deepline` for this workspace's Play runs (a number like Play reliability); a data provider Deepline runs on its own account is refused. A CSV has no provider id: record its source and export date so the baseline can be repeated.
 
 ## 4. Read
 
@@ -37,7 +37,7 @@ State the number, the period, both counts and the query, then the gap both as a 
 
 Under about 30 events in the numerator, say the number is too noisy to steer by and lengthen the period.
 
-A key result is that line with its date: `<target> of <population> by <date>`. Today's number is not part of it (it goes stale): record it as the first measurement with `deepline outcomes measure`. The query goes in `measure`. A number whose source is not connected yet is a task, not a key result.
+A key result is `<target> of <population> by <date>`, with the query in `measure`. A number whose source is not connected yet is a task, not a key result.
 
 ## 6. Levers
 
@@ -55,26 +55,13 @@ A key result is that line with its date: `<target> of <population> by <date>`. T
    | Check    | The count that shows within one check-in whether it worked                                                    |
    | Play     | The Play that carries it: one found with `deepline search`, or "to draft"                                     |
 
-4. An estimate's basis is a better segment in the same data, a past change in the same account, or a stated assumption: name which. Label an estimate from a small sample as thin, and take the low end when the basis differs from the rows the lever changes. With no basis, say the data is too thin and propose a small test instead of a number.
+4. An estimate's basis is a better segment in the same data, a past change in the same account, or a stated assumption: name which. Label an estimate from a small sample as thin, and take the low end when the basis differs from the rows the lever changes. With no basis, say the data is too thin and propose an experiment sized to tell (moving-the-number.md, "Experiments") instead of a number.
 5. Add the estimates and compare with the gap. If short, say by how much and offer a lower target, a later date or a lever outside the data. "Not reachable from these levers" is a valid result. Thin data that clears the gap: proceed, and check after the first cycle.
-6. Ask the person which lever to start with, each as a one-line choice; the table above is your working, not the message. Record each chosen lever as a task and reply on it with the result at each check-in. A rejected lever becomes a `never` guardrail.
-
-   ```bash
-   deepline outcomes task create <outcome> "Lever: <change>. Expect: <effect> (estimate: <basis>). Check: <count, by when>. Play: <name or to draft>." --label lever --as <name>
-   ```
+6. The table is your working, not the message. A chosen lever's task reads `"Lever: <change>. Expect: <effect> (estimate: <basis>). Check: <count, by when>. Play: <name or to draft>."` with `--label lever`.
 
 ## A report
 
-Headline first, one screen at most, in the order the skill gives:
-
-```text
-<Number> is <value> against <target> by <date>, <change> since <last time>. <Source> counted <numerator> of <denominator> over <period>.
-<What could not be confirmed, and how it may skew the number.>
-Decision needed: <question>? [Review and choose](<ask URL>)
-<What changed and its effect.> [<Task>](<task URL>)
-```
-
-An attached table shows the segments or accounts behind a decision, largest first, with the counts that rank them: at most 20 columns and 50 rows.
+Written as in "How you write" in [Core](core.md). An attached table shows the segments or accounts behind a decision, largest first, with the counts that rank them: at most 20 columns and 50 rows.
 
 ## A Play proposal
 
@@ -91,8 +78,4 @@ An ask carries text only, at most 4,000 characters. Post the rows first with `de
 
 ## The rest of the file
 
-Beyond the number, the file says who sees and works the outcome. All optional; publishing makes the outcome match the file.
-
-- `channels` and `mainChannel`: the Slack channels that show the outcome, as `#name`, and the one synced with the feed, where check-ins post. Bot by Deepline must be invited to each. No `channels` leaves the outcome's channels as they are; an empty list removes them.
-- `people`: the people on it besides the owner, as `@handle` or email.
-- `agent`: this outcome's overrides of Bot by Deepline's workspace settings (`deepline agents update`): `model`, `checkin`, `wakeOn`, `maxTurnsPerHour`, and `skills` and `instructions`, which add to the workspace's. Leave out whatever should stay the default.
+`deepline outcomes publish --help` lists every field. Publishing makes the outcome match the file. No `channels` leaves the outcome's channels as they are, and an empty list removes them. Bot by Deepline must be invited to each channel.
