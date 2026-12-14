@@ -1,0 +1,11 @@
+{
+  "title": "Set Up Social Monitoring",
+  "documents": {
+    "SKILL.md": {
+      "kind": "entrypoint",
+      "title": "Set Up Social Monitoring",
+      "tags": ["signals", "social", "monitoring", "icp"],
+      "providers": ["deepline_native", "twitterapi", "harvestapi", "lemlist", "slack"]
+    }
+  }
+}

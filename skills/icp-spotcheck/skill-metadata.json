@@ -1,0 +1,11 @@
+{
+  "title": "ICP Spot Check",
+  "documents": {
+    "SKILL.md": {
+      "kind": "entrypoint",
+      "title": "ICP Spot Check",
+      "tags": ["icp", "labeling", "qualification", "feedback-loop"],
+      "providers": ["harvestapi", "twitterapi", "exa", "predictleads"]
+    }
+  }
+}
