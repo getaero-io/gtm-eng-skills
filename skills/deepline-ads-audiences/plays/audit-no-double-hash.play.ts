@@ -1,3 +1,7 @@
+/** @mermaid
+ * flowchart TD
+ *   payloadDataset["Read payload file"] --> providerDataset["Read provider hash file"] --> result["Return audit no double hash result"]
+ */
 import { definePlay } from 'deepline';
 import {
   auditHashRows,
@@ -27,7 +31,9 @@ export default definePlay(
       providerHashColumns?: string[];
     },
   ) => {
+    // @mermaid-node payloadDataset type:"dataset" in:"input.payloadFile" out:"payloadDataset"
     const payloadDataset = await ctx.csv<HashRow>(input.payloadFile);
+    // @mermaid-node providerDataset type:"dataset" in:"input.providerHashFile" out:"providerDataset"
     const providerDataset = await ctx.csv<HashRow>(input.providerHashFile);
     const payloadRows = await payloadDataset.materialize();
     const providerRows = await providerDataset.materialize();
@@ -87,6 +93,7 @@ export default definePlay(
       );
     }
 
+    // @mermaid-node result in:"audit,fileAudit,providerHashes.size" out:"$output"
     return {
       ok: true,
       audit,

@@ -16,4 +16,4 @@ shared-project resources and sensitive free-form data without a tenant-scoped
 provider boundary or a zero-retention control, so Deepline disables this tool.
 
 This connector uses Deepline-managed Browserbase credentials. Customers are
-charged in US dollars from their Deepline balance. Never expose Browserbase provider spend.
+charged in US dollars from their Deepline balance. Check the live Deepline catalog for the current rate.

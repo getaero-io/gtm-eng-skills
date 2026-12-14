@@ -1,3 +1,7 @@
+/** @mermaid
+ * flowchart TD
+ *   dataset["Read dataset"] --> limaStage["Build audience rows"] --> fallbackStage["Build audience fallback rows"] --> result["Return enrich audience waterfall result"]
+ */
 import { definePlay } from 'deepline';
 import { normalizeEmail, normalizeSha256 } from './shared/audience-hash';
 import {
@@ -148,6 +152,7 @@ export default definePlay(
       includeRawEmailFallback?: boolean;
     },
   ) => {
+    // @mermaid-node dataset type:"dataset" in:"input.file" out:"dataset"
     const dataset = await ctx.csv<SourceRow>(input.file);
     const sourceRows = await dataset.materialize();
 
@@ -172,6 +177,7 @@ export default definePlay(
     // Each layer is a dataset column with runIf, so the runtime maps rows in
     // parallel, and runIf is what makes this a waterfall: a covered row is
     // skipped without a provider call.
+    // @mermaid-node limaStage type:"dataset" in:"rows,row,row.hash_source,row.work_email" out:"limaStage"
     const limaStage = await ctx
       .dataset('audience_rows', rows)
       .withColumn('limadata_result', {
@@ -292,6 +298,7 @@ export default definePlay(
     }
 
     // --- Layers 3-5: Aviato, ContactOut phones, LeadMagic, per row ----------
+    // @mermaid-node fallbackStage type:"dataset" in:"rows,row,input.includeAviato,row.needs_fallback,row.work_email,input.includeRawEmailFallback" out:"fallbackStage"
     const fallbackStage = await ctx
       .dataset('audience_fallback_rows', rows)
       .withColumn('aviato_result', {
@@ -420,6 +427,7 @@ export default definePlay(
       skipped_already_covered: rows.length - attempted,
     });
 
+    // @mermaid-node result in:"rows.length,rowsWithHash,rowsCovered,layer,limaAttempted,limaHits,contactOutSent,contactOutMatched,counts.aviato.attempted,counts.aviato.hits,counts.contactout_phone.attempted,counts.contactout_phone.hits,counts.leadmagic_personal_email.attempted,counts.leadmagic_personal_email.hits,contactOutHashes.size,contactOutNetNew.length,missedKeys.size,unattributedKeys.size,contactOutBatchesFailed,pool.size,rows.map,row,row.external_id,row.company_domain,row.personal_hash,row.phone_google,row.phone_meta,row.hash_source,pool,phonePoolGoogle,phonePoolMeta" out:"$output"
     return {
       source_rows: rows.length,
       rows_with_hash: rowsWithHash,

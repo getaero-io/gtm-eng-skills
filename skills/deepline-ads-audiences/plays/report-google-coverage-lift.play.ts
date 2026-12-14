@@ -1,3 +1,7 @@
+/** @mermaid
+ * flowchart TD
+ *   reportRows["Build coverage lift"] --> result["Return report google coverage lift result"]
+ */
 import { definePlay } from 'deepline';
 
 type AudienceMetric = {
@@ -196,8 +200,6 @@ function buildMessage(input: Input, rows: ReportRow[]): string {
 
   lines.push(
     '',
-    'The important takeaway: work-email-only upload was materially underpowered. The cheap LimaData/Aviato hash pass gave the first large jump, and the LinkedIn-refresh + Lima/Aviato variant produced the strongest Google result. Source details did not improve the Google match rate in this test, so I would keep the production default hash-only unless we need those fields for QA.',
-    '',
     `Recommendation: use ${recommendation} for the first campaign test and keep the work-hash-only list as the holdout/baseline comparison.`,
     '',
     'Audience readout:',
@@ -233,10 +235,12 @@ export default definePlay(
     ];
     const best = bestRow(rows);
     const spendTotal = totalSpend(input.spend);
+    // @mermaid-node reportRows type:"dataset" in:"rows" out:"reportRows"
     const reportRows = await ctx
       .dataset('coverage_lift', rows)
       .run({ description: 'Google Ads audience match-rate lift report.' });
 
+    // @mermaid-node result in:"input.account_name,input.account_id,input.segment_name,input.source_rows,input.baseline.match_rate_pct,best.label,best.audience_id,best.match_rate_pct,best.delta_points_vs_baseline,spendTotal,reportRows,input,rows" out:"$output"
     return {
       account_name: input.account_name,
       account_id: input.account_id,

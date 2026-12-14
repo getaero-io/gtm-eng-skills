@@ -1,3 +1,7 @@
+/** @mermaid
+ * flowchart TD
+ *   rows["Build scored rows"] --> result["Return replay score result"]
+ */
 import { definePlay } from 'deepline';
 import { scoreRow, artifactKey } from './scoring_contract';
 import type { Model, Reference, Observation } from './scoring_contract';
@@ -73,11 +77,13 @@ export default definePlay(
       input.scored_at,
       matches,
     ]);
+    // @mermaid-node rows type:"dataset" in:"domain,replay_key,input.snapshot_id,result" out:"rows"
     const rows = await ctx
       .dataset('scored_rows', [
         { domain, replay_key, snapshot_id: input.snapshot_id, ...result },
       ])
       .run({ key: 'replay_key' });
+    // @mermaid-node result in:"rows" out:"$output"
     return { rows, delivery: 'replay_only' };
   },
   {

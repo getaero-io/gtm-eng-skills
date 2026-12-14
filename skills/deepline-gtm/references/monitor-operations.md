@@ -26,9 +26,8 @@ inconclusive, and current coverage does not prove future delivery.
 
 ### Verify every requested deployment
 
-Read back every created/reactivated monitor. When `get` supplies `sample_payload`,
-run the safe diagnostic in an internal/test org; obtain explicit approval
-first in a customer org:
+Read back every created or reactivated monitor. When `get` supplies
+`sample_payload`, run the validation-only diagnostic with the user’s approval:
 
 ```bash
 deepline monitors test <key> '<sample_payload from monitors get>' --json
@@ -65,7 +64,7 @@ deepline monitors deploy --dry-run "$MONITOR"
 # After explicit approval of scope, shared-stream impact, and price:
 deepline monitors deploy "$MONITOR"
 deepline monitors get stripe-cfo-job-openings
-# In an internal/test workspace, or after explicit customer approval:
+# After the user approves validation against the example payload:
 deepline monitors test stripe-cfo-job-openings '<sample_payload from get>'
 ```
 
@@ -172,27 +171,26 @@ These events lack `event_id`, `record_id`, `radar_id` and every `_dl_*` column. 
 the Play reads one of them, say the sample can't exercise that step; don't invent
 a value.
 
-## Billing pause: current safe operator path
+## Recover a billing-paused monitor
 
 `status: active` is control-plane intent, not delivery proof; start with
 `health` when a feed is quiet. `audit` records provider evidence and `repair`
 converges existing intent. Neither resumes a zero-balance pause.
 
-There is no org-wide direct-monitor resume. After the balance or a cap is fixed:
+After the balance or cap is fixed, read `deepline monitors health` until
+it no longer reports refreshing. Identify the exact workspace, Fleet or Monitor
+key, scope, Deepline charges, and downstream actions that would restart.
+For direct Monitors, quote the change with
+`deepline monitors reactivate <key> --dry-run`.
 
-1. Read `deepline monitors health` until it no longer reports refreshing.
-2. Reactivate a balance-suspended Fleet through its retained owner:
+Proceed with live reactivation only when the user's approval covers those
+effects. Use the retained Fleet owner for a balance-suspended Fleet, or the
+individual key for a fully disabled direct Monitor:
 
-   ```bash
-   deepline monitors fleets reactivate <fleet-id> --yes --wait
-   ```
-
-3. For a fully disabled direct monitor, read its cost before recovery:
-
-   ```bash
-   deepline monitors reactivate <key> --dry-run
-   deepline monitors reactivate <key>
-   ```
+```bash
+deepline monitors fleets reactivate <fleet-id> --yes --wait
+deepline monitors reactivate <key>
+```
 
 Do not fan out direct recovery while suspension is still stopping resources: it
 can race delete/create. Report that gap rather than inventing bulk recovery.

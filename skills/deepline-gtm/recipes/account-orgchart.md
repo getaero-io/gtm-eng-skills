@@ -59,7 +59,7 @@ Label every edge as `inferred`, `sourced`, or `manual`, with its basis and quali
 | 3    | Classify + infer | Title-based seniority + tenure + recency signals + Claude reasoning |
 | 4    | Generate output  | HTML org chart file                                                 |
 
-When the user asks about spend, show only Deepline-facing prices or estimates from the tool catalog, in US dollars. Do not discuss supplier-side cost structure.
+Report Deepline charges or estimates in US dollars and cite the live tool catalog as the pricing source.
 
 Match exact source person IDs or canonical profile URLs first. Collapse exact normalized name-and-employer repeats when no profile, email, role or location evidence conflicts. Filter unrelated names before using Jev for remaining cross-source people; use Jev through `ai_evaluate` to compare names and employment evidence in context. Keep shared-name coworkers and uncertain matches separate, and retain probabilities with source-ID mappings.
 

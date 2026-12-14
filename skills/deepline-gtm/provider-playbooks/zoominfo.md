@@ -21,9 +21,9 @@ Deepline result envelope. Read rows from `result.data.data`, pagination metadata
 from `result.data.meta`, and pagination links from `result.data.links`. Do not
 unwrap or discard pagination metadata.
 
-Deepline charges nothing for ZoomInfo enrichment actions. Do not use customer
-credentials for testing; rely on the provider-owned OpenAPI examples unless an
-explicit Deepline internal/test Partner App is available.
+Use the Deepline catalog to confirm current ZoomInfo enrichment pricing. Use
+provider examples to understand the response shape before calling a tool with
+the user’s authorized connection.
 
 ZoomInfo tool results retain the provider response in `toolResponse.rawV2`, including
 array-valued response fields such as `company` and `familyTree`. The `company_name`

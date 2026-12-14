@@ -39,24 +39,24 @@ What does not change is the billing shape, and it is what makes cost comparisons
 | Each matched profile   | ContactOut hashed identifiers                  | Misses in a batch cost nothing, so the effective cost per row sent falls as match rate falls |
 | Each call, hit or miss | The per-row hash providers LimaData and Aviato | Every row costs the same whether or not it returns a hash                                    |
 
-So a per-row price comparison flatters ContactOut on a low-match list and penalises it on a high-match one. To compare like for like, divide each provider's price by the hit rate it gets on the rows that actually reach it. That comparison is what puts ContactOut second: on the LimaData remainder it is free on every miss, and its `unmatched` list hands the rest to Aviato at no extra cost.
+To compare cost per matched profile, divide the estimated total bill by the number of matched profiles expected on the rows that reach that layer. For a tool billed per call, misses increase that figure. ContactOut charges for matches and returns the misses in `unmatched` for the next layer.
 
-When quoting cost to a user, quote per matched profile and say so. At the roughly 75% match rate measured on a real B2B list, a 100-profile batch bills about 75 profiles, so the per-row figure is around three quarters of the per-match price. Presenting that lower number as the price understates the bill.
+Quote the current Deepline price per matched profile. For example, a batch of 100 profiles with 75 matches bills for 75 profiles. Show the estimated total separately and state the match rate used for the estimate.
 
 ## Expect overlap
 
-In one production audience run, ContactOut returned 1,691 unique hashes. 979 were already in the pool from other providers and 712 were net-new, so roughly 58% of that spend bought hashes the audience already had. That run sent ContactOut the full list after the other providers; sending only the LimaData misses, as the waterfall does, is what avoids most of that overlap.
+A returned hash may duplicate one already in the audience pool. Count the hashes that are net new after deduplication. Start with the LimaData misses to reduce spending on contacts that already have a usable identifier.
 
 ## The exclusion trade-off
 
 Excluding rows that already carry a hash is the only pre-call saving. On pool size it costs nothing, because the hashes it drops were already in the pool. It is not free in every mode though.
 
-Roughly a quarter to a third of what ContactOut returns is a second or third address for a person it already matched. Measured on two independent samples: 228 matched profiles returned 313 hashes (27% extra), and a separate 100-profile batch returned 111 hashes for 84 matched profiles (24% extra). Excluding a row because it holds an Aviato or LimaData hash forfeits any different address ContactOut would have found for that same person.
+ContactOut can return several hashes per profile. Excluding a row with an existing hash can also skip a different address that would improve match coverage. Use a bounded pilot to measure the trade-off for the selected audience.
 
 | Mode             | Send already-hashed rows? | Why                                                                                                     |
 | ---------------- | ------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `cost_effective` | No                        | A second address for an already-covered person is the least valuable hash available                     |
-| `max_coverage`   | Yes                       | More addresses per person means more chances a platform matches them, and the spend is already approved |
+| `max_coverage`   | Yes                       | More addresses per person may improve match coverage. Confirm the added spend fits the user’s approved budget. |
 
 The hash-pool play defaults to excluding and takes `includeRowsWithExistingHash` for the max-coverage case.
 
@@ -64,16 +64,7 @@ Read the coverage columns the other layers actually write. The hash providers he
 
 ## What it contributes on Meta
 
-From the same production run, two audiences differing only by ContactOut's contribution:
-
-| Audience                 | Rows   | Matched     | Match rate |
-| ------------------------ | ------ | ----------- | ---------- |
-| Baseline only            | 9,670  | 2,800-3,300 | 31.5%      |
-| Baseline plus ContactOut | 10,382 | 3,000-3,600 | 31.8%      |
-
-The 712 rows it added brought roughly 250 matched people, an incremental match rate near 35% against an audience averaging 31.5%. The rows it contributes match better than the list as a whole.
-
-Note that the overall percentage moved only 31.5% to 31.8% while 250 more real people became reachable. Judge this on matched people, not the ratio.
+Compare baseline and enriched audiences using the platform’s reported match rates and audience sizes. Report the change in percentage points alongside the change in matched audience size. A small change in the overall rate can still make many additional people reachable. Label estimated counts as estimates.
 
 ## Choosing the send set
 

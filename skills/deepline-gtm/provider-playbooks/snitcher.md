@@ -2,8 +2,7 @@
 
 Deepline Analytics captures website-session events through a Deepline
 monitor. Use the `deepline.analytics` setup flow to configure domains and
-receive the tracker installation instructions. Do not expose the upstream
-provider name in customer-facing guidance.
+receive the tracker installation instructions.
 
 A session row is written only when the visitor identified themselves by email
 (`user_email`) or their visit was traced to a company (`ip2company_status` is

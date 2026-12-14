@@ -12,15 +12,7 @@ The source audience is a high-priority B2B segment from CRM or Salesforce title 
 - US-only by default for personal identifier enrichment.
 - Mobile phones skipped because they are too expensive for this audience test.
 
-Observed provider planning numbers from the example run:
-
-| Layer                               | Example result                          |
-| ----------------------------------- | --------------------------------------- |
-| LimaData hashed personal-email hits | low double-digit row lift               |
-| Aviato hashed personal-email hits   | low-to-mid double-digit lift            |
-| Raw personal-email fallback         | run only after explicit budget approval |
-
-Do not treat these as Deepline benchmarks. They are example-run planning numbers that help agents preserve the intended shape of the workflow.
+Measure hash coverage on a small approved pilot before estimating the lift on the full list. Obtain explicit budget approval for the raw personal-email fallback.
 
 ## Goal
 

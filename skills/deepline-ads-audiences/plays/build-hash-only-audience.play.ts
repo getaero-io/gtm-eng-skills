@@ -1,3 +1,7 @@
+/** @mermaid
+ * flowchart TD
+ *   dataset["Read dataset"] --> baselineDataset["Build baseline hash only audience"] --> enrichedDataset["Build enriched hash only audience"] --> phoneDataset["Build phone hash rows"] --> result["Return build hash only audience result"]
+ */
 import { definePlay } from 'deepline';
 import {
   auditHashRows,
@@ -160,6 +164,7 @@ function dedupe(rows: HashOnlyRow[]): HashOnlyRow[] {
 export default definePlay(
   'ads-audience-build-hash-only',
   async (ctx, input: { file: string }) => {
+    // @mermaid-node dataset type:"dataset" in:"input.file" out:"dataset"
     const dataset = await ctx.csv<AudienceInputRow>(input.file);
     const rows = await dataset.materialize();
     const baseline: HashOnlyRow[] = [];
@@ -208,9 +213,11 @@ export default definePlay(
     const baselineAudit = auditHashRows(baselineRows);
     const enrichedAudit = auditHashRows(enrichedRows);
 
+    // @mermaid-node baselineDataset type:"dataset" in:"baselineRows" out:"baselineDataset"
     const baselineDataset = await ctx
       .dataset('baseline_hash_only_audience', baselineRows)
       .run({ description: 'Baseline work-email hash-only audience rows.' });
+    // @mermaid-node enrichedDataset type:"dataset" in:"enrichedRows" out:"enrichedDataset"
     const enrichedDataset = await ctx
       .dataset('enriched_hash_only_audience', enrichedRows)
       .run({ description: 'Enriched hash-only audience rows.' });
@@ -220,6 +227,7 @@ export default definePlay(
       seenPhones.add(row.phone_google_sha256);
       return true;
     });
+    // @mermaid-node phoneDataset type:"dataset" in:"phoneRowsDeduped" out:"phoneDataset"
     const phoneDataset = await ctx
       .dataset('phone_hash_rows', phoneRowsDeduped)
       .run({
@@ -227,6 +235,7 @@ export default definePlay(
           'Phone digests, one column per platform (Google: +digits, Meta: digits).',
       });
 
+    // @mermaid-node result in:"baselineDataset,enrichedDataset,phoneDataset,phoneRowsDeduped.length,baselineAudit,enrichedAudit,enrichedAudit.outputRows,baselineAudit.outputRows" out:"$output"
     return {
       baseline_rows: baselineDataset,
       enriched_rows: enrichedDataset,

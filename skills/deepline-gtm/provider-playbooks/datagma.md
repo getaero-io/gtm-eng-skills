@@ -144,10 +144,3 @@ Best inputs:
 
 - both `email` and `username` when you have them
 - Datagma explicitly recommends passing both together when possible
-
-## Internal-only endpoints
-
-Datagma also exposes reverse-email, reverse-phone, and Twitter lookup endpoints.
-They remain internal in this repo because the current public docs do not disclose
-standalone pricing for them. Do not move them to the public tool surface until
-pricing is verified against live credentials or direct vendor confirmation.

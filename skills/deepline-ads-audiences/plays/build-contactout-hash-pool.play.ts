@@ -1,3 +1,7 @@
+/** @mermaid
+ * flowchart TD
+ *   dataset["Read dataset"] --> result["Return build contactout hash pool result"]
+ */
 import { definePlay } from 'deepline';
 import { normalizeSha256 } from './shared/audience-hash';
 import {
@@ -103,6 +107,7 @@ export default definePlay(
       includeRowsWithExistingHash?: boolean;
     },
   ) => {
+    // @mermaid-node dataset type:"dataset" in:"input.file" out:"dataset"
     const dataset = await ctx.csv<SourceRow>(input.file);
     const allRows = await dataset.materialize();
 
@@ -206,6 +211,7 @@ export default definePlay(
       (hash) => !existingPool.has(hash),
     );
 
+    // @mermaid-node result in:"allRows.length,limited.length,skippedAlreadyHashed,skippedNoLinkedIn,chunkResults.length,matchedProfiles,contactoutHashes.size,existingPool.size,netNew.length,chunkResults,netNew,missedProfiles,unattributedProfiles" out:"$output"
     return {
       source_rows: allRows.length,
       unique_profiles_sent: limited.length,

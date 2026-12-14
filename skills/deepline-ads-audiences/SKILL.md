@@ -116,7 +116,7 @@ deepline plays check ./plays/upload-facebook-google-hash-only-audience.play.ts
 deepline run ./plays/upload-facebook-google-hash-only-audience.play.ts --input '{"file":"enriched_hash_only.csv","audience_name":"ABM enriched hash-only 2026-06-09","google_account_id":"1234567890","meta_ad_account_id":"act_123","meta_audience_id":"456"}'
 
 deepline plays check ./plays/report-google-coverage-lift.play.ts
-deepline run ./plays/report-google-coverage-lift.play.ts --input '{"account_name":"Customer Google Ads","account_id":"1234567890","segment_name":"High-priority target-account audience","source_rows":20000,"baseline":{"label":"L1 work hash-only","audience_id":"1111111111","match_rate_pct":23,"uploaded_rows":13935},"comparisons":[{"label":"L2 Lima+Aviato hash-only","audience_id":"2222222222","match_rate_pct":35,"uploaded_rows":18386,"deepline_spend_usd":51.47},{"label":"L3 all hashes only","audience_id":"3333333333","match_rate_pct":43,"uploaded_rows":24787},{"label":"L4 all hashes + details","audience_id":"4444444444","match_rate_pct":42,"uploaded_rows":24787},{"label":"L5 LeadMagic top100 fallback","audience_id":"5555555555","match_rate_pct":44,"uploaded_rows":17016},{"label":"L6 GTM LinkedIn + Lima/Aviato","audience_id":"6666666666","match_rate_pct":45,"uploaded_rows":17064}],"spend":{"low_cost_hash_usd":51.47,"contact_fallback_usd":218.37,"total_usd":269.84},"recommendation_label":"L6 GTM LinkedIn + Lima/Aviato"}'
+deepline run ./plays/report-google-coverage-lift.play.ts --input '{"account_name":"Example Google Ads","account_id":"1234567890","segment_name":"Example segment","source_rows":1000,"baseline":{"label":"Work-email hashes","audience_id":"1111111111","match_rate_pct":25,"uploaded_rows":600},"comparisons":[{"label":"Enriched hashes","audience_id":"2222222222","match_rate_pct":40,"uploaded_rows":800,"deepline_spend_usd":12}],"spend":{"total_usd":12}}'
 ```
 
 ## Step 1: Confirm Rights
@@ -211,7 +211,7 @@ Only run the expanded coverage pass after explicit approval. In that pass, try p
 
 For native waterfall outputs, include only provider-specific fields that are confirmed personal-email responses, such as `first_personal_email`, `personal_email`, `personal_emails[]`, or Wiza email values where `email_type` is personal. Do not include an untyped final scalar just because it contains an email address; it can be a work email.
 
-For `max_coverage`, the user has approved the goal but not unlimited spend. Ask for or infer a budget cap before any paid fallback past the hash layer, then run the expanded pass until the cap or marginal-lift stop condition is reached.
+For `max_coverage`, the user has approved the goal but not unlimited spend. Confirm the user’s budget cap before any paid fallback past the hash layer, then run the expanded pass until the cap or marginal-lift stop condition is reached.
 
 The ContactOut phone layer is the one phone purchase in the default waterfall: it runs only on rows every email layer missed and bills only on a hit. Buying phones for rows that already have an email, or from dearer phone providers, stays opt-in. Those cost considerably more per contact than hashed emails and can consume most of a test budget, so add them only when the user asks, as a second identifier alongside email.
 
@@ -286,7 +286,7 @@ Before live upload, write a small audit with:
 
 ## Step 5: Create and Upload
 
-Create one audience per platform per object, named so the account UI makes the test clear: `<customer or segment> enriched <date>` and `<customer or segment> unenriched <date>`. Then upload each object separately. Current starting hints:
+Before creating or updating an audience, confirm that the user authorized the upload to the selected ad account and verified the relevant platform terms and data permissions. Set consent fields from that verification. Create one audience per platform per object, named so the account UI makes the test clear: `<customer or segment> enriched <date>` and `<customer or segment> unenriched <date>`. Then upload each object separately. Current starting hints:
 
 ```bash
 deepline run google_ads_audiences_create_audience --input '{"account_id":"1234567890","name":"Example enriched hash-only","membership_life_span_days":540,"upload_key_types":["CONTACT_ID"]}'
@@ -344,7 +344,7 @@ If upload fails, report the provider error category and request ID. Do not say t
 
 After Google match rates populate, run `plays/report-google-coverage-lift.play.ts` from the same match-rate readback that listed the Google account name and ID, rather than calculating by hand. It calculates percentage-point and relative lift versus baseline, estimated and incremental matched identifiers, Deepline spend and blended cost per incremental matched identifier when spend is provided, and a ready-to-send follow-up note.
 
-Use anonymized or customer-approved values in customer-facing follow-up notes. Keep account IDs, audience IDs, match rates, spend, and provider-layer labels tied to the current run artifact rather than copying old example values. Do not expose provider-side unit costs in customer-facing messages. Report Deepline spend only.
+Tie account IDs, audience IDs, match rates, spend, and provider-layer labels to the current run artifact. Use its settled billing amounts for Deepline spend and state which account and currency the amounts cover. Confirm the recipients and use anonymized or approved values before sharing outside the workspace.
 
 ## Reading guide
 

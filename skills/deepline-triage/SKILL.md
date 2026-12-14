@@ -16,9 +16,8 @@ inspection/authoring, execution, spend, and delivery. Use those primitives here;
 load each skill once rather than restarting when their routing links meet.
 
 This skill adds the debugging method and customer conversation. Begin with
-read-only diagnosis using customer-accessible evidence. A platform or provider
-incident may need escalation rather than a Play edit; internal incident response
-is outside this workflow.
+read-only diagnosis using evidence available in the selected workspace. For a
+platform or provider incident, share the observed error and next escalation step.
 
 ## 1. Find the failing work
 

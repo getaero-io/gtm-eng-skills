@@ -74,7 +74,7 @@ Dropleads geo filters (`personalCountries` / `personalStates` / `personalCities`
 
 - Treat `invalid`, `catch_all`, and `unknown` as non-send by default.
 - Treat `valid` as the only status that passes automatic send gates.
-- Respect `credits_charged` in responses for post-execution billing accuracy.
+- Use the run receipt for settled Deepline spend.
 
 ## 4) Practical sequencing
 

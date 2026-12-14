@@ -1,3 +1,13 @@
+/** @mermaid
+ * flowchart TD
+ *   sourceDataset["Read source CSV"] --> valid_hashes{"Do hash-only rows pass validation?"}
+ *   valid_hashes -->|No| invalid_hashes["Reject the payload"]
+ *   valid_hashes -->|Yes| create_google["Create or validate the Google audience"]
+ *   create_google --> google_id{"Did Google return an audience ID?"}
+ *   google_id -->|No| missing_google_id["Stop before uploading members"]
+ *   google_id -->|Yes| sync_google["Append or validate Google audience hashes"]
+ *   sync_google --> status_google["Read Google audience status"] --> result["Return upload outcome"]
+ */
 import { definePlay } from 'deepline';
 import { prepareHashOnlyUploadRows } from './shared/audience-hash';
 
@@ -19,15 +29,18 @@ export default definePlay(
       validate_only?: boolean;
     },
   ) => {
+    // @mermaid-node sourceDataset type:"dataset" in:"input.file" out:"sourceDataset"
     const sourceDataset = await ctx.csv<HashOnlyRow>(input.file);
     const sourceRows = (await sourceDataset.materialize()) as HashOnlyRow[];
     const { rows, audit } = prepareHashOnlyUploadRows(sourceRows);
+    // @mermaid-node valid_hashes in:"rows.length,audit"
     if (
       rows.length === 0 ||
       audit.malformedHashes > 0 ||
       audit.duplicateHashes > 0 ||
       audit.rawEmailFieldsPresent
     ) {
+      // @mermaid-node invalid_hashes in:"audit"
       throw new Error(
         JSON.stringify({
           message: 'Hash-only audience payload did not pass validation.',
@@ -36,6 +49,7 @@ export default definePlay(
       );
     }
 
+    // @mermaid-node create_google in:"input.account_id,input.login_account_id,input.audience_name,input.validate_only" out:"createResult"
     const createResult = await ctx.tools.execute({
       staleAfterSeconds: 0,
       id: 'create_google_audience',
@@ -60,10 +74,13 @@ export default definePlay(
       (createResult as { data?: { audience?: { id?: unknown } } }).data
         ?.audience?.id ?? '',
     );
+    // @mermaid-node google_id in:"audienceId"
     if (!audienceId) {
+      // @mermaid-node missing_google_id
       throw new Error('Google audience create did not return an audience id.');
     }
 
+    // @mermaid-node sync_google in:"input.account_id,input.login_account_id,audienceId,rows.length,input.validate_only" out:"syncResult"
     const syncResult = await ctx.tools.execute({
       staleAfterSeconds: 0,
       id: 'sync_google_audience_members',
@@ -87,6 +104,7 @@ export default definePlay(
       description: 'Upload hash-only audience members to Google.',
     });
 
+    // @mermaid-node status_google in:"input.account_id,input.login_account_id,audienceId" out:"statusResult"
     const statusResult = await ctx.tools.execute({
       staleAfterSeconds: 0,
       id: 'get_google_audience_status',
@@ -101,6 +119,7 @@ export default definePlay(
       description: 'Read back Google audience status after upload.',
     });
 
+    // @mermaid-node result in:"audienceId,createResult,syncResult,statusResult" out:"$output" show:"audience_id,uploaded_rows"
     return {
       audience_id: audienceId,
       uploaded_rows: rows.length,

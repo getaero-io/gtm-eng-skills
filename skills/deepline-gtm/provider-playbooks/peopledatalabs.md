@@ -30,9 +30,7 @@ establish its observed nesting.
 - Bulk person and company enrichment preserve these controls. Person bulk details may override shared controls per request. Company bulk controls apply to every domain in the batch.
 - De-duplicate and normalize the input list before any bulk enrichment. `peopledatalabs_bulk_people_enrichment` and `peopledatalabs_bulk_organization_enrichment` bill per matched row, and PDL does not collapse repeats: two rows for the same person are charged twice, and `stripe.com`, `www.stripe.com`, and `name: stripe` were each billed even though all three resolved to the same PDL company id. Exact-string de-duplication is not enough — strip URL schemes, `www.`, and trailing slashes, and reconcile name-vs-domain rows to one identifier per entity first. Deepline's batch item keys do not collapse these variants for you, and rows are matched to responses by position, so the batch cannot de-duplicate them safely on your behalf.
 - For personal-email-only use cases, require `personal_emails` before billing by passing PDL's `required=personal_emails` parameter. The default Person Enrichment API bills per matched person profile, even if no personal email is present.
-- PDL documents `x-call-credits-spent` as the per-call charge response header.
-  Deepline parses that header into `meta.creditsSpent` and prefers it for billing
-  before any fallback estimate.
+- Use the run receipt for settled Deepline spend.
 - In changed-company email recovery, treat PDL as the fallback after LeadMagic and Crust.
 - If earlier, cheaper steps already returned a usable email, skip PDL for that row.
 

@@ -1,3 +1,7 @@
+/** @mermaid
+ * flowchart TD
+ *   rows["Read rows"] --> evaluated["Build leadmagic eval"] --> result["Return evaluate leadmagic personal email result"]
+ */
 import { definePlay } from 'deepline';
 import { normalizeEmail } from './shared/audience-hash';
 
@@ -55,11 +59,13 @@ function extractPersonalEmails(result: unknown): string[] {
 export default definePlay(
   'ads-audience-leadmagic-eval',
   async (ctx, input: { file: string; limit?: number }) => {
+    // @mermaid-node rows type:"dataset" in:"input.file,input.limit" out:"rows"
     const rows = (await ctx.csv<SourceRow>(input.file))
       .filter((row) => Boolean(row.contact_id && row.linkedin_url))
       .slice(0, Math.max(1, Math.min(input.limit ?? 25, 500)));
     const rowCount = await rows.count();
 
+    // @mermaid-node evaluated type:"dataset" in:"rows" out:"evaluated"
     const evaluated = await ctx
       .dataset('leadmagic_eval', rows)
       .withColumn('leadmagic_result', (row, rowCtx) =>
@@ -96,6 +102,7 @@ export default definePlay(
       .filter((row): row is EvaluatedRow => Boolean(row));
     const hitRows = rowsOut.filter((row) => row.accepted);
 
+    // @mermaid-node result in:"rowCount,hitRows.length,hitRows.reduce,evaluated" out:"$output"
     return {
       provider: 'leadmagic_personal_email_finder',
       attempted_rows: rowCount,

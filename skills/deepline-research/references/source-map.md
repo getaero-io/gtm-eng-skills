@@ -53,7 +53,7 @@ The useful pattern is not the local script itself. Preserve:
 Deepline adaptation:
 
 - route through Deepline tools, plays, workflows, CRM connectors, and warehouse connectors
-- quote Deepline cost only, in US dollars
+- quote Deepline prices and estimated or settled spend in US dollars
 - save outputs in CSVs/runs/playgrounds where agents and users can inspect them
 - convert the source plan into a repeatable workflow when the user wants automation
 - add private/source-of-truth joins, provider-cost checks, approval gates, and workflow activation paths that `last30days` does not own
@@ -132,20 +132,9 @@ Guardrails:
 6. Separate facts from inferences. CRM activity fields often reflect sales effort, not buyer fit.
 7. Join private and public sources only after each side has passed a quality gate.
 
-## Provider Gaps Worth Considering
+## Handling Coverage Gaps
 
-These are the remaining gaps against `last30days` parity:
-
-- Truth Social: no native tool.
-- TikTok and Instagram transcripts: the native tools return captions and engagement; a transcript needs a general scraping tool.
-
-For each proposed provider, require:
-
-- test endpoint or tool action for agent validation
-- pricing in US dollars (the tool's `usdPerUnit`)
-- sample payload and sample output fixture
-- evidence fields: URL, author/channel, timestamp, engagement, text excerpt
-- failure modes and rate-limit behavior
+Check the live catalog for native support. If a source or field is unavailable, describe any generic web or extraction route, what evidence it can return, and what remains unknown. For example, a social tool may return post captions but lack transcripts. Validate an alternative on one authorized example before estimating coverage, cost, or throughput.
 
 ## Cost Method
 

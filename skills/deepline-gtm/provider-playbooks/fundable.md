@@ -16,7 +16,7 @@ Use Fundable for startup discovery, venture funding rounds, investor portfolios,
 
 ## Authentication and pricing
 
-Every operation uses a Fundable API key in a Bearer token. Fundable's API docs describe 200 free starting credits and pay-as-you-go credits from $0.05 per credit. Deepline settles paid calls from the exact `meta.credits_used` value returned by Fundable; that provider billing metadata is removed from the customer-visible response.
+Use a connected Fundable API key. Read the live Deepline tool price to estimate Deepline charges and use the run receipt for settled spend.
 
 API documentation: https://docs.tryfundable.ai/
 Pricing and credits: https://docs.tryfundable.ai/usage

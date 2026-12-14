@@ -243,8 +243,7 @@ channel choice or additional spend is unspecified. Add only the steps they need:
 | + phone       | `enrich_phone` on priority contacts only    | most expensive | adds phone                                       |
 
 Run the email/phone steps only on the rows the user keeps - never blanket-enrich the
-full set. (Do not quote raw provider per-credit prices to customers; surface only
-Deepline-facing cost tiers.)
+full set. Use the live Deepline price for each tier to estimate the Deepline charge.
 
 **Single-company quick check:**
 

@@ -1,3 +1,7 @@
+/** @mermaid
+ * flowchart TD
+ *   domains["Read domains file"] --> evidence["Build domain evidence"] --> result["Return collect domain evidence result"]
+ */
 import { definePlay } from 'deepline';
 import { collectDomain, redact_domain_input } from './shared/collect-domains';
 import { readRecords } from './shared/io';
@@ -19,13 +23,16 @@ export default definePlay(
     const maxDomains = input.max_domains ?? 1000;
     if (!Number.isSafeInteger(maxDomains) || maxDomains < 1)
       throw new Error('max_domains must be a positive safe integer');
-    const domains = await readRecords(
-      await ctx.csv<{ record_json: string }>(input.domains_file),
+    // @mermaid-node domains type:"dataset" in:"input.domains_file" out:"domains_file"
+    const domains_file = await ctx.csv<{ record_json: string }>(
+      input.domains_file,
     );
+    const domains = await readRecords(domains_file);
     if (domains.length > maxDomains)
       throw new Error('Domain row count exceeds max_domains');
     if (domains.some((row) => typeof row.domain !== 'string'))
       throw new Error('Each domain row requires a domain string');
+    // @mermaid-node evidence type:"dataset" in:"domains.map,domains,input" out:"evidence"
     const evidence = await ctx
       .dataset(
         'domain_evidence',
@@ -49,6 +56,7 @@ export default definePlay(
         ),
       )
       .run({ key: 'row_id' });
+    // @mermaid-node result in:"domains.length,evidence" out:"$output"
     return { domain_count: domains.length, evidence, crm_mutations: 0 };
   },
   {

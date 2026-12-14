@@ -30,7 +30,7 @@
     },
     "references/last30days-gtm-corpus.md": {
       "kind": "guide",
-      "title": "Last30Days GTM Corpus",
+      "title": "GTM Source Selection",
       "tags": ["gtm", "logs", "datasets", "source-discovery"],
       "providers": []
     },

@@ -13,7 +13,7 @@ Treat the two search actions as resolvers:
 
 If company search returns no match, do not work around the disabled Company Addition action. `akta_request_status` accepts only a request ID created through an approved Akta flow.
 
-Do not work around an unavailable action. Paid actions are intentionally gated until an internal account proves the runtime charge and response shape.
+Use actions available to your connected workspace. If an action is unavailable, report the limitation.
 
 For Product Reviews, do not convert the `products` array into a comma-separated string. The wire format repeats the query key.
 

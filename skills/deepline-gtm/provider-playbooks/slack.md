@@ -120,9 +120,8 @@ an explicit terminal state for retry, stop, and timeout decisions.
 The native wait/resume boundary does not yet consistently attach
 `toolResponse.rawV2`. Do not assume the ordinary provider-response envelope
 for its action result or copy a provider extraction example into this path.
-Inspect an existing internal fixture and its declared contract before revising
-a deployed review Play. Canonical extraction examples can be added once this
-boundary supplies `rawV2` on live and resumed execution.
+Read the live action contract and verify the fields returned by a review round
+before relying on them in a deployed Play.
 
 ## Blocks for `slack_message_with_hitl` (Block Kit)
 

@@ -1,7 +1,6 @@
 # Upload failure modes
 
-Failures observed on live Google Customer Match and Meta Custom Audience runs.
-Each one uploads cleanly and reports success, so nothing downstream surfaces it.
+Use these checks to diagnose Google Customer Match and Meta Custom Audience failures and distinguish upload acceptance from matching.
 
 ## Contents
 
@@ -24,13 +23,7 @@ whatever it finds. That is correct for a raw address and destructive for a value
 that is already hashed: the result is `sha256(sha256(email))`, which matches
 nothing and raises no error.
 
-A customer file failed this way. Its `email_1` column held 3,725 raw addresses
-and 945 SHA-256 hashes, so 951 contacts became unmatchable while the upload
-reported success. The hashing was correct. Only the column placement was wrong.
-
-The broken file also looked better on the number people check: 11,251 distinct
-identifiers against 9,244 in the clean rebuild. A larger list that matches worse
-is how this survives review.
+A mixed column can inflate the distinct-identifier count while reducing matches. Check the value types as well as the count.
 
 Assert per column that every populated value is the same kind: all raw, or all
 64-character lowercase hex. A column holding both is a blocker.
@@ -55,24 +48,20 @@ audience.
 ## Meta locks an audience while it ingests
 
 Meta sets `operation_status: 414` when it accepts a write, then rejects further
-writes with `UPSTREAM_BAD_INPUT` / HTTP 422 until ingestion finishes. Observed
-holding for over four hours.
+writes with `UPSTREAM_BAD_INPUT` / HTTP 422 until ingestion finishes.
 
 Batching cannot work against this. The first batch lands, later batches bounce,
 and the audience keeps part of the list while the run appears to progress.
 
 - Send the whole audience in one `sync_audience_members` call. The tool accepts
-  `maxItems: 300000`. Verified: 10,664 rows in one call completed in 16 seconds;
-  the same list in 2,000-row batches wedged on the second batch. Google accepted
-  the same list in one call with no lock, so one call is correct on both.
+  `maxItems: 300000`. Check the live tool limits before uploading.
 - Pass a large input as a file: `--input-file sync.json`, one JSON object
   holding the account, audience, mode and `rows` (SKILL.md Step 5). Inline JSON
   for a real audience exceeds the shell argument limit and fails with
   `OSError: [Errno 7] Argument list too long` before reaching Deepline.
 - Do not resume a half-landed batched run with `append`. The source file may have
   changed. Create a new audience and `replace` once.
-- `approximate_count: 1000` during a lock is a placeholder. A 5,000-row and a
-  13,236-row upload both reported exactly 1000 while locked.
+- Treat `approximate_count` during a lock as provisional. Read it again after ingestion settles.
 - A locked audience still reports `delivery_status: 200`. That describes the
   previously ingested audience. Only `operation_status: 200` means settled.
 
@@ -106,8 +95,6 @@ them in the column of the platform the provider built them for, and never move a
 digest between columns.
 
 Both platforms accept a phone digest beside an email digest on one row.
-Verified: 13,236 rows carrying 10,664 email and 6,982 phone hashes uploaded to
-Google with `invalid_count: 0` and to Meta with `status=completed`.
 
 Hashing phones the customer already supplied costs nothing. Buying mobile numbers
 costs far more per contact than hashed emails, so treat that as a separate
@@ -120,10 +107,6 @@ the `+tag` removed. `jane.doe+ads@gmail.com` is matched as `janedoe@gmail.com`,
 so the literal hash never matches on Google. Meta matches the literal form the
 person registered with. Hash both forms and put both in the `email` column;
 `emailHashes()` does this and returns one digest for every other domain.
-
-Observed on a 2,493-contact B2B list: 50 source addresses were Gmail, all 50
-hashed literally, so 2% of the baseline could not match on Google. A tiny share
-of a B2B list, but a large one of a consumer list, and the fix costs nothing.
 
 ## Plain names beside hashed emails
 
@@ -152,13 +135,6 @@ Google reports the match rate as a percentage at
 enum beside it often stays unset, so a caller reading only the enum reports
 `null` for an audience with a real rate. Deepline's status response copies the
 percentage to `data.audience.match_rate_percentage`.
-
-Measured on one account and one source list:
-
-| Audience             | Rows   | Match rate |
-| -------------------- | ------ | ---------- |
-| Email hashes only    | 10,664 | 79%        |
-| Email + phone hashes | 13,236 | 84%        |
 
 Treat `null` as not yet computed, never as zero. Google can take hours. A report
 that renders `null` as 0% turns a successful upload into an apparent failure.
@@ -190,5 +166,4 @@ play that emits the rows as a dataset, then export that run. Two constraints:
 tab per page; and the export appends a run-id suffix to the tab name, so a later
 `values.get` must quote the full title.
 
-Verify published tabs by row count, not by export status. One tab returned
-`status: completed` and did not appear in the spreadsheet.
+Verify that each published tab is readable and contains the expected number of rows.

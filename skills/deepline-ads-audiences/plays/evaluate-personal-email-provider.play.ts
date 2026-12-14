@@ -1,3 +1,7 @@
+/** @mermaid
+ * flowchart TD
+ *   rows["Read rows"] --> evaluated["Build eval rows"] --> result["Return evaluate personal email provider result"]
+ */
 import { definePlay } from 'deepline';
 import { normalizeEmail, sha256Hex } from './shared/audience-hash';
 
@@ -308,11 +312,13 @@ export default definePlay(
       limit?: number;
     },
   ) => {
+    // @mermaid-node rows type:"dataset" in:"input.file,row,row.contact_id,row.linkedin_url,input.limit" out:"rows"
     const rows = (await ctx.csv<SourceRow>(input.file))
       .filter((row) => Boolean(row.contact_id && row.linkedin_url))
       .slice(0, Math.max(1, Math.min(input.limit ?? 25, 500)));
     const rowCount = await rows.count();
 
+    // @mermaid-node evaluated type:"dataset" in:"rows,row,input.provider,row.provider_result" out:"evaluated"
     const evaluated = await ctx
       .dataset('eval_rows', rows)
       .withColumn('provider_result', (row, rowCtx) => {
@@ -430,6 +436,7 @@ export default definePlay(
       ),
     );
 
+    // @mermaid-node result in:"input.provider,rowCount,hitRows.length,hashes.size,evaluated" out:"$output"
     return {
       provider: input.provider,
       attempted_rows: rowCount,

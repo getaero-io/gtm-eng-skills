@@ -49,7 +49,7 @@ deepline describe <owned-or-prebuilt-candidate>
 
 Search results include Plays created in the user's workspace as well as prebuilts. Search by the transformation's outcome and input contract, not a guessed name. Prefer an exact owned or prebuilt contract over new code. Record why each candidate fits or fails; a similar title is not enough.
 
-The orchestrator composes the selected Play with `ctx.runPlay`. That boundary accepts scalar child Plays only. A child that uses `ctx.dataset()`, `ctx.csv()`, a Runtime Sheet, an event wait, or an explicit timeout owns a separate lifecycle and cannot be used as an inline transition. When no compatible Play exists, author a scalar transition Play and include it in the engine's automatic dependency-ordered check and publication workflow.
+The orchestrator composes the selected Play with `ctx.runPlay`. That boundary accepts scalar child Plays only. A child that uses `ctx.dataset()`, `ctx.csv()`, a Runtime Sheet, an event wait, or an explicit timeout owns a separate lifecycle and cannot be used as an inline transition. When no compatible Play exists, author a scalar transition Play and include it in the engine’s dependency-ordered check and publication plan.
 
 ## Maintained source tree
 
@@ -161,31 +161,4 @@ Before publication, prove with static checks and provider-free fixtures:
 - two different business keys remain independent
 - the Play passes `deepline plays check <file.play.ts>`
 
-Do not execute a provider during this pre-publication matrix. Defer provider-backed edge tests to the bounded pilot after the caps and org gate below are verified. Use synthetic rows for all tests. An explicit request to build an engine authorizes publication. The multi-record authoring pilot below runs only in an explicit internal/test org; it does not authorize third-party customer orgs, real customer rows, trigger installation, a larger run, or unrelated Customer DB mutations.
-
-This section governs the new-engine authoring pilot. It does not replace the
-required post-fix Production acceptance when a code fix depends on a real
-paid-provider response or Production usage admission/settlement. Run that
-separate one-case check through the public SDK/API path in an owner-verified
-operator personal org or designated Deepline-owned internal Production
-org, following
-[post-fix verification](post-fix-verification.md).
-The acceptance uses that runbook's budget and keeps the ordinary settled
-charge; do not apply this pilot's multi-record/replay or credit-restoration
-requirements to it.
-
-## Automatic publication and paid pilot
-
-Inspect live Deepline balance and pricing before publishing paid code. Choose the pilot records and calculate the per-run cap in US dollars. Put a static `billing.maxUsdPerRun` no greater than the orchestrator cap on every newly authored provider-backed child before its first check or publication, then check and publish the capped children needed for `ctx.runPlay` resolution. A published child is independently callable, so relying only on the parent's inline cap leaves its root-run path unbounded. Never publish an uncapped revision of a newly authored paid child.
-
-Place the static `billing.maxUsdPerRun` in the orchestrator source before checking or publishing it. A preliminary uncapped live revision creates an avoidable window for unbounded runs, especially if bindings are added later.
-
-Check the capped orchestrator against the live child contracts and publish it once. Verify each publication with `deepline plays get <name>`: read its `Live version` and `Live max USD per run` lines, which come from the live revision, not a working revision. Reconcile that version with the publication result and `deepline plays versions --name <name>`. `deepline describe` and revision summaries omit the billing limit, so they cannot verify a cap by themselves. Report the checked version, published version, live revision, every provider-backed Play's live cap, and any mismatch. Stop on a failed check, publish, or verification instead of publishing a dependent Play against an uncertain contract.
-
-Calculate and disclose the aggregate pilot maximum as `(number of pilot top-level runs + one replay attempt) × billing.maxUsdPerRun`. A per-run cap resets for each top-level run, so presenting it as the whole pilot bound understates exposure. If the balance is zero or unavailable, stop; quote any CLI-provided recovery commands exactly, but do not run them without approval.
-
-Run this authoring pilot without another approval in an explicit internal/test org. Do not substitute a customer org for the authoring pilot. These pilot rules do not gate or replace the separate post-fix Production acceptance described above, which is one case in an owner-verified operator personal or designated Deepline-owned Production org. Do not turn this into a second design review or ask again between pilot records covered by the same bound.
-
-Submit one representative synthetic record through the published engine and its real paid transitions with `deepline run <orchestrator-name> --input '{...}'`; keep the run id and cost from its receipt. Add at most two more synthetic records only when distinct branches need coverage, and keep all records within one bounded pilot. Stop when outputs are wrong, coverage is poor, a required field is missing, or observed cost per usable result is too high. Replaying a completed transition by rerunning its record with the same command and idempotency key, without `--fresh`, must not create another provider charge, output, or handoff. When the engine has no paid transition, run the same live pilot and report zero spend; adding an unrelated provider would test a different workflow.
-
-Show the pilot inputs, final outputs, observed Deepline spend, published `billing.maxUsdPerRun`, aggregate bound, and replay result in the deliverable. Retain exact per-step traces, including provider calls and charges, and offer them on request instead of including them by default. Real customer data, installed triggers, a larger run, or other external side effects require separate approval. Before a larger paid run, show the pilot results, observed spend, proposed scope, and proposed dollar cap, then ask for explicit approval. Scaling requires a newly checked and published revision with that approved cap; do not silently remove or raise the pilot cap.
+Use synthetic records and provider-free fixtures for the matrix. Test provider-backed edges during the bounded pilot described in the “Publication and pilot verification” section of this skill once the workspace, publication, writes, and budget are authorized.

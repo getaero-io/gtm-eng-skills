@@ -129,7 +129,7 @@ Measure its contribution as matched profiles plus net-new unique hashes added to
 contactout_net_new = |contactout_hashes - existing_pool|
 ```
 
-For `max_coverage`, a second ContactOut pass over rows that already have a hash can add more addresses for people already covered (about a quarter of what it returns is a second address). That buys match odds, not new people; run it only within the budget cap. `shared/contactout-hash-pool.md` has the trade-off.
+For `max_coverage`, a second ContactOut pass over rows that already have a hash can add more addresses for people already covered. That buys match odds, not new people; run it only within the budget cap. `shared/contactout-hash-pool.md` has the trade-off.
 
 ### L4: Raw Personal-Email Waterfall
 

@@ -83,11 +83,12 @@ function evaluator(
     const previous = cache.get(key);
     if (previous) return previous;
     const answers = await ctx.step(
-      `crm_identity_${sha256(key).slice(0, 32)}`,
+      'crm_identity',
       async () => {
         const result = await ctx.tools.execute({
-          id: `crm_identity_${sha256(key).slice(0, 32)}`,
+          id: 'crm_identity',
           tool: 'ai_evaluate',
+          description: 'Compare CRM identity evidence for this record pair.',
           staleAfterSeconds: 0,
           input: { model: MODEL, state, questions },
         });
