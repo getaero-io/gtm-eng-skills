@@ -1,0 +1,5 @@
+Use your SMARTe Enrich API key. Person, email and mobile enrichment accept an experienceId, email, linkedinUrl, fullName or a firstName/lastName pair. Company context improves contact matching. Company and technographics enrichment accept companyId, companyName, companyWebsite or companyLinkedinUrl. Product, vendor and category are optional technology filters, not company identifiers.
+
+Responses retain SMARTe's original envelopes. Person work history is in currentExperience and pastExperience; work emails are in currentExperience[].email; company firmographics are under company; technology data is under technographics. Phone fields differ by endpoint: inspect the response rather than assuming a common normalized phone property. No scalar extractor projection is added.
+
+These actions read enrichment data and may consume your SMARTe account credits. They do not create or modify CRM records. Funding enrichment and the separate Signals API are not available through these tools. Do not assume a successful HTTP response proves a match; inspect the vendor enrichment outcome and fields.

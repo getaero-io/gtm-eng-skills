@@ -191,12 +191,12 @@ deliver the result another way.
 9. **Share it with the narrowest access that works.** Check with the user
    before widening access or emailing anyone.
 
-   | Who needs it                               | Do this                                                                                                                                                                        |
-   | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-   | The user's workspace                       | A view in a named workspace opens for that workspace. A view in the default workspace starts open to the whole org; narrow it with `deepline views set-access <id> workspace`. |
-   | Everyone in the org                        | `deepline views set-access <id> org`                                                                                                                                           |
-   | Specific people, including outside the org | `deepline views links create <id> --expires 7d [--email a@b.com]`                                                                                                              |
-   | Anyone with the URL, or an iframe embed    | `deepline views set-access <id> public [--embed-origin https://site.com]`                                                                                                      |
+   | Who needs it                               | Do this                                                                                                                                                                                                 |
+   | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | The user's workspace                       | A view in a named workspace opens for that workspace. A view in the default workspace is open to the whole org (`org`), since that workspace is the whole org; `set-access workspace` is refused there. |
+   | Everyone in the org                        | `deepline views set-access <id> org`                                                                                                                                                                    |
+   | Specific people, including outside the org | `deepline views links create <id> --expires 7d [--email a@b.com]`                                                                                                                                       |
+   | Anyone with the URL, or an iframe embed    | `deepline views set-access <id> public [--embed-origin https://site.com]`                                                                                                                               |
 
    Prefer a share link over `public` for people outside the org: it expires,
    can be revoked, and opens only this view. Its URL prints once (`URL

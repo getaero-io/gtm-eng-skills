@@ -1,0 +1,3 @@
+Fetch one known page URL as HTML, Markdown, plaintext, or structured JSON. Use `response_type` for Markdown/plaintext, `css_extractor` for a JSON selector map, or `extract=auto` for structured extraction on supported domains. List supported domains before using Extract. Use `mode=auto` when the required rendering and proxy configuration is unknown.
+
+The fetch tool reads page content. It rejects PDF, screenshot options, remote JavaScript instructions, and custom header forwarding. It does not submit forms or expose account administration, domain preparation, batch jobs, crawls, or schedules. Provider response objects and text remain intact inside `data`.

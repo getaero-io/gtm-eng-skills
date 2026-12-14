@@ -1,0 +1,5 @@
+Submit contacts to `dropcontact_submit_enrichment`. Read its `request_id` at `toolExecutionResult.toolResponse.rawV2.request_id` and keep it, then call `dropcontact_get_enrichment_result` with that ID. Pending results say to retry after 30 seconds. The launcher returns immediately; no automatic wait is performed. A completed batch can still contain per-contact errors or warnings.
+
+Use your Dropcontact API key. Deepline charges nothing for this initial customer-key lane. Dropcontact bills your account under its subscription. Prefer providing company context alongside the person's identifiers. Omit `forceResults` while polling: forcing incomplete results returns original rows and can affect provider refunds.
+
+The canonical response preserves the original provider envelope: state flags and `request_id` are at the root of `toolResponse.rawV2`; completed contacts are at `toolResponse.rawV2.data`, with email arrays retained per contact. Legacy data views can contain only the contact array. Use canonical `rawV2` for lifecycle fields.

@@ -1,0 +1,5 @@
+Connect your Webflow site token or OAuth access token with the required site/CMS scopes. List sites, list collections, then retrieve the collection field schema before writing fieldData. Customer-defined CMS field names remain unchanged.
+
+Create and update actions modify staged CMS items. Create requires fieldData with name and slug. Update requires each item id and the fields to change. A one-entry items array updates one item. Creation defaults to drafts; isDraft:false queues content for a later site publish. Setting isDraft:true does not unpublish existing live content. These tools do not publish a site or generate a new visual page template.
+
+Lists return one page. Use offset and limit for collection items and preserve pagination; no automatic all-page traversal occurs. Use cmsLocaleIds when creating locale variants and cmsLocaleId when selecting the locale of an update. Webflow enforces locale existence, site permissions, and the 100-variant creation limit, including the current number of site locales when allCmsLocales is used.
