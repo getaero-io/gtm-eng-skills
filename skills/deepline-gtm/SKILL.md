@@ -309,8 +309,10 @@ not explain a miss: read the affected rows, then their receipts.
 ## 4. Scope and spend
 
 1. **Determine scope.** A bounded request ("these 5 contacts", "everyone in
-   this CSV") authorizes that scope. For an open-ended request, agree rows and
-   budget before paid work. Planning and inspection authorize no spend.
+   this CSV", "our top 20 customers") authorizes that scope, and a spend limit
+   you work under authorizes paid work within it. For an open-ended request
+   with no limit, agree rows and budget before paid work. Planning and
+   inspection authorize no spend.
 2. **Calibrate requirements.** When the result depends on a choice the user
    has not made, show the evidence and one recommendation, and ask once.
    Otherwise state the assumption and proceed.
