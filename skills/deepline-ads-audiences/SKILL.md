@@ -305,7 +305,7 @@ deepline run x_ads_audiences_create_audience --input '{"account_id":"18ce54d4x5t
 deepline run x_ads_audiences_sync_audience_members --input '{"account_id":"18ce54d4x5t","audience_id":"1nmth","mode":"append","rows":[{"email_sha256":"973dfe463ec85785f5f95af5ba3906eedb2d931c24e69824a89ea65dba4e813b"}]}'
 ```
 
-Use `append` for Google when uploading into a newly created empty audience if `replace` returns provider-side Data Manager payload errors. Report that clearly because it indicates connector behavior that should be fixed.
+`replace` swaps the whole audience for `rows`; send the full list every time. On Google it runs as one offline user data job that needs the `adwords` scope and lands within about 24 hours. On LinkedIn it swaps the audience's single attached list, keeps the audience id, and LinkedIn rematches for up to 48 hours. Run one sync per audience at a time. A LinkedIn `LINKEDIN_AUDIENCE_LIST_ALREADY_ATTACHED` or a Google `GOOGLE_ADS_AUDIENCE_REPLACE_REJECTED` is not a rate limit: report it instead of retrying.
 
 ### Upload the whole audience in one call
 

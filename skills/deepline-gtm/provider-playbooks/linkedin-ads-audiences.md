@@ -2,7 +2,8 @@
 
 Use these tools for LinkedIn Matched Audiences list-upload workflows.
 
-- LinkedIn `LIST_UPLOAD` segments are replacement-oriented. Treat every sync as a refresh, not a true append.
+- A LinkedIn `LIST_UPLOAD` segment holds one list. Each sync replaces it: send the full audience every time, never only new rows. Keep the same `audience_id` for daily refreshes, so campaigns keep targeting it.
+- Run one sync per audience at a time. A sync that loses to another sync attaching a list fails with `LINKEDIN_AUDIENCE_LIST_ALREADY_ATTACHED`; rerun it once the other one finishes. Do not retry it on a timer.
 - Choose `audience_kind: "contacts"` for hashed-email or people-match lists and `audience_kind: "companies"` for account lists.
 - LinkedIn rejects a contact list upload with fewer than 300 valid rows; Deepline fails such a sync before any write. Contact lists work best at 10,000+ rows. Company lists work best at 1,000+ companies.
 - A contact row needs a SHA256 email or both first and last name; country, company and title improve the match.
