@@ -26,7 +26,9 @@ inconclusive, and current coverage does not prove future delivery.
 
 ### Verify every requested deployment
 
-Read back every created or reactivated monitor. When `get` supplies
+A `monitor_not_bound_to_play` warning from any check, deploy, sync or start
+means nothing acts on the rows of the monitors it names: say so in your reply
+and ask the user whether that is intended. Read back every created or reactivated monitor. When `get` supplies
 `sample_payload`, run the validation-only diagnostic with the user’s approval:
 
 ```bash
