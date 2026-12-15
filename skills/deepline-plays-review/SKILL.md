@@ -266,7 +266,7 @@ Route expected Workspace failures:
   managed Shared Drive instead of broadening sharing.
 - `GOOGLE_WORKSPACE_EXPORT_CONFLICT`: preserve reviewer work; use a new
   operation key and tab for a genuinely new export.
-- `GOOGLE_WORKSPACE_EXPORT_BUSY` or `GOOGLE_WORKSPACE_CREATE_NOT_VISIBLE`:
+- `GOOGLE_WORKSPACE_EXPORT_BUSY` or `GOOGLE_WORKSPACE_CREATE_INCOMPLETE`:
   retry the exact request with the same operation key.
 - `INTEGRATION_CONFIG_ERROR`: report that the managed integration is not ready;
   do not ask the customer for Deepline's Google credentials.

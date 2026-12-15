@@ -1,7 +1,8 @@
 # Unipile v2
 
-Read-only tools for the workspace's own Unipile v2 account (customer key).
-Deepline adds no charge.
+Tools for the workspace's own Unipile v2 account (customer key): read, and act
+for the connected account (send messages and email, connection requests, posts,
+comments, reactions, calendar events). Deepline adds no charge.
 
 ## v1 or v2?
 
@@ -9,8 +10,7 @@ Unipile v1 and v2 are separate products with separate keys and ids. Use the
 version the workspace has connected:
 
 - `unipile_v2_*`: an Account API key from dashboardv2.unipile.com, no DSN.
-- `unipile_*`: a v1 key plus a DSN. v1 also has the write tools (send a message
-  or email, invitations, posts, webhooks); v2 tools here only read.
+- `unipile_*`: a v1 key plus a DSN.
 
 A workspace may connect both while it migrates. Ids do not carry over: v2
 account ids start with `acc_`, and chat, message and email ids are the network's
@@ -43,3 +43,22 @@ v2 fetches from the network on demand and caches results, so reads can count
 against the connected account. Unipile returns 429 to protect it: wait for
 `retry-after`. `provider/too_many_requests` means the network itself refused, so
 wait longer. For LinkedIn, keep to about 100 profile reads per account per day.
+
+## Writes
+
+Write tools act as the connected person: a message, email, invitation, post or
+comment is real and public to its recipient. Confirm the account, the target and
+the text with the user before each one. Deepline does not retry a write after an
+ambiguous failure, and Unipile v2 takes no idempotency key, so never re-run a send
+to check whether it went out: read the chat, sent folder or post instead.
+
+- Start a conversation with `unipile_v2_start_chat` (users_ids from a profile);
+  reply in an existing one with `unipile_v2_send_message`.
+- Email: `unipile_v2_send_email`, or `unipile_v2_create_draft` then
+  `unipile_v2_send_draft` when the user wants to review first.
+- LinkedIn invitations: `unipile_v2_send_relation_request`.
+- Tools marked destructive (delete, trash, remove) cannot be undone.
+
+Pace LinkedIn writes: about 100 messages, 80-100 invitations and 100 posts,
+comments or reactions per account per day, spread through the day. Unipile and
+LinkedIn can restrict an account that goes faster.

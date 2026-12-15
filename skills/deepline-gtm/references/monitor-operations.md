@@ -110,27 +110,27 @@ A monitor type is deployed with `deepline monitors deploy`, never run.
 Monitor commands use readable text by default; pass `--json` when parsing output.
 Use `deepline describe <tool-id>` without `--json` for discovery.
 
-| Command                                                   | Purpose                                                                                                             |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `tools list --categories monitors` / `describe <tool-id>` | Discover live payload fields, streams and prices.                                                                   |
-| `monitors check '<definition>'`                           | Validate without deployment or spend.                                                                               |
-| `monitors preview '<definition>'`                         | Paid sample of recent matches, only where `check` returns `preview.available: true`; creates nothing.               |
-| `monitors deploy '<definition>'`                          | Apply a full desired definition; `--dry-run` previews validity, price and reuse.                                    |
-| `monitors list`                                           | Page the registry with `--state` (`active` by default, or `all`), `--limit` and `--cursor`.                         |
-| `monitors get <key>`                                      | Read stored definition, current binding and `monitor_spec`.                                                         |
-| `monitors test <key> '<payload>'`                         | Validate callback shape without rows, charges or Play dispatch.                                                     |
-| `monitors validate <key>`                                 | Validate provider configuration; does not prove delivery.                                                           |
-| `monitors update <key> '<patch>'`                         | Apply a patch; may replace the resource. Validate the merged definition first.                                      |
-| `monitors delete <key>`                                   | Delete upstream and local resources; supports `--dry-run`; requires `--yes` non-interactively.                      |
-| `monitors reactivate <key>`                               | Resume a disabled monitor; inspect cost with `--dry-run`.                                                           |
-| `monitors health [--fleet <id>]`                          | Inspect desired/provider state and delivery. Wait for `refresh.state: "completed"` before using whole-scope counts. |
-| `monitors audit [--fleet <id>]`                           | Read upstream evidence; `--watch` waits for completion. Does not resume billing-paused ingestion.                   |
-| `monitors repair [--fleet <id>]`                          | Converge observed state disagreements; audit and dry-run first. Does not bypass billing recovery.                   |
-| `monitors fleets init` / `sync` / `get`                   | Define, converge or inspect a Fleet; `sync --dry-run` plans, `sync --wait` follows its durable operation.           |
-| `monitors fleets stop <id>`                               | Pause the Fleet: removes its provider monitors, keeps its definition; nothing restarts it but `start`.              |
-| `monitors fleets start <id>`                              | Start a stopped Fleet, or recover one after a balance suspension; inspect costs before `--yes --wait`.                 |
-| `monitors fleets deactivate <id>`                         | Tear the Fleet down for good; it stays listed and keeps its id. Supports `--dry-run`, `--yes` and `--wait`.         |
-| `monitors fleets delete <id>`                             | Tear the Fleet down, remove it from every list and free its id; `--dry-run` first, `--yes` to confirm.              |
+| Command                                                   | Purpose                                                                                                                                                             |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tools list --categories monitors` / `describe <tool-id>` | Discover live payload fields, streams and prices.                                                                                                                   |
+| `monitors check '<definition>'`                           | Validate without deployment or spend.                                                                                                                               |
+| `monitors preview '<definition>'`                         | Paid sample of recent matches, only where `check` returns `preview.available: true`; creates nothing.                                                               |
+| `monitors deploy '<definition>'`                          | Apply a full desired definition; `--dry-run` previews validity, price and reuse.                                                                                    |
+| `monitors list`                                           | Page the registry with `--state` (`active` by default, or `all`), `--limit` and `--cursor`.                                                                         |
+| `monitors get <key>`                                      | Read stored definition, current binding and `monitor_spec`.                                                                                                         |
+| `monitors test <key> '<payload>'`                         | Validate callback shape without rows, charges or Play dispatch.                                                                                                     |
+| `monitors validate <key>`                                 | Validate provider configuration; does not prove delivery.                                                                                                           |
+| `monitors update <key> '<patch>'`                         | Apply a patch; may replace the resource. Validate the merged definition first.                                                                                      |
+| `monitors delete <key>`                                   | Delete upstream and local resources; supports `--dry-run`; requires `--yes` non-interactively.                                                                      |
+| `monitors reactivate <key>`                               | Resume a disabled monitor; inspect cost with `--dry-run`.                                                                                                           |
+| `monitors health [--fleet <id>]`                          | Inspect desired/provider state and delivery. Wait for `refresh.state: "completed"` before using whole-scope counts.                                                 |
+| `monitors audit [--fleet <id>]`                           | Read upstream evidence; `--watch` waits for completion. Does not resume billing-paused ingestion.                                                                   |
+| `monitors repair [--fleet <id>]`                          | Converge observed state disagreements; audit and dry-run first. Does not bypass billing recovery.                                                                   |
+| `monitors fleets init` / `sync` / `get`                   | Define, converge or inspect a Fleet; `sync --dry-run` plans, `sync --wait` follows its durable operation and exits 7 listing rows whose input the provider refused. |
+| `monitors fleets stop <id>`                               | Pause the Fleet: removes its provider monitors, keeps its definition; nothing restarts it but `start`.                                                              |
+| `monitors fleets start <id>`                              | Start a stopped Fleet, or recover one after a balance suspension; inspect costs before `--yes --wait`.                                                              |
+| `monitors fleets deactivate <id>`                         | Tear the Fleet down for good; it stays listed and keeps its id. Supports `--dry-run`, `--yes` and `--wait`.                                                         |
+| `monitors fleets delete <id>`                             | Tear the Fleet down, remove it from every list and free its id; `--dry-run` first, `--yes` to confirm.                                                              |
 
 Prefix these commands with `deepline`. Use live `--help` for flags. Definition
 commands accept positional JSON or `--file <path>` / `--file -`. When listing,
@@ -254,3 +254,18 @@ stopped radar but return it to regular execution, patch
   "controls": { "execution_type": "priority" }
 }
 ```
+
+## Rows the provider refuses after a Fleet sync
+
+The provider answers a Fleet's creates later and can refuse a row's value (a
+domain it cannot track). Only the user can fix that row:
+
+1. Run `deepline monitors fleets sync <fleet-id> --wait --timeout 2h --json`
+   in the background (a background job or subagent) and keep working.
+2. On exit **7**, every other member is live. Bring each row in
+   `input_refused.rows` (source row, field, provider reason) to the user, fix
+   or remove it in `input_refused.source_table`, and sync again. More rows
+   than listed are counted in `unlisted_rows`; `next` names the command for
+   them. An unchanged row is never resent.
+3. On exit **6**, the wait timed out or other members need attention; run
+   `deepline monitors fleets issues <fleet-id>` before calling the Fleet done.
