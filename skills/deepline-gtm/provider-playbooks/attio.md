@@ -2,20 +2,26 @@
 
 ## Quick Reference
 
-| Goal                     | Operation                                                                       | Notes                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Upsert person by email   | `attio_assert_record` (object: `people`, matching_attribute: `email_addresses`) | Preferred over `create_record` — no conflict errors.                      |
-| Upsert company by domain | `attio_assert_record` (object: `companies`, matching_attribute: `domains`)      | Attio auto-enriches when domain is provided.                              |
-| Search by name/keyword   | `attio_search_records`                                                          | Fuzzy, max 25 results. Not real-time.                                     |
-| Filter records precisely | `attio_query_records`                                                           | Structured filters, pagination, sorting. Use this for production queries. |
-| Add to pipeline          | `attio_create_entry` or `attio_assert_entry`                                    | Use assert for upsert behavior.                                           |
-| Query pipeline entries   | `attio_query_entries`                                                           | Supports same filter syntax as record queries.                            |
-| Log activity             | `attio_create_note`                                                             | Supports markdown format.                                                 |
-| Assign follow-up         | `attio_create_task`                                                             | Link to records, set deadline, assign workspace member.                   |
-| Discover schema          | `attio_list_attributes`                                                         | Always check available attributes before writing unfamiliar values.       |
-| Verify API key           | `attio_identify`                                                                | Free. Returns workspace info and scopes.                                  |
+| Goal                     | Operation                                                                       | Notes                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Upsert person by email   | `attio_assert_record` (object: `people`, matching_attribute: `email_addresses`) | Preferred over `create_record` — no conflict errors.                                        |
+| Upsert company by domain | `attio_assert_record` (object: `companies`, matching_attribute: `domains`)      | Attio auto-enriches when domain is provided.                                                |
+| Search by name/keyword   | `attio_search_records`                                                          | Fuzzy, max 25 results. Not real-time.                                                       |
+| Filter records precisely | `attio_query_records`                                                           | Structured filters, pagination, sorting. Use this for production queries.                   |
+| Add to pipeline          | `attio_create_entry` or `attio_assert_entry`                                    | Use assert for upsert behavior.                                                             |
+| Query pipeline entries   | `attio_query_entries`                                                           | Supports same filter syntax as record queries.                                              |
+| Log activity             | `attio_create_activity_record`                                                  | Use `phone_calls` for calls; provide timestamp, linked records, and schema-required fields. |
+| Assign follow-up         | `attio_create_task`                                                             | Link to records, set deadline, assign workspace member.                                     |
+| Discover schema          | `attio_list_attributes`                                                         | Always check available attributes before writing unfamiliar values.                         |
+| Verify API key           | `attio_identify`                                                                | Free. Returns workspace info and scopes.                                                    |
 
 ## Playbooks
+
+### Activity records
+
+Use `attio_list_activities` and `attio_list_attributes` with target `activities` to discover definitions and inherited attributes. Prefer the system `phone_calls` activity for calls. For a custom activity, choose an immutable schema (`activities`, `interactions`, `calls`, or `emails`) and prefix its slug with your app name. Use `attio_upsert_activity_record` with a unique external ID for retry-safe ingestion. Record references support IDs, matching by email/domain/phone, and `target_record_reference` for explicit match/create behavior; pass these values through unchanged. PATCH appends multiselect values; overwrite replaces them. Deleting an activity also deletes all of its records.
+
+Activity configuration and records require separate `activity_configuration` and `activity_record` scopes. Record operations also require `activity_configuration:read`, `object_configuration:read`, and `record_permission:read`; creating referenced records requires `record_permission:read-write`. Activity records have no web URL, cannot be added to lists, and Attio does not emit an activity-record updated webhook. See [Attio's activities guide](https://docs.attio.com/rest-api/guides/activities).
 
 ### Playbook 1: Enrichment Roundtrip
 
