@@ -67,7 +67,7 @@ Ask explicitly for the suppression list: the people who should never see the ad 
 
 Set this expectation before spending: Meta gains the most from personal-email enrichment, because people register there with personal addresses. Google gains less, since a Workspace address is already a Google account and often matches from the baseline. A modest Google result is the expected shape, not a failed run.
 
-Reddit and X match on email only. Phone, name, address and LinkedIn fields are ignored and rows without an email come back as invalid, so personal-email hashes are the only lever there. Neither platform supports `mode: "replace"`: use `append` into a new audience, and `remove` to take people out.
+Reddit matches on email only. X matches on email, X username (`x_handle`) and X user id (`x_user_id`); a row with several of them is sent as one person. On both, phone, name, address and LinkedIn fields are ignored and rows without a matchable identifier come back as invalid, so personal-email hashes (and, on X, the person's X username when you have it) are the levers there. Neither platform supports `mode: "replace"`: use `append` into a new audience, and `remove` to take people out.
 
 ## Explain the shape before you spend
 
@@ -244,7 +244,7 @@ Validate candidates before using them:
 
 Before upload, remove empty strings and malformed hashes from the payload. Deepline platform validators reject empty `email` fields and non-64-character `email_sha256` values.
 
-Valid upload row fields: `email`, `email_sha256`, `phone`, `phone_sha256`, `first_name`, `last_name`, `country_code`, `postal_code`, `company_name`, `title`, `company_domain`, `person_linkedin_url`, `external_id`.
+Valid upload row fields: `email`, `email_sha256`, `phone`, `phone_sha256`, `first_name`, `last_name`, `country_code`, `postal_code`, `company_name`, `title`, `company_domain`, `person_linkedin_url`, `external_id`. X sync also takes `x_handle` (username, `@username` or `x.com` profile URL) and `x_user_id` (numeric); the other platforms reject them.
 
 Prefer `email_sha256` when a provider returns a paid-ads-ready hash. Provider hashes must pass through exactly as lowercase 64-character hex. Do not double-hash provider hashes. When a provider returns raw personal email: trim whitespace, lowercase it, validate it with a normal email pattern, hash it with SHA-256 exactly once per form (`emailHashes()` adds the Google canonical Gmail form), and upload only `email_sha256` unless the user explicitly asked to upload raw email fields.
 

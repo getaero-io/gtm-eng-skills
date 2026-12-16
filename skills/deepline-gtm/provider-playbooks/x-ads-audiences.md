@@ -2,7 +2,7 @@
 
 Use these tools to upload customer lists to X (Twitter) Ads custom audiences.
 
-- Deepline matches on email: it trims, lowercases and SHA-256 hashes each email before upload, and sends a pre-hashed `email_sha256` as is. Rows without an email are reported as invalid.
+- Deepline matches on email, X username and X user id. It trims, lowercases and SHA-256 hashes each `email`, sends a pre-hashed `email_sha256` as is, hashes `x_handle` (a username, `@username` or `x.com` profile URL) lowercased without the `@`, and hashes `x_user_id` (digits) as given. A row with several of them is sent as one person. Rows with none of them, or with a malformed email or username, are reported as invalid.
 - `sync_audience_members` adds people (`mode: "append"`) or removes them (`mode: "remove"`). X has no replace: send removals for people who left, or create a new audience. X asks that you never re-send a full list as a refresh.
 - X processes uploads in batches every few hours and recommends at most one add and one remove per audience in that window. Batch rows into one sync call rather than many small ones.
 - Matching takes hours, up to about 48. Check `get_audience_status` again hours after an upload, not every few minutes, and never re-send the list because it is still processing.
