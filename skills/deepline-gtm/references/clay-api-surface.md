@@ -118,6 +118,8 @@ If a migration needs to know "what population did this table source", `/v3/sourc
 | `find-lists-of-*-with-mixrank`, `search-person`                                                                                     | sourcing a new list  | `crustdata_v3_company_search` or `prebuilt/company-to-contact`                                                          |
 | `add-lead-to-campaign`, sequencer keys                                                                                              | campaign push        | `instantly_add_to_campaign`, `smartlead_push_to_campaign`                                                               |
 
+A Clay table is many rows: run each prebuilt above in its `-batch` form (`prebuilt/person-to-phone-batch`) once over the exported CSV, never the single-record form once per row.
+
 Keys ending `-validate-auth` are Clay's connection health checks. They are not data columns - ignore them during migration.
 
 **Read the column's config, not just its name.** A generic key like `enrich-person` or `*-enrich-person` is often wired as a phone or email finder: check `typeSettings.inputsBinding` for a flag such as `requirePhone`, and check what downstream columns actually consume. Map by what the column produces in that table, not by what its key is called. Clay also chains finders with `conditionalRunFormulaText` so each fires only when the previous missed - that is a waterfall, and it becomes ONE Deepline waterfall play, not one pass per provider.

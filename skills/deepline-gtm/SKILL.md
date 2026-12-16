@@ -128,8 +128,9 @@ Then choose what to run:
 - **A workflow or batch:** use a supplied Play, reuse or adapt a suitable
   prebuilt, or author one when none fits. Do not process a batch by looping
   direct tool calls.
-- **A CSV:** run the batch form of a prebuilt once over the whole file. Do not
-  split the file or run one record at a time.
+- **A CSV or any list of records:** run `prebuilt/<name>-batch` once over
+  the whole list as a CSV. Never run the single-record form per row (loop,
+  background jobs, script): each run holds one of a few concurrent-run slots.
 - **The task names a provider:** search for that provider. The provider names
   in this skill description are a bounded discovery hint. For a supplied tool
   ID, use `deepline describe <tool-id>`; absence from discovery does not prove
