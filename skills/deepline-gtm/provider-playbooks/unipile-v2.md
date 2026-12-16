@@ -44,6 +44,15 @@ against the connected account. Unipile returns 429 to protect it: wait for
 `retry-after`. `provider/too_many_requests` means the network itself refused, so
 wait longer. For LinkedIn, keep to about 100 profile reads per account per day.
 
+## Search
+
+LinkedIn people, company, post and job search, Sales Navigator and Recruiter
+search take filters in the body. Look up filter ids first with the matching
+`*_search_parameters` tool. Searches count against the account's LinkedIn
+limits; ask for a small `limit` first.
+
+Webhook tools need a Service Key; an Account API key gets 403.
+
 ## Writes
 
 Write tools act as the connected person: a message, email, invitation, post or
