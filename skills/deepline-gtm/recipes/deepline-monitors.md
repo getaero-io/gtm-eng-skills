@@ -31,8 +31,9 @@ Share exact settings and verification details when requested.
   [External Monitors](#external-monitors-ask-how-often-it-runs).
 - **No Play bound:** when `check`, `deploy`, `sync`, `start` or a batch or Fleet
   command returns `monitor_not_bound_to_play` (`bound_to_play: false`), nothing
-  will act on the monitor's rows: they are only stored, and the user must
-  confirm that is intended. Your final message keeps this bullet, word for word,
+  will act on the monitor's rows: they are only stored. For RB2B, Vector and
+  Deepline Analytics, follow [website visitors](../references/website-visitor-monitors.md) instead.
+  Otherwise your final message keeps this bullet, word for word,
   question included, alongside any other caveat (a blocked webhook, a missing
   connection), even for a dry run or a setup that otherwise succeeded:
   `- **Nothing acts on new rows yet:** they're only stored. Is that intended, or should each new row go to Slack, your CRM or an outreach sequence?`

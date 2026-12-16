@@ -37,6 +37,12 @@
       "tags": ["cli", "logs", "debugging"],
       "providers": []
     },
+    "references/website-visitor-monitors.md": {
+      "kind": "reference",
+      "title": "Website Visitor Monitors",
+      "tags": ["reference", "monitors", "website-visitors", "destination"],
+      "providers": ["rb2b", "snitcher", "vector"]
+    },
     "references/monitor-contract-reference.md": {
       "kind": "reference",
       "title": "Monitor Contract Reference",

@@ -4,6 +4,11 @@ RB2B website visitor events are delivered through a Deepline monitor. Create
 the `rb2b.visitor_events` monitor, then use its callback URL in RB2B's webhook
 configuration. Do not treat RB2B as a direct enrichment action.
 
+Before handing over the URL, check which destinations are connected and ask
+where identified visitors go: Slack, the CRM, or an outreach sequence. Publish
+that Play first, since it sees only rows written after it exists. Follow the
+deepline-gtm reference `references/website-visitor-monitors.md`.
+
 Each row in `rb2b.visitor_events` is one identified visit, and `profile_type`
 says what RB2B identified:
 

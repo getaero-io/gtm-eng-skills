@@ -4,6 +4,11 @@ Vector website visitor events are delivered through a Deepline monitor. Create
 the `vector.visitor_events` monitor, then use its callback URL in Vector's
 webhook configuration. Do not treat Vector as a direct enrichment action.
 
+Before handing over the URL, check which destinations are connected and ask
+where identified visitors go: Slack, the CRM, or an outreach sequence. Publish
+that Play first, since it sees only rows written after it exists. Follow the
+deepline-gtm reference `references/website-visitor-monitors.md`.
+
 Every Vector event type the endpoint subscribes to is stored, one row per
 delivery, named by `event_type`: `contact.visited` is a person visiting the
 site; `company.visited`, `contact.intent`, `visitor.identified` and `contact`
