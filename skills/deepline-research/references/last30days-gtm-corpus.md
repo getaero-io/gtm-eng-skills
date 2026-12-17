@@ -13,7 +13,7 @@ Implication for `/deepline-research`: provider strategy output must include cove
 
 ### 2. Contact Enrichment And Identity Resolution
 
-- LinkedIn search/scrape is often the identity anchor, but not sufficient.
+- An authorized profile export is often the identity anchor, but not sufficient.
 - Small companies and non-US targets frequently miss in large B2B databases; search/web/registry fallback matters.
 - Same-name and stale-role failures are common enough to be a first-class gate.
 - Email guessing without identity validation creates wrong-person risk.
@@ -75,7 +75,7 @@ Custom language workflow:
 - X/Twitter: current practitioner tactics, dataset/paper pointers, named operators.
 - YouTube/TikTok/Instagram transcripts and captions: phrasing, examples, demos, creator framing, objections, and hooks.
 - Web/news/docs/GitHub: official docs, repos, public data inventories, pricing pages, API docs.
-- General scraping actors: pragmatic route for LinkedIn, social scraping, and odd public web datasets when native tools are missing.
+- Use authorized exports when a source lacks a supported integration.
 - Public records and open government data: datasets with reliable industry-specific identifiers and attributes.
 - CRM/warehouse/product/workflow data: private truth layer for scoring and activation.
 - Contact, enrichment, and verification tools, and LinkedIn data.

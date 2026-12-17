@@ -1,5 +1,7 @@
 # Sample ABM Segment Ads Audience Example
 
+Before any upload, follow [the confirmation steps](../SKILL.md#before-you-start). Prepare separate `reviewed-baseline.json` and `reviewed-enriched.json` files for each approved list and destination.
+
 Use this recipe for a concrete ABM audience pattern from a high-priority title or account segment. It is intentionally written as a reusable example, not as a customer-specific runbook.
 
 ## Scenario
@@ -62,8 +64,8 @@ Upload enriched and unenriched as separate objects. Use the Google-only play for
 
 ```bash
 deepline plays check ./plays/upload-google-hash-only-audience.play.ts
-deepline run ./plays/upload-google-hash-only-audience.play.ts --input '{"file":"'"$WORKDIR"'/unenriched_hash_only.csv","account_id":"<google_customer_id_without_dashes>","audience_name":"High-priority segment unenriched hash-only <date>"}'
-deepline run ./plays/upload-google-hash-only-audience.play.ts --input '{"file":"'"$WORKDIR"'/enriched_hash_only.csv","account_id":"<google_customer_id_without_dashes>","audience_name":"High-priority segment enriched hash-only <date>"}'
+deepline run ./plays/upload-google-hash-only-audience.play.ts --input-file "$WORKDIR/reviewed-baseline.json"
+deepline run ./plays/upload-google-hash-only-audience.play.ts --input-file "$WORKDIR/reviewed-enriched.json"
 ```
 
 ## Acceptance Criteria

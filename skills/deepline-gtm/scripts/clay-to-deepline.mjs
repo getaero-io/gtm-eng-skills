@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Clay workspace -> Deepline Plays. Read-only against Clay; never runs a paid Deepline call.
 //
-//   node clay-to-deepline.mjs export  <dir> [--rows 25] [--tables t_a,t_b]   # clay CLI -> <dir>
+//   node clay-to-deepline.mjs export  <dir> [--rows 25] (--tables t_a,t_b | --workspace)   # clay CLI -> <dir>
 //   node clay-to-deepline.mjs compile <dir>                                 # <dir> -> <dir>/plays/*.play.ts + report
 //   node clay-to-deepline.mjs sample  <dir> --table t_x --column "Work Email" [--rows 3 | --row-ids r_a,r_b]  # one column's play
 //   node clay-to-deepline.mjs parity  <dir>                                 # formula cells vs Clay's stored values
@@ -16,6 +16,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 
 const [cmd, dir, ...rest] = process.argv.slice(2);
 const opt = (name, dflt) => {
@@ -78,15 +79,51 @@ async function exportWorkspace() {
     } while (cursor);
     return out;
   };
-  const who = await clay('whoami');
+  const { values } = parseArgs({
+    args: rest,
+    strict: true,
+    allowPositionals: false,
+    options: {
+      workspace: { type: 'boolean', multiple: true },
+      tables: { type: 'string', multiple: true },
+      rows: { type: 'string', multiple: true },
+    },
+  });
+  if (
+    dir.startsWith('-') ||
+    Object.values(values).some((args) => args.length !== 1)
+  )
+    throw new Error(
+      'Specify the output directory and each export option once.',
+    );
+  const workspace = values.workspace?.[0] === true;
+  if (workspace === Boolean(values.tables))
+    throw new Error(
+      'Choose --tables t_a,t_b or explicitly authorize --workspace.',
+    );
+  const selected = [...new Set((values.tables?.[0] ?? '').split(','))];
+  if (!workspace && selected.some((id) => !/^t_[a-zA-Z0-9_-]+$/.test(id)))
+    throw new Error('Pass a comma-separated list of Clay table IDs.');
+  const rowsOption = values.rows?.[0] ?? '25';
+  const n = Number(rowsOption);
+  if (!/^\d+$/.test(rowsOption) || !Number.isSafeInteger(n))
+    throw new Error('Expected a non-negative row count.');
   const inv = {
-    workspace: who.workspace || who,
+    workspace: {},
     exportedAt: new Date().toISOString(),
+    workbooks: [],
+    tables: [],
+    workflows: [],
+    functions: [],
   };
-  for (const noun of ['workbooks', 'tables', 'workflows', 'functions'])
-    inv[noun] = await paged(noun);
-  const only = opt('tables') ? new Set(opt('tables').split(',')) : null;
-  if (only) inv.tables = inv.tables.filter((t) => only.has(t.id));
+  if (workspace) {
+    const who = await clay('whoami');
+    inv.workspace = who.workspace || who;
+    for (const noun of ['workbooks', 'tables', 'workflows', 'functions'])
+      inv[noun] = await paged(noun);
+  } else {
+    inv.tables = selected.map((id) => ({ id, name: id }));
+  }
   writeJson(`${dir}/inventory.json`, inv);
   await pool(inv.tables, 6, async (t) =>
     writeJson(
@@ -102,43 +139,44 @@ async function exportWorkspace() {
   );
   // Which connection each action ran on: the workspace's own key, or Clay's shared one (isClayManaged).
   // `app-accounts list` needs a connection type, so ask for every vendor the actions name; unknown types just fail.
-  const used = new Set();
-  const types = new Set(Object.values(CLAY_VENDOR));
-  for (const t of inv.tables)
-    for (const c of readJson(`${dir}/columns/${t.id}.json`).data || []) {
-      const s = c.settings || {};
-      if (!s.authAccountId) continue;
-      used.add(s.authAccountId);
-      types.add(clayVendorOf(s.actionKey));
-      types.add(s.actionKey.split('-')[0]);
-    }
-  for (const t of [
-    'clearbit',
-    'zero-bounce',
-    'hunter',
-    'people-data-labs',
-    'snov-io',
-    'anthropic',
-    'openai',
-    'google-gemini',
-    'google-docs',
-  ])
-    types.add(t);
   const accounts = {};
-  await pool([...types], 4, async (type) => {
-    const r = await run('clay', [
-      'app-accounts',
-      'list',
-      '--filter',
-      `type=${type}`,
-    ]);
-    if (r.code === 0)
-      for (const a of JSON.parse(r.out).data || [])
-        if (used.has(a.id))
-          accounts[a.id] = { type: a.type, isClayManaged: a.isClayManaged };
-  });
+  if (workspace) {
+    const used = new Set();
+    const types = new Set(Object.values(CLAY_VENDOR));
+    for (const t of inv.tables)
+      for (const c of readJson(`${dir}/columns/${t.id}.json`).data || []) {
+        const s = c.settings || {};
+        if (!s.authAccountId) continue;
+        used.add(s.authAccountId);
+        types.add(clayVendorOf(s.actionKey));
+        types.add(s.actionKey.split('-')[0]);
+      }
+    for (const t of [
+      'clearbit',
+      'zero-bounce',
+      'hunter',
+      'people-data-labs',
+      'snov-io',
+      'anthropic',
+      'openai',
+      'google-gemini',
+      'google-docs',
+    ])
+      types.add(t);
+    await pool([...types], 4, async (type) => {
+      const r = await run('clay', [
+        'app-accounts',
+        'list',
+        '--filter',
+        `type=${type}`,
+      ]);
+      if (r.code === 0)
+        for (const a of JSON.parse(r.out).data || [])
+          if (used.has(a.id))
+            accounts[a.id] = { type: a.type, isClayManaged: a.isClayManaged };
+    });
+  }
   writeJson(`${dir}/app-accounts.json`, accounts);
-  const n = Number(opt('rows', '25'));
   let rows = 0;
   if (n > 0) {
     // `rows list` returns display values only; formulas read structured `fields`, which only `rows get` returns.
@@ -163,16 +201,17 @@ async function exportWorkspace() {
     });
   }
   // `actionExecutionBalance` exists only on action-execution plans. Its absence marks the legacy plan.
-  try {
-    const b = await clay('credits', 'balance');
-    writeJson(`${dir}/billing.json`, {
-      actionExecutionPlan: b.actionExecutionBalance != null,
-      balance: b.balance,
-      actionExecutionBalance: b.actionExecutionBalance ?? null,
-    });
-  } catch (e) {
-    console.error(`warning: billing not captured (${e.message})`);
-  }
+  if (workspace)
+    try {
+      const b = await clay('credits', 'balance');
+      writeJson(`${dir}/billing.json`, {
+        actionExecutionPlan: b.actionExecutionBalance != null,
+        balance: b.balance,
+        actionExecutionBalance: b.actionExecutionBalance ?? null,
+      });
+    } catch (e) {
+      console.error(`warning: billing not captured (${e.message})`);
+    }
   console.log(
     JSON.stringify({
       workspace: inv.workspace?.name,
@@ -2292,7 +2331,7 @@ async function checkAll() {
 
 // ---------------------------------------------------------------- selftest (no Clay or Deepline access)
 // Each assertion is a Clay behavior observed on a real workspace's cells.
-// ---------------------------------------------------------------- import (bookmarklet / clay-extract.py JSON -> export dir)
+// ---------------------------------------------------------------- import (local table JSON -> export dir)
 // `import <dir> <extract.json | folder> ...` writes the same files `export` writes, so compile, parity,
 // check and cost run unchanged on a browser export. Read-only; no Clay or Deepline call.
 const positional = () =>
@@ -2309,7 +2348,7 @@ const BULK_STATUS = (s) => {
     return 'running';
   return v === 'empty' ? 'empty' : null;
 };
-// One extract cell (flat value, {value}, or a bulk-fetch cell with metadata) -> the CLI cell shape.
+// One extract cell (flat value, {value}, or a local cell with metadata) -> the CLI cell shape.
 function cellFromExtract(raw) {
   const isCell =
     raw &&
@@ -2430,6 +2469,10 @@ function importExtracts() {
       continue;
     }
     const rows = rowsFromExtract(ext);
+    for (const key of [id, ...rows.map((row) => row.id)]) {
+      if (typeof key !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(key))
+        throw new Error('Invalid table or row ID in the local export.');
+    }
     writeJson(`${dir}/columns/${id}.json`, {
       data: ext.fields.map(columnFromExtract),
     });
@@ -2454,7 +2497,7 @@ function importExtracts() {
       table: t.name,
       columns: ext.fields.length,
       rows: rows.length,
-      // The bookmarklet keeps display values, not structured `fields`, for most actions. Parity of formulas that read them is weaker.
+      // Some exports keep display values without structured `fields`, for most actions. Parity of formulas that read them is weaker.
       warnings: [
         ...(rows.length
           ? []
@@ -2469,6 +2512,10 @@ function importExtracts() {
       ],
     });
   }
+  if (!out.some((item) => item.tableId))
+    throw new Error(
+      'No compatible tables imported. Expected table.id and fields[].',
+    );
   writeJson(invPath, inv);
   if (!fs.existsSync(`${dir}/app-accounts.json`))
     writeJson(`${dir}/app-accounts.json`, {});
@@ -3150,7 +3197,7 @@ async function selftest() {
         creditsOf(rows[0].cells.f_3).clay,
       ],
       ['success', 'empty', 'success', 1],
-      'import: cell status and bulk-fetch metadata credits preserved',
+      'import: cell status and exported metadata credits preserved',
     );
   }
   {
@@ -3877,7 +3924,7 @@ const cmds = {
 };
 if (!cmds[cmd] || (!dir && cmd !== 'selftest')) {
   console.error(
-    'usage: clay-to-deepline.mjs <export|import|compile|parity|check|cost|workflow-cost|signals> <dir> [extract.json ...] [--rows N] [--tables t_a,t_b] [--signals td_a,td_b] [--plan launch|growth|legacy] [--pricing file] | selftest',
+    'usage: clay-to-deepline.mjs <export|import|compile|parity|check|cost|workflow-cost|signals> <dir> [extract.json ...] [--rows N] (--tables t_a,t_b | --workspace) [--signals td_a,td_b] [--plan launch|growth|legacy] [--pricing file] | selftest',
   );
   process.exit(2);
 }

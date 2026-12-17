@@ -3,9 +3,7 @@
     "SKILL.md": {
       "kind": "entrypoint",
       "title": "Clay to Deepline",
-      "tags": [
-        "recipe"
-      ],
+      "tags": ["recipe", "migration", "csv"],
       "providers": []
     }
   }

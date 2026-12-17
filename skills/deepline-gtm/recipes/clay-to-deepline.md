@@ -1,6 +1,6 @@
 ---
 name: clay-to-deepline
-description: 'Move Clay tables, workflows, functions and Signals to Deepline Plays and Monitors, and compare what the same run costs in Clay and in Deepline. Use for any Clay migration, Clay export or bookmarklet JSON, Clay CLI workspace, "convert this Clay table", Clay credit cost, or "is Deepline cheaper than Clay". Reads a Clay CLI export or a bookmarklet / clay-extract.py JSON file. Makes the Plays, proves formula parity on real rows, and prices both sides.'
+description: 'Compile structured table exports, check formula parity and compare costs for an advanced migration.'
 ---
 
 # Clay to Deepline
@@ -11,6 +11,8 @@ description: 'Move Clay tables, workflows, functions and Signals to Deepline Pla
 <!-- skill-tool-field: clay_stale -- Cell-parity status for stale source results. -->
 <!-- skill-tool-field: clay_error -- Cell-parity status for a failed source cell. -->
 
+For CSVs, shared templates, screenshots or pasted settings, follow the `clay-to-deepline` skill instead of the commands below. The rest of this recipe is for structured exports and explicitly requested command-line workflows.
+
 Convert Clay tables to Deepline Plays. Make one `withColumn` for each Clay column.
 Prove that the formulas give the same values as Clay. Then compare the cost of
 the Clay run with the cost of the Deepline run.
@@ -19,16 +21,13 @@ For run authority, pilots, and result retrieval, use [build, run and retrieve](.
 
 ## 1. Choose the input
 
-Two inputs give the same result. Each makes one export folder (`<dir>`). Every later command reads that folder.
+Ask the user which tables and how many rows to read. With the signed-in Clay CLI, use `--tables` with those IDs in a fresh export folder. This reads only those columns and sample rows. Use `--rows 0` for schema only. Request dependent tables separately if needed.
 
-| You have                                            | Command                         | Notes                                                                                           |
-| --------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------- |
-| The Clay CLI (`clay`), logged in                    | `export <dir>`                  | Best input. Reads the whole workspace. Does not need a browser cookie. Read-only.               |
-| A bookmarklet or `clay-extract.py` JSON (one table) | `import <dir> <file-or-folder>` | Use when the user has no Clay CLI. Read [clay-extraction.md](../references/clay-extraction.md). |
-| A HAR file, or only a description of the table      | none                            | No command reads these. Use section 9, and mark every claim `config-inferred, unvalidated`.     |
+Use `--workspace` instead of `--tables` only with explicit permission to export the whole workspace, including function definitions, workflows, connection metadata and credit balances.
 
-The bookmarklet keeps display values. It does not keep structured `fields` for most actions.
-Parity is weaker for formulas that read those actions. `import` prints a warning when this applies.
+For local JSON, `import` expects a table object with `table.id`, a top-level `fields` array and optional `exampleRecords` with `id` and `cells`. Inspect the imported and skipped files before continuing. Display-only values may limit formula checks. With only a description, use section 9 and mark the result `config-inferred, unvalidated`.
+
+Only run parity on trusted formulas. It executes generated JavaScript locally. For an unfamiliar export, review the formulas with the user before running them.
 
 ## 2. Commands
 
@@ -36,8 +35,8 @@ Set `S` to the script in this skill folder. Node 18 or later. No npm packages.
 
 ```bash
 S=<this skill>/scripts/clay-to-deepline.mjs
-node $S export  <dir> --rows 25                  # Clay CLI: tables, columns, functions, 25 full rows per table
-node $S import  <dir> extract.json [more.json]   # bookmarklet / clay-extract.py JSON, or a folder of them
+node $S export  <dir> --tables t_a,t_b --rows 25 # up to 25 rows per selected table
+node $S import  <dir> extract.json [more.json]   # existing local table JSON exports
 node $S compile <dir>                            # plays/*.play.ts, *.clay.js, seeds/*.csv, migration-report.json, keys.json
 node $S parity  <dir>                            # each formula and lookup cell against Clay's stored value; exit 1 on a mismatch
 node $S check   <dir>                            # deepline plays check on every play (free, no run)
@@ -48,7 +47,7 @@ node $S signals <dir> [--signals td_a,td_b]      # Clay Signals to Monitor Fleet
 node $S selftest                                 # Clay-semantics assertions, no network
 ```
 
-- Add `--tables t_a,t_b` to `export` for a subset of tables.
+- For selected tables, confirm connections and plan with the user. Only a workspace export reads that metadata.
 - Run `compile` and `check` from a folder pinned to the target Deepline org.
   `compile` reads tool schemas with `deepline describe`. `check` validates credentials there.
 - `import` and `export` can write to the same `<dir>`. The tables add up.
@@ -64,13 +63,13 @@ node $S selftest                                 # Clay-semantics assertions, no
 | `migration-report.json`                          | Each column with `kind` (seed, formula, local, lookup, waterfall, action) and `status` (compiled, mapped, needs_review, unmapped). Also the mapped tool and provider, `substitute`, `sameCapability`, `resolveTool`, `reuses`, and the reason a column needs review. |
 | `keys.json`                                      | One row for each Deepline provider: `required`, `optional` or `managed`. Also whether Clay used the user's own key, and the `deepline tools connect` command.                                                                                                        |
 | `parity-cells.csv`, `parity-columns.json`        | The parity verdict for each cell and each column. Show these to the user.                                                                                                                                                                                            |
-| `billing.json`                                   | Written by `export`. Records whether the workspace is on an action-execution plan. `cost` reads it to choose the plan.                                                                                                                                               |
+| `billing.json`                                   | Written by `export --workspace`. Records whether the workspace is on an action-execution plan. `cost` reads it to choose the plan.                                                                                                                                               |
 | `workflow-cost-<id>.json`                        | Written by `workflow-cost`. Clay-metered credits for each run.                                                                                                                                                                                                       |
 | `cost-report.json`, `cost-columns.csv`           | Cost for each action column: Clay, Deepline, and the source of each number. See section 5.                                                                                                                                                                           |
 
 ## 4. Keys
 
-`export` records the connection that each Clay action used: the workspace's own key, or the Clay shared key.
+`export --workspace` records the connection that each Clay action used: the workspace's own key, or the Clay shared key.
 `compile` writes `keys.json`. Before any run, show this table to the user and ask the user to connect:
 
 - Each `deeplineKey: required` provider (CRMs, sequencers: HubSpot, Salesforce, HeyReach). Deepline has no managed access for them. Their plays fail until connected.
@@ -119,7 +118,7 @@ This needs run analysis to be enabled for the workspace.
 **Rules**
 
 1. Say which source gave each Clay number. A catalog price is a plan estimate. A metadata number is a measured charge.
-2. Do not call a vendor credit a Clay charge. The exported CLI cell has only `status`, `value` and `fields`. It has no Clay billing field. A bookmarklet cell can have `metadata`. Check one cell before you promise measured Clay cost. For a workflow, use `workflow-cost`.
+2. CLI cells show status, value and fields. Use `workflow-cost` for measured workflow charges. Keep vendor credits separate.
 3. Report `pricedBothSides` and `unpricedColumns`. AI columns, CRM writes, and unmapped actions have no fixed Deepline price. Do not add them to a total as zero.
 4. The result is for the exported sample, scaled to the source row count of each table. State the sample size.
 5. A tool priced "per result" bills a hit only. Clay can bill a miss. Treat the Deepline number as an upper bound for those columns.
@@ -201,7 +200,6 @@ Port each function as one reusable play:
 2. Add one `withColumn` for each field that is not a source and not `write-to-cell`. Keep dependency order.
 3. Make the output from the `write-to-cell` `data` `formulaMap`. Do not build a `write-to-cell` column.
 
-See the Functions section of [clay-extraction.md](../references/clay-extraction.md).
 
 **Triggers and routing.** A table with a webhook trigger, a CRM write, or a campaign push needs a play with triggers.
 Run `deepline plays --help`. Use the extracted config as the source.
@@ -222,9 +220,9 @@ Topic intent, Custom, web intent and audience-based Signals are not converted. `
 
 **Unknown action.** Do not guess from the action name. Use this order:
 
-1. The job-based table in [clay-api-surface.md](../references/clay-api-surface.md#map-by-job-not-by-provider-name). It covers about 85% of real usage.
+1. Inspect the column inputs and desired output in the authorized export.
 2. The payload reference [clay-action-mappings.md](../references/clay-action-mappings.md). It has no phone or CRM rows. Verify each tool id.
-3. The Clay action catalog in `clay-api-surface.md`, for the real input schema.
+3. Check the action settings with the user if the export lacks an input.
 4. `deepline search "<input you have -> result you need>"`, then `deepline describe <tool>`.
 5. If no tool fits, use `deeplineagent` with a `jsonSchema`.
 
@@ -239,7 +237,7 @@ Judge the result by content, not by the confidence label. Count markers such as 
 
 **Prompts.** Use Clay's exact prompt text. A small change causes drift. Recover it in this order, and mark the source in the play:
 
-1. HAR: `bulk-fetch-records` cell values have the rendered prompt.
+1. Ask the user for the original prompt or use the authorized export.
 2. Extract: `fields[].typeSettings.inputsBinding[name=prompt].formulaText` (`RECOVERED FROM EXTRACT`).
 3. ClayMate `portableSchema` (`RECOVERED FROM PORTABLE SCHEMA`).
 4. Approximation from outputs (`APPROXIMATED`).
@@ -257,10 +255,12 @@ Mark every architecture and parity claim `config-inferred, unvalidated`. Do not 
 - A column reference is `row.alias`. A Clay path `{{a.items[0].b}}` becomes a typed read with explicit missing-value handling. TypeScript does not fill in braces.
 - Use one `deeplineagent` call for each AI column. Put all fields in one `jsonSchema`.
 - Accept `valid`, `valid_catch_all` and `catch_all` from email validation. Do not accept `unknown`.
-- Never put a Clay cookie in a play or in a payload.
+- Keep credentials out of Plays and payloads.
 - A rerun is not free. A tool receipt is reused only when the tool and the input are the same. Do not promise a free rerun.
 
 ## 11. Validate and run
+
+For a compiled migration, run the generated Play once over the approved CSV to preserve formulas and conditions. If the user chooses a matching prebuilt, run `prebuilt/<name>-batch` once over the approved CSV. Never run the single-record version once per row.
 
 Thresholds:
 

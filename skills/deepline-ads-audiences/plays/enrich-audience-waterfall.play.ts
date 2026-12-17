@@ -38,9 +38,7 @@ import {
  * (LimaData and Aviato). The ContactOut layers and LeadMagic need a LinkedIn
  * URL, so they skip it.
  *
- * For a LinkedIn-URL list that should go straight to an audience, the
- * maintained prebuilt `prebuilt/linkedin-to-ads-audience` runs this same order
- * and uploads. Use this template when the rows need custom handling.
+ * Stop after enrichment. Review the results and confirm permissions before upload.
  */
 
 type SourceRow = {

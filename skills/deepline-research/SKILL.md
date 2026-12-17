@@ -152,16 +152,10 @@ deepline search "SQL question -> warehouse query result"
 
 ### 4.25. Design Queries Before Running Tools
 
-Do not send the raw user prompt to every provider. Generate a source-specific query plan first:
+Do not send the raw user prompt to every provider. Generate a source-specific query plan first. Set `SKILL_ROOT` to the directory containing this SKILL.md. In the Claude plugin, use the bundled `skills/deepline-research` directory.
 
 ```bash
-for dir in \
-  "$PWD/.skills/deepline-research" \
-  "$HOME/.claude/skills/deepline-research" \
-  "$HOME/.agents/skills/deepline-research"; do
-  [ -f "$dir/scripts/query_design.py" ] && SKILL_ROOT="$dir" && break
-done
-[ -n "${SKILL_ROOT:-}" ] || { echo "Could not find deepline-research skill root" >&2; exit 1; }
+: "${SKILL_ROOT:?Set SKILL_ROOT to the installed deepline-research directory}"
 python3 "$SKILL_ROOT/scripts/query_design.py" "$OBJECTIVE" --depth default
 ```
 

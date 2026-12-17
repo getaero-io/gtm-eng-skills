@@ -22,6 +22,14 @@ Names in this skill are starting hints. Run `deepline search "contact list -> ad
 
 ## Before You Start
 
+**Stop before any audience creation or upload**, including examples and recipes. Show the person operating the account the exact list, identifiers, destination accounts and append or replace action. Ask one short question covering the operation, terms and permissions for all selected destinations. Adapt this Google example to the selected platforms and name any enriched details in the question. Skip Google terms and consent fields for Meta-only uploads. Budget approval, enrichment, hashing and access to an account do not establish consent.
+
+> OK to upload, and can you confirm you’ve accepted Customer Match terms and your records show everyone agreed to share these details for ads and get personalized ads?
+
+One clear yes to the full question based on the user’s records covers all parts. Upload approval alone never establishes consent. If any part is missing, denied, mixed or uncertain, including for enriched identifiers, stop. Exclude unconfirmed records and ask again for the revised list. If a batch contains anyone excluded, discard all unattributed hashes from that batch, including the ContactOut pool. Rebuild the pool and upload files from confirmed records only, with approval for any extra spend. If you cannot verify membership, stop. Never infer or supply an answer on anyone’s behalf.
+
+Fill in `reviewed-upload.json` yourself for each approved operation. Set `upload_authorized` only after explicit approval. For Google, map the confirmed terms, data sharing and personalized ads to `terms_of_service_accepted`, `ad_user_data` and `ad_personalization`, respectively. Pass only the user-confirmed values. The templates reject anything other than boolean true for approvals and `GRANTED` for both purposes.
+
 Match the request to a row in the decision matrix and read the linked file before acting. This skill is not for cold outbound, sequencing, or copywriting: personal emails here are used to improve paid ads matching, not to contact people directly.
 
 ## Decision Matrix
@@ -31,7 +39,7 @@ Match the request to a row in the decision matrix and read the linked file befor
 | "max coverage", "highest match rate", "maximum match rate", "keep increasing coverage", "get to 75% coverage", exhaust LinkedIn/personal-email/hash options | Run the explicit max-coverage ladder with budget gates.                      | `recipes/max-coverage-audience.md`                        |
 | `/deepline-ads-audience`, "enrich and upload to FB/Google"                                                                                                  | Run the full paid ads audience recipe.                                       | `recipes/enrich-and-upload-facebook-google.md`            |
 | "sample ABM segment", "do the example workflow"                                                                                                             | Follow the reusable high-priority ABM segment recipe.                        | `recipes/sample-abm-segment-example.md`                   |
-| "LinkedIn URLs to an audience", "I have a list of LinkedIn profiles"                                                                                        | Run the maintained prebuilt; it runs the waterfall below and uploads.        | `deepline plays check prebuilt/linkedin-to-ads-audience`  |
+| "LinkedIn URLs to an audience", "I have a list of LinkedIn profiles"                                                                                        | Enrich first and review before Step 5. | `plays/enrich-audience-waterfall.play.ts` |
 | "use ContactOut hashes", "hashed identifiers", "LinkedIn URLs to hashes"                                                                                    | Layer 2 of the waterfall: batch the LimaData misses, forward `unmatched`.    | `shared/contactout-hash-pool.md`                          |
 | "what is a hash", "why is my match rate low", first-time user                                                                                               | Explain the mechanic before quoting a plan.                                  | `shared/audience-basics.md`                               |
 | encoded/internal-identifier LinkedIn URLs (`/in/ACwAA…`), "API rejected my LinkedIn URLs", "convert LinkedIn URLs"                                          | Normalize `person_linkedin_url` before upload: drop encoded, recover vanity. | Step 4 → "Normalize LinkedIn URLs" (this file)            |
@@ -100,7 +108,7 @@ Choose the coverage mode before spending and record it in the run notes. Never s
 | `plays/upload-facebook-google-hash-only-audience.play.ts` | Upload the same validated hash-only rows to Google and an existing Meta/Facebook Custom Audience.                                                                                     | `{ "file": "upload.csv", "google_account_id": "1234567890", "meta_ad_account_id": "act_123", "meta_audience_id": "456", "audience_name": "Segment enriched 2026-06-09" }` |
 | `plays/report-google-coverage-lift.play.ts`               | After Google match rates populate, calculate coverage lift, estimated matched identifiers, spend efficiency, and a follow-up note.                                                    | Full shape in the example below.                                                                                                                                          |
 
-Recommended sequence: build, audit, upload (Google, or Facebook and Google), then the coverage report. Before using an upload play, run account discovery from Step 2 and confirm the selected Google Ads account name and ID with the user. Run `check` before `run` for each play and pass the input from the table. The build play returns two datasets, `baseline_rows` and `enriched_rows`; its two `--csv-out` flags write each to its own CSV in the same run. The audit's `providerHashFile` is any CSV holding the provider hash columns, such as the build's source CSV.
+Recommended sequence: build, audit, upload (Google, or Facebook and Google), then the coverage report. Before using an upload play, run account discovery from Step 2 and confirm the selected Google Ads account name and ID with the user. Run `check` before `run` for each play and use the table for file and destination fields. For uploads, also include the confirmed fields from **Before You Start**. Choose only the approved upload command. The build play returns two datasets, `baseline_rows` and `enriched_rows`; its two `--csv-out` flags write each to its own CSV in the same run. The audit's `providerHashFile` is any CSV holding the provider hash columns, such as the build's source CSV.
 
 ```bash
 deepline plays check ./plays/build-hash-only-audience.play.ts
@@ -110,10 +118,10 @@ deepline plays check ./plays/audit-no-double-hash.play.ts
 deepline run ./plays/audit-no-double-hash.play.ts --input '{"payloadFile":"enriched_hash_only.csv","providerHashFile":"source.csv","providerHashColumns":["aviato_hash","limadata_hash"]}'
 
 deepline plays check ./plays/upload-google-hash-only-audience.play.ts
-deepline run ./plays/upload-google-hash-only-audience.play.ts --input '{"file":"enriched_hash_only.csv","account_id":"1234567890","audience_name":"ABM enriched hash-only 2026-06-09"}'
+deepline run ./plays/upload-google-hash-only-audience.play.ts --input-file reviewed-upload.json
 
 deepline plays check ./plays/upload-facebook-google-hash-only-audience.play.ts
-deepline run ./plays/upload-facebook-google-hash-only-audience.play.ts --input '{"file":"enriched_hash_only.csv","audience_name":"ABM enriched hash-only 2026-06-09","google_account_id":"1234567890","meta_ad_account_id":"act_123","meta_audience_id":"456"}'
+deepline run ./plays/upload-facebook-google-hash-only-audience.play.ts --input-file reviewed-upload.json
 
 deepline plays check ./plays/report-google-coverage-lift.play.ts
 deepline run ./plays/report-google-coverage-lift.play.ts --input '{"account_name":"Example Google Ads","account_id":"1234567890","segment_name":"Example segment","source_rows":1000,"baseline":{"label":"Work-email hashes","audience_id":"1111111111","match_rate_pct":25,"uploaded_rows":600},"comparisons":[{"label":"Enriched hashes","audience_id":"2222222222","match_rate_pct":40,"uploaded_rows":800,"deepline_spend_usd":12}],"spend":{"total_usd":12}}'
@@ -166,9 +174,9 @@ deepline run x_ads_audiences_list_audiences --input '{"account_id":"18ce54d4x5t"
 Create two separate objects when evaluating lift:
 
 - `unenriched`: first-party source identifiers only, usually work email plus name, company, country, postal code, and LinkedIn URL context.
-- `enriched`: source identifiers plus paid-ads-safe enrichment from the identifier waterfall below.
+- `enriched`: source identifiers plus enrichment from the identifier waterfall below.
 
-Run this as a waterfall, not a fan-out: every layer runs only on rows every earlier layer missed. A fan-out pays several providers for one identifier and still reads as healthy, because every call returns 200. `plays/enrich-audience-waterfall.play.ts` enforces the skipping and reports attempted and hits per layer. For a plain list of LinkedIn URLs, prefer the maintained prebuilt `prebuilt/linkedin-to-ads-audience`, which runs the same order and uploads; use the skill play when rows need custom handling.
+Run this as a waterfall, not a fan-out: every layer runs only on rows every earlier layer missed. A fan-out pays several providers for one identifier and still reads as healthy, because every call returns 200. `plays/enrich-audience-waterfall.play.ts` enforces the skipping and reports attempted and hits per layer. Review the resulting list before Step 5.
 
 Identifier waterfall for a row with a LinkedIn URL, cheapest per covered person first:
 
@@ -286,11 +294,10 @@ Before live upload, write a small audit with:
 
 ## Step 5: Create and Upload
 
-Before creating or updating an audience, confirm that the user authorized the upload to the selected ad account and verified the relevant platform terms and data permissions. Set consent fields from that verification. Create one audience per platform per object, named so the account UI makes the test clear: `<customer or segment> enriched <date>` and `<customer or segment> unenriched <date>`. Then upload each object separately. Current starting hints:
+Apply the confirmation steps in **Before You Start**. The approved bundled Google Play creates the audience and uploads members in one run. Do not create a separate Google list. Create one audience per platform per object, named so the account UI makes the test clear: `<customer or segment> enriched <date>` and `<customer or segment> unenriched <date>`. Then upload each object separately. Current starting hints:
 
 ```bash
-deepline run google_ads_audiences_create_audience --input '{"account_id":"1234567890","name":"Example enriched hash-only","membership_life_span_days":540,"upload_key_types":["CONTACT_ID"]}'
-deepline run google_ads_audiences_sync_audience_members --input '{"account_id":"1234567890","audience_id":"1111111111","mode":"append","terms_of_service_accepted":true,"consent":{"ad_user_data":"GRANTED","ad_personalization":"GRANTED"},"rows":[{"email_sha256":"973dfe463ec85785f5f95af5ba3906eedb2d931c24e69824a89ea65dba4e813b"}]}'
+deepline describe google_ads_audiences_sync_audience_members
 
 deepline run meta_audiences_create_audience --input '{"ad_account_id":"1234567890","name":"Example enriched hash-only","customer_file_source":"BOTH_USER_AND_PARTNER_PROVIDED"}'
 deepline run meta_audiences_sync_audience_members --input '{"ad_account_id":"1234567890","audience_id":"1111111111","mode":"replace","rows":[{"email_sha256":"973dfe463ec85785f5f95af5ba3906eedb2d931c24e69824a89ea65dba4e813b"}]}'

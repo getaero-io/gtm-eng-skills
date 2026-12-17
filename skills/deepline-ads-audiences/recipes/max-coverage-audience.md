@@ -96,7 +96,7 @@ Do not spend heavily on LinkedIn repair when coverage is already high. Report at
 
 ### L3: Identifier Waterfall
 
-Run the identifier waterfall before broader fallback. Each layer runs only on rows every earlier layer missed, so no person is paid for twice. For a plain list of LinkedIn URLs, `prebuilt/linkedin-to-ads-audience` runs this order and uploads; `plays/enrich-audience-waterfall.play.ts` runs it on a CSV that needs custom handling.
+Run the identifier waterfall before broader fallback. Each layer runs only on rows every earlier layer missed, so no person is paid for twice. Review the resulting list before Step 5.
 
 | Layer | Tool                                                                                       | Sees                          | Billed                       |
 | ----- | ------------------------------------------------------------------------------------------ | ----------------------------- | ---------------------------- |

@@ -120,7 +120,7 @@ For work history and posts, use an authorized source or a user-provided export. 
 
 ### `lookup-company-in-other-table` / `lookup-multiple-rows-in-other-table`
 
-Export the linked Clay table to a local CSV first (`clay_fetch_records.sh` schema mode). Then join with `run_javascript`:
+Use an authorized CSV export of the linked Clay table. Then join with `run_javascript`:
 
 ```javascript
 // $WORKDIR/join_company.js
@@ -485,7 +485,7 @@ return { score, tier };
 
 ## CRM Read and Write
 
-Clay ships 27 HubSpot actions plus a Salesforce package, and this file does not enumerate them. CRM read/write mappings, plus the two Clay-native table actions (`lookup-row-in-other-table`, `route-row`), live in [clay-api-surface.md](clay-api-surface.md#crm-read-and-write). Go there for any `actionKey` not mapped above.
+For an unmapped CRM or routing action, check the exported column settings and confirm the destination and write permissions with the user. Find the matching tool with `deepline search` and verify its schema with `deepline describe`.
 
 ---
 
@@ -546,7 +546,7 @@ deepline run instantly_add_to_campaign --dry-run --input '{
 
 Clay uses `{{f_0sy80p3xxx}}` field IDs in prompts and formula cells. Steps to translate:
 
-1. Get field list from `GET /v3/tables/{TABLE_ID}` → `fields[].id` + `fields[].name`
+1. Get field list from the authorized table export → `fields[].id` + `fields[].name`
 2. Build the ID→name map: `f_0sy80p3xxx` → `snake_case(field.name)`
 3. In recovered prompts, replace every `{{f_xxx}}` with `{{fields.snake_name}}` (post-flatten) or `{{alias}}` (if it's a prior pass output)
 4. Fix Clay formula bugs sometimes present in rendered cell values:
@@ -578,7 +578,7 @@ Aliases **derive from the actual Clay column name**, not from a fixed list:
 
 | Alias         | Purpose                                                       |
 | ------------- | ------------------------------------------------------------- |
-| `clay_record` | Raw bulk-fetch-records output loaded by the shell fetch pass  |
+| `clay_record` | Record from the authorized table export  |
 | `fields`      | Flattened clay_record subfields (run_javascript flatten pass) |
 
-**All other aliases come from the Clay schema.** Look up `fields[].name` in `GET /v3/tables/{id}` and snake_case them. Do not invent aliases from any memorized list — if the Clay column is named "Tension Mapping", the alias is `tension_mapping`. If it's named "PVP Messages", it's `pvp_messages`.
+**All other aliases come from the Clay schema.** Look up `fields[].name` in the authorized table export and snake_case them. Do not invent aliases from any memorized list — if the Clay column is named "Tension Mapping", the alias is `tension_mapping`. If it's named "PVP Messages", it's `pvp_messages`.

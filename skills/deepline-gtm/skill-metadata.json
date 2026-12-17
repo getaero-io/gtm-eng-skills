@@ -19,18 +19,6 @@
       "tags": ["reference", "clay"],
       "providers": []
     },
-    "references/clay-api-surface.md": {
-      "kind": "reference",
-      "title": "Clay Internal API Surface",
-      "tags": ["reference", "clay"],
-      "providers": []
-    },
-    "references/clay-extraction.md": {
-      "kind": "reference",
-      "title": "Clay Extraction",
-      "tags": ["reference", "clay"],
-      "providers": []
-    },
     "references/run-events.md": {
       "kind": "reference",
       "title": "Run Logs and Events",

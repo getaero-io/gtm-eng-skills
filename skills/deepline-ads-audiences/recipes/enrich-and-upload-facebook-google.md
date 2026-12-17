@@ -1,5 +1,7 @@
 # Enrich And Upload Paid Ads Audiences
 
+Before any upload, follow [the confirmation steps](../SKILL.md#before-you-start). Prepare a separate `reviewed-upload.json` for each approved list and destination.
+
 Use this recipe when the user wants a B2B audience enriched with personal identifiers and uploaded to Meta/Facebook and Google. The output is paid ads audiences, not outbound contacts.
 
 ## When To Use
@@ -45,7 +47,7 @@ Start with the work-email baseline, normalized and SHA-256 hashed, then run the 
 3. Aviato hashed personal emails, per row.
 4. ContactOut phones only, per row, hashed as `+digits` for Google and bare digits for Meta.
 
-Pass provider hashes through as-is. Keep work-email rows in the enrichment pool until they receive a personal identifier or the waterfall is exhausted. When the source is just a list of LinkedIn URLs, `prebuilt/linkedin-to-ads-audience` runs the same order and uploads, so this recipe is only needed for custom handling.
+Pass provider hashes through as-is. Keep work-email rows in the enrichment pool until they receive a personal identifier or the waterfall is exhausted. Review the resulting list before Step 5.
 
 ```bash
 deepline run ./plays/enrich-audience-waterfall.play.ts --input '{"file":"'"$WORKDIR"'/source.csv"}'
@@ -109,7 +111,7 @@ deepline search "hashed emails and phones -> custom audience upload"
 Use the combined play when both channel IDs are ready:
 
 ```bash
-deepline run ./plays/upload-facebook-google-hash-only-audience.play.ts --input '{"file":"'"$WORKDIR"'/enriched_hash_only.csv","audience_name":"<segment> enriched hash-only <date>","google_account_id":"<google_customer_id_without_dashes>","meta_ad_account_id":"act_<meta_ad_account_id>","meta_audience_id":"<existing_meta_custom_audience_id>"}'
+deepline run ./plays/upload-facebook-google-hash-only-audience.play.ts --input-file "$WORKDIR/reviewed-upload.json"
 ```
 
 Notes:

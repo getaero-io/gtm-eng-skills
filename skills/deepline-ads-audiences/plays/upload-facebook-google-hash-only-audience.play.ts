@@ -1,6 +1,9 @@
 /** @mermaid
  * flowchart TD
- *   sourceDataset["Read source CSV"] --> valid_hashes{"Do hash-only rows pass validation?"}
+ *   authorized{"User authorized this upload?"} -->|No| stop_upload["Stop before reading the list"]
+ *   authorized -->|Yes| consent_check{"Required Google terms and consent confirmed?"}
+ *   consent_check -->|No| stop_consent["Stop and request confirmation"]
+ *   consent_check -->|Yes or Meta only| sourceDataset["Read source CSV"] --> valid_hashes{"Do hash-only rows pass validation?"}
  *   valid_hashes -->|No| invalid_hashes["Reject the payload"]
  *   valid_hashes -->|Yes| any_destination{"Any non-empty destination account?"}
  *   any_destination -->|No| missing_destination["Require a destination account"]
@@ -42,8 +45,37 @@ export default definePlay(
       meta_audience_id?: string;
       description?: string;
       validate_only?: boolean;
+      upload_authorized?: boolean;
+      terms_of_service_accepted?: boolean;
+      ad_user_data?: 'GRANTED' | 'DENIED';
+      ad_personalization?: 'GRANTED' | 'DENIED';
     },
   ) => {
+    // @mermaid-node authorized in:"input.upload_authorized"
+    if (input.upload_authorized !== true) {
+      // @mermaid-node stop_upload in:"input.upload_authorized"
+      throw new Error(
+        'Ask the user to authorize this list and each destination before upload.',
+      );
+    }
+    const { terms_of_service_accepted, ad_user_data, ad_personalization } =
+      input;
+    // @mermaid-node consent_check in:"terms_of_service_accepted,ad_user_data,ad_personalization" out:"googleApproval"
+    const googleApproval =
+      terms_of_service_accepted === true &&
+      ad_user_data === 'GRANTED' &&
+      ad_personalization === 'GRANTED'
+        ? ({
+            terms_of_service_accepted,
+            consent: { ad_user_data, ad_personalization },
+          } as const)
+        : undefined;
+    if (input.google_account_id !== undefined && !googleApproval) {
+      // @mermaid-node stop_consent in:"terms_of_service_accepted,ad_user_data,ad_personalization"
+      throw new Error(
+        'Confirm Google terms and both consent purposes for every person before upload.',
+      );
+    }
     // @mermaid-node sourceDataset type:"dataset" in:"input.file" out:"sourceDataset"
     const sourceDataset = await ctx.csv<HashOnlyRow>(input.file);
     const sourceRows = (await sourceDataset.materialize()) as HashOnlyRow[];
@@ -80,7 +112,7 @@ export default definePlay(
 
     // @mermaid-node google_destination in:"input.google_account_id" out:"google"
     const google =
-      input.google_account_id !== undefined
+      input.google_account_id !== undefined && googleApproval
         ? await (async () => {
             // @mermaid-node create_google in:"googleAccountId,input.google_login_account_id,input.audience_name,input.validate_only" out:"createResult"
             const createResult = await ctx.tools.execute({
@@ -111,7 +143,7 @@ export default definePlay(
                 'Google audience create did not return an audience id.',
               );
             }
-            // @mermaid-node sync_google in:"googleAccountId,input.google_login_account_id,audienceId,rows.length,input.validate_only" out:"syncResult"
+            // @mermaid-node sync_google in:"googleAccountId,input.google_login_account_id,audienceId,rows.length,input.terms_of_service_accepted,input.ad_user_data,input.ad_personalization,input.validate_only" out:"syncResult"
             const syncResult = await ctx.tools.execute({
               staleAfterSeconds: 0,
               id: 'sync_google_audience_members',
@@ -124,13 +156,11 @@ export default definePlay(
                 audience_id: audienceId,
                 mode: 'append',
                 rows,
-                consent: {
-                  ad_user_data: 'GRANTED',
-                  ad_personalization: 'GRANTED',
-                },
+                consent: googleApproval.consent,
                 encoding: 'HEX',
                 validate_only: input.validate_only === true,
-                terms_of_service_accepted: true,
+                terms_of_service_accepted:
+                  googleApproval.terms_of_service_accepted,
               },
               description: 'Upload hash-only audience members to Google.',
             });

@@ -1,6 +1,6 @@
 # ScrapeCreators Guidance
 
-Use ScrapeCreators when the research plan needs public social evidence that generic web search cannot capture well: a brand's or creator's own posts on TikTok, Instagram, YouTube, X, LinkedIn, Facebook, Threads, Bluesky, Pinterest, Twitch or Reddit; comments and transcripts; keyword and hashtag searches; and the Meta, Google, TikTok and LinkedIn ad libraries.
+Use ScrapeCreators when the research plan needs public social evidence that generic web search cannot capture well: a brand's or creator's own posts on TikTok, Instagram, YouTube, X, Facebook, Threads, Bluesky, Pinterest, Twitch or Reddit; comments and transcripts; keyword and hashtag searches; and the Meta, Google, TikTok and LinkedIn ad libraries.
 
 Pick the tool by the identifier you hold:
 

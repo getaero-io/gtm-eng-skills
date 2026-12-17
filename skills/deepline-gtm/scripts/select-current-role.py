@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Select a person's CURRENT primary WORK role from a LinkedIn scrape.
+Select a person's CURRENT primary WORK role from an authorized profile export.
 
-Why this exists: the top-level `jobTitle` from LinkedIn scrapers is often a stale
+Why this exists: the top-level `jobTitle` in profile exports is often a stale
 or secondary entry (an old job, or a concurrent board seat). The reliable current
 role is the most-recently-started ACTIVE work experience, with board/advisory/
 charity/retired excluded when a real operating role also exists, and the

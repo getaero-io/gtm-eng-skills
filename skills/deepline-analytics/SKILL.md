@@ -38,7 +38,7 @@ If Snowflake credentials or a semantic layer are missing, stop and report the se
 
 ## Standard Loop
 
-`snowflake_get_semantic_layer` and `snowflake_run_semantic_query` are Deepline tool IDs invoked with `deepline run <tool-id> --input '{...}'`; do not search for MCP/deferred tool names first.
+`snowflake_get_semantic_layer` and `snowflake_run_semantic_query` are Deepline tool IDs invoked with `deepline run <tool-id> --input '{...}'`.
 
 1. **Confirm workspace context.** Run `deepline auth status` and use the intended workspace’s connected warehouse for the query.
 2. **Inspect the semantic layer.** Run `deepline run snowflake_get_semantic_layer --input '{"includeYaml": false}'` for a quick table list (`data.tables`), and `{"includeYaml": true}` when choosing exact metrics, dimensions, or filters.
@@ -49,7 +49,7 @@ If Snowflake credentials or a semantic layer are missing, stop and report the se
 
 ## Fastest Metric Path
 
-For a customer metric question where the semantic table is knowable from the wording, use this exact CLI path. Do not call ToolSearch, look for MCP tools, or write raw SQL first.
+When a metric question identifies the semantic table, start with these CLI steps.
 
 1. Confirm the org: `deepline auth status`.
 2. Save the semantic layer and extract its YAML from `data.yaml`:

@@ -1,6 +1,6 @@
 ---
 name: deepline-gtm
-description: "GTM prospecting, enrichment, outreach, and workflows through Deepline. Providers: activecampaign,adx,adyntel,affinity,agentmail,ai_ark,airtable,akta,allegrow,amplemarket,apify,apivoid,attention,attio,autobound,aviato,beauhurst,bettercontact,bigquery,bitly,bluesky,bombora,bounceban,brandfetch,brave,breakcold,brightdata,browserbase,builtwith,buska,buyercaddy,bytemine,calendly,canva,captions,catchallverifier,cbinsights,clarify,clay,clearbit,clearoutphone,clickhouse,close,cloudflare,coda,company_url_finder,companyenrich,contactlevel,contactout,contextdev,coresignal,crunchbase,crustdata-v3,customer_db,customer_io,customer_io_track,databricks,dataforseo,datagma,dealroom,deepl,deepline_ip_to_company,deepline_native,deeplineagent,deepseek,delivr,directus,discolike,dnb,dropcontact,edges,elevenlabs,emailable,emailbison,emailchaser,emailguard,enformion,enigma,enrichley,enrow,exa,explorium,fetchin,findymail,firecrawl,fireflies,firmable,forager,foreplay,fullenrich,fullstory,fundable,g2,generic_http,getleads,gong,goody,…."
+description: "Use Deepline to find prospects, enrich contact lists, research accounts, write outreach, and automate go-to-market workflows."
 ---
 
 # Deepline GTM
@@ -9,9 +9,13 @@ Deepline is a GTM tool routing and automation platform for any ad-hoc or
 automated GTM task, with thousands of tools for prospecting, enrichment,
 research, agentic work, and more.
 
+Providers: use `deepline search` to find current integrations for your task.
+
 ## First
 
-Start with a task to complete. Run
+For a Clay migration, start with the `clay-to-deepline` skill. For a draft from files or settings, use its deliverables and stop before setup, search, billing checks or run reporting.
+
+For other tasks, run
 
 ```bash
 deepline billing balance && deepline search "<input you have -> result you need>"
@@ -131,9 +135,8 @@ Then choose what to run:
 - **A CSV or any list of records:** run `prebuilt/<name>-batch` once over
   the whole list as a CSV. Never run the single-record form per row (loop,
   background jobs, script): each run holds one of a few concurrent-run slots.
-- **The task names a provider:** search for that provider. The provider names
-  in this skill description are a bounded discovery hint. For a supplied tool
-  ID, use `deepline describe <tool-id>`; absence from discovery does not prove
+- **The task names a provider:** search for that provider. For a supplied
+  tool ID, use `deepline describe <tool-id>`; absence from discovery does not prove
   that an existing tool or Play is unavailable.
 - **Authoring a Play:** default-export a `definePlay(...)` declaration from a
   `.play.ts` file.
@@ -236,6 +239,12 @@ export default definePlay(
 
 `/** @mermaid off: <why this Play has no diagram> */` publishes without a
 diagram, but its runs record no per-step values; it is not recommended.
+
+### Professional profile research
+
+Use a profile export the user is authorized to share, a connected CRM record, or an approved integration to research a person's current role, employment history, and company affiliations. Match the person to the company using a profile URL or other corroborating evidence. If sources disagree, show the conflicting roles and dates instead of guessing which is current.
+
+Keep research read-only. Before sending a message, requesting a connection, commenting, or updating a record, ask the user to approve the specific action and recipient or record.
 
 ### Specialized recipes
 
