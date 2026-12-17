@@ -1,0 +1,12 @@
+{
+  "documents": {
+    "SKILL.md": {
+      "kind": "entrypoint",
+      "title": "Estimate Costs",
+      "tags": [
+        "recipe"
+      ],
+      "providers": []
+    }
+  }
+}

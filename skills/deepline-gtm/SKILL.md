@@ -50,7 +50,10 @@ before you start: docs have steps you haven't thought of or may miss.
 
 ## Final message: read before you reply
 
-Reply in this shape and nothing else:
+A cost estimate or vendor comparison with nothing run has no run, view or CSV
+to report: reply in the answer format of
+[Estimate costs](recipes/estimate-costs.md) instead. Otherwise, reply in this
+shape and nothing else:
 
 ```markdown
 ## Deepline Results
@@ -254,6 +257,7 @@ Open one when the task matches:
 [views: share results and recurring reports](recipes/build-view.md),
 [build TAM](recipes/build-tam.md),
 [Clay conversion](recipes/clay-to-deepline.md),
+[cost estimates and vendor comparisons](recipes/estimate-costs.md),
 [developer signals](recipes/developer-signals.md),
 [monitors](recipes/deepline-monitors.md),
 [qualified titles](recipes/find-qualified-titles.md),
@@ -327,7 +331,11 @@ not explain a miss: read the affected rows, then their receipts.
    has not made, show the evidence and one recommendation, and ask once.
    Otherwise state the assumption and proceed.
 3. **Estimate cost** from the described price and observed spend. Label
-   extrapolations. A monthly cap or an estimate is not a per-run limit.
+   extrapolations. A monthly cap or an estimate is not a per-run limit. For
+   anything beyond one priced call (a volume, a budget, a plan, another
+   vendor's price), price it with the Numbers steps in
+   [Estimate costs](recipes/estimate-costs.md). Its answer format and
+   no-paid-runs rule apply only when the request is an estimate alone.
 4. **Test first** when the run covers more than 10 rows or an estimated
    \$0.50: run a small representative sample inside the approved scope and
    check identity, coverage, shape and cost. Stop for a decision on wrong

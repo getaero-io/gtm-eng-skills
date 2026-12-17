@@ -83,6 +83,8 @@ Never ask for a key in chat. Never connect a key yourself. Run `check` again aft
 ## 5. Compare cost: Clay and Deepline
 
 Run `cost <dir>` after `compile`. Without `compile`, the Deepline side is empty.
+For the pricing method behind both sides (every step of a waterfall, cost per
+usable result, plan rates, ranges), follow [Estimate costs](estimate-costs.md).
 The command reads the completed Clay rows in `<dir>`. It does not start any Clay or Deepline run.
 
 **How each number is found**

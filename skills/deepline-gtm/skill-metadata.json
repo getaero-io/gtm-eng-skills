@@ -62,6 +62,12 @@
       ],
       "providers": []
     },
+    "recipes/estimate-costs.md": {
+      "kind": "specialized-workflow",
+      "title": "Estimate Costs",
+      "tags": ["recipe", "pricing", "cost", "estimate", "comparison"],
+      "providers": []
+    },
     "recipes/build-view.md": {
       "kind": "specialized-workflow",
       "title": "Build and Share a View",
