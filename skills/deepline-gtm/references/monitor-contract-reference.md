@@ -1,4 +1,4 @@
-<!-- GENERATED FROM ProviderMonitorCapabilityDefinition; content-sha256: 05a55fab1c0ab91b3030f2504ea89f61060aa1fe9a69376a38bf71141f683d61; run bun run docs:monitor-contract -->
+<!-- GENERATED FROM ProviderMonitorCapabilityDefinition; content-sha256: d929e062f8ed4c8ab9af20cf6406d12d04a3fb5132f9064f0f5d03385077dafc; run bun run docs:monitor-contract -->
 
 # Monitor Contract Reference
 
@@ -259,6 +259,51 @@ Ingest RB2B identified-visitor webhook events after you add the Deepline endpoin
 | Stream   | Customer DB table     | Meaning                                                                                                                                                |
 | -------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `events` | `rb2b.visitor_events` | RB2B visitor webhook events delivered to Deepline. profile_type is person or company; company rows carry company_linkedin_url and null person columns. |
+
+#### Pricing, identity, and updates
+
+- Pricing: Use the Deepline pricing returned by describe, check, or deploy --dry-run. Provider spend is not exposed.
+- Identity: This monitor uses the provider capability identity declared by Deepline.
+- Update: Use monitors update for a patch or deploy for a complete desired definition.
+- Backfill: Existing Customer DB rows are retained; this capability does not promise provider backfill unless its provider documentation says otherwise.
+
+#### Troubleshooting
+
+- **Validation failed:** Correct the reported payload path, then run monitors check again.
+
+## `snitcher.website_sessions`
+
+Website visitor deanonymization with Snitcher, managed by Deepline: identify the companies visiting your website from signed, session-based activity of the Deepline tracker on your site.
+
+### Executable examples
+
+#### Website sessions
+
+```json
+{
+  "key": "website-visitor-sessions",
+  "tool": "snitcher.website_sessions",
+  "payload": {
+    "domains": ["example.com"]
+  }
+}
+```
+
+### Outputs
+
+| Stream     | Customer DB table             | Meaning                                         |
+| ---------- | ----------------------------- | ----------------------------------------------- |
+| `sessions` | `deepline_analytics.sessions` | Signed, session-based website visitor sessions. |
+
+#### Fields
+
+| Field            | Semantics                                        |
+| ---------------- | ------------------------------------------------ |
+| `domains`        | Provider-specific domains monitor filter.        |
+| `formTracking`   | Provider-specific formTracking monitor filter.   |
+| `clickTracking`  | Provider-specific clickTracking monitor filter.  |
+| `customEvents`   | Provider-specific customEvents monitor filter.   |
+| `waitForConsent` | Provider-specific waitForConsent monitor filter. |
 
 #### Pricing, identity, and updates
 

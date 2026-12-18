@@ -32,7 +32,7 @@ Share exact settings and verification details when requested.
 - **No Play bound:** when `check`, `deploy`, `sync`, `start` or a batch or Fleet
   command returns `monitor_not_bound_to_play` (`bound_to_play: false`), nothing
   will act on the monitor's rows: they are only stored. For RB2B, Vector and
-  Deepline Analytics, follow [website visitors](../references/website-visitor-monitors.md) instead.
+  website visitor deanonymization, follow [website visitors](../references/website-visitor-monitors.md) instead.
   Otherwise your final message keeps this bullet, word for word,
   question included, alongside any other caveat (a blocked webhook, a missing
   connection), even for a dry run or a setup that otherwise succeeded:
@@ -407,12 +407,12 @@ widening. `last_received_event` proves raw receipt only; it does not prove typed
 storage or downstream Play delivery, but a value newer than the current window's
 start means delivery has begun, so keep waiting instead of widening.
 
-| Observation at the cutoff                                                                                               | Action                                                                                                                                                   |
-| ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Attributable rows arrived                                                                                               | Show the real sample immediately and tear down this attempt; calibrate from the stored rows. Do not widen.                                               |
-| Provider findings or callbacks arrived but rows are pending                                                             | Follow their delivery state; investigate a write failure. Do not widen or call it empty.                                                                 |
-| Configuration, provider, table, binding or ingestion failed                                                             | Report **Blocked** with the failure; repair through the normal lifecycle. Do not widen or claim no history.                                              |
-| A binding short of the tier's widest boundary is ready, with no matching rows or pending findings after the tier's wait | Replace it with the tier's next boundary if it is within the approved scope.                                                                              |
+| Observation at the cutoff                                                                                               | Action                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Attributable rows arrived                                                                                               | Show the real sample immediately and tear down this attempt; calibrate from the stored rows. Do not widen.                                            |
+| Provider findings or callbacks arrived but rows are pending                                                             | Follow their delivery state; investigate a write failure. Do not widen or call it empty.                                                              |
+| Configuration, provider, table, binding or ingestion failed                                                             | Report **Blocked** with the failure; repair through the normal lifecycle. Do not widen or claim no history.                                           |
+| A binding short of the tier's widest boundary is ready, with no matching rows or pending findings after the tier's wait | Replace it with the tier's next boundary if it is within the approved scope.                                                                          |
 | The widest-boundary binding is ready, with no matching rows or pending findings after the tier's wait                   | Tear down this attempt, then try the next approved target once; if it is also empty, say **“No sample found during setup.”** and ask the destination. |
 
 If an observed matching finding has an unreadable delivery state, report an

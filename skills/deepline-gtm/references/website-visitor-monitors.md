@@ -1,7 +1,9 @@
 # Website visitor monitors
 
-RB2B (`rb2b.visitor_events`), Vector (`vector.visitor_events`) and Deepline
-Analytics (`deepline.analytics`) identify the people and companies visiting the user's site. They have no
+Website visitor deanonymization identifies the people and companies visiting
+the user's site. Its options: Snitcher, managed by Deepline
+(`snitcher.website_sessions`, companies, no provider account), and the user's
+own RB2B (`rb2b.visitor_events`) or Vector (`vector.visitor_events`) pixel. They have no
 sample: rows arrive as soon as the RB2B or Vector webhook URL is pasted or the
 tracker is installed, and a Play's listener sees only rows written after it exists. So the
 destination is chosen, and its Play published, before you hand over the URL or
@@ -12,11 +14,11 @@ snippet.
      with (`plays_send_with`). For `bot`, list channels with
      `deepline integrations slack channels --json` (the ones Bot by Deepline
      is in); for `old_connection`, `deepline notifications slack channels
-     --json`, where `isMember: false` means the app must be invited first;
+--json`, where `isMember: false` means the app must be invited first;
      for `none`, Slack needs connecting. If you can't tell, say channel
      access is unverified.
    - `deepline search "monitor match -> CRM record or task" --categories crm`,
-   and the same search with `--categories sequencing` for a sequencer.
+     and the same search with `--categories sequencing` for a sequencer.
 
 2. **Ask where identified visitors go**, as the monitors recipe's Destination
    card. Recommend the best connected option and mark the others that need
@@ -31,14 +33,14 @@ snippet.
    ```
 
    A visitor is either a **person** or a **company**. RB2B says which in
-   `profile_type`; an Analytics row is a person when `user_email` is set and a
+   `profile_type`; a visitor deanonymization row is a person when `user_email` is set and a
    company when only the `company_*` columns are. Vector stores every event
    type the endpoint subscribes to: act only on `contact.visited` (filter the
    Play's listener on `event_type`) unless the user asked for others. A row
    with no email, LinkedIn URL or company to look up is skipped and reported,
    never sent to a lookup. For a sequence:
    - **Person with an email** (RB2B `business_email`, Vector `email`,
-     Analytics `user_email`):
+     visitor deanonymization `user_email`):
      add them directly.
    - **Person without one** (RB2B and Vector can identify someone by LinkedIn
      alone):
@@ -54,8 +56,7 @@ snippet.
 3. **Publish the Play, then deploy.** Build the chosen step as a Play with a
    `sqlListeners` trigger. Its `tool` and `stream` are a key pair, not a table
    name: `rb2b.visitor_events` / `events`, `vector.visitor_events` / `events`,
-   `snitcher.website_sessions` / `sessions` (Deepline Analytics; its setup
-   name is `deepline.analytics`). Run `deepline plays check`, publish it,
+   `snitcher.website_sessions` / `sessions` (Snitcher, managed by Deepline). Run `deepline plays check`, publish it,
    then deploy the monitor and hand over the URL or snippet.
 
 If the user hasn't chosen yet and asked only for the URL or snippet, deploy and
