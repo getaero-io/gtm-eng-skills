@@ -99,30 +99,38 @@ export default definePlay(
      and `status: "Draft — not sent"`.
    - Booking: `adjacent: 2` becomes `meetingTime: "Thu Nov 19, 10:30 AM ET"`
      and `status: "Preview — not booked"`.
-3. Draw the business logic, not the code: every rule that can change the
-   outcome is its own decision box, bound to the value its
-   `if` reads, with one labeled edge per outcome, including else and unknown.
-   Never hide a deciding `if`, threshold or lookup in a helper.
-4. Name bound values for what they mean (`isAccountOwned`, not `x`): the run
-   view shows them. One entry; every path ends at the box bound to the return.
-5. Give each arm its own bound `const`; for a per-row choice, its own
-   `runIf` column (`arm:"run"`, `arm:"else"`):
-   `.withColumn('tier_1', { run: () => 'tier 1', runIf: (row) => row.is_tier1 })`.
-6. Put a decision inside the subgraph that holds its arms; label every edge
-   leaving a subgraph. At most 8 arms per decision and 12 boxes per view; a
-   folded subgraph counts as one.
-7. `class … sketch` only for things no statement runs. Bind child Plays as
-   `type:"play"` and `deepline.csv(…)` or `deepline.dataset(…)` statements as
-   `type:"dataset"`. An object box names what readers see with `show:"a,b.c"`;
-   `%% @input show:"…"` does the same for Start.
-8. `deepline plays check <file>` must be clean.
-   Warnings never block publish or run. Confirm the path with
-   `deepline runs list --play <name> --steps`: each decision shows its arm,
-   and a per-row decision shows each arm's row count.
+3. Trace the code before drawing edges. Start with the default path. Check
+   every early return, guard, empty batch, loop and `continue`. Each edge
+   must be possible in that order. Draw decisions with labeled outcomes when
+   they explain why the run produced a different result or took an action.
+4. Give the overview one box per outcome a teammate needs to inspect. Short
+   Plays usually need about five to eight boxes. Put repeated work inside
+   its own stage and summarize it with values such as requested, completed,
+   and skipped. Keep per-record checks in that stage unless the reader
+   needs to inspect a record's decision. A guarded child Play can run zero
+   or many times. Show the loop once as an optional stage. When the child
+   link matters, put its bound call inside the stage. Branch only from a
+   bound decision and let the skipped path join the next stage.
+   Leave the Play's behavior and result schema intact when adding a diagram.
+5. Bind each box to the statement that produces its value. An exposed
+   decision arm can bind a value in that arm or a `runIf` column with
+   `arm:"run"` or `arm:"else"`. Use `type:"play"` on the bound child call,
+   `type:"dataset"` on a dataset statement, and `class … sketch` for
+   explanatory boxes without execution. Keep a decision in the subgraph
+   that holds its arms and label edges that leave it.
+6. For Start, use `%% @input show:"…"`. For a compound step output, choose
+   two to four meaningful values with `show:"a,b.c"`. Prefer an account,
+   outcome, reason, or named count. For a large collection, show its count
+   or dataset link so readers can decide whether to open it. Bind each
+   terminal path to its actual return and put the useful fields first.
+7. Walk the default and skipped paths against the source. When API validation
+   is in scope, run `deepline plays check <file>`. When execution is in
+   scope, use `deepline runs list --play <name> --steps` to confirm which
+   arms ran and inspect the values a teammate will see.
 
 ## Before you finish: read the real run
 
-Run the Play once and read its output as the person who asked: in one glance,
+When execution is in scope, read a representative run as the person who asked: in one glance,
 can they see what was found or decided, for whom, whether anything was done or
 is only a preview or draft, and why when not obvious? If not, rename and
 flatten the outputs until they can. A clean check is not enough.

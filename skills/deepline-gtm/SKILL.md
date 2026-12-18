@@ -1,6 +1,6 @@
 ---
 name: deepline-gtm
-description: "Use Deepline to find prospects, enrich contact lists, research accounts, write outreach, and automate go-to-market workflows."
+description: "Use Deepline to find prospects, enrich lists, research accounts, write outreach, and build or debug Plays. Use for Play diagrams and step results."
 ---
 
 # Deepline GTM
@@ -13,9 +13,14 @@ Providers: use `deepline search` to find current integrations for your task.
 
 ## First
 
+For a source-only Play review, start with the supplied files and the
+[Play diagram guide](references/play-diagram-quality.md). Use the CLI help for
+syntax. Run `deepline plays check <file>` when API validation is in scope.
+Keep offline reviews scoped to the source and supplied references.
+
 For a Clay migration, start with the `clay-to-deepline` skill. For a draft from files or settings, use its deliverables and stop before setup, search, billing checks or run reporting.
 
-For other tasks, run
+For tasks that need discovery or execution, run
 
 ```bash
 deepline billing balance && deepline search "<input you have -> result you need>"
@@ -168,11 +173,10 @@ Then choose what to run:
   Set `staleAfterSeconds` when choosing a result reuse window. A call's `id` is a fixed name for that call site.
   Deepline keys repeated calls by input, so a loop keeps one id.
   Return an object (`return { rows }`).
-  Users see dataset columns in the order you declare them, so write row keys
-  and `withColumn`s with the most important columns first and ids last. The
-  run page uses the order of the run being viewed. Prefix a column with `_` to
-  keep it but hide it from the run page.
-  `deepline plays --help --verbose` has the authoring rules.
+  Users see a table's columns in the order you declare them, so declare the
+  most important columns first and ids last.
+  `deepline plays --help --verbose` has the authoring rules, including how
+  to write per-record work and name its columns.
 - **Large inputs or memory-heavy Plays:** read the Runtime section of
   `deepline plays --help --verbose` before choosing a sandbox size.
 - **A Play or run was supplied:** use it. Do not rediscover or replace it.
@@ -186,63 +190,20 @@ Then choose what to run:
   artifacts or canvas. Do not make a view. If the result might be shared
   later, offer a view in **Next:** instead of creating one.
 
-### Play diagrams people can inspect
+### Write a Play diagram people can inspect
 
-The diagram is the Play's user interface. Most people who use a Play never
-read its code: they open it to learn what it does, why a result came out as it
-did, and what to change. So first name the job the reader hires the diagram
-for ("see how inbound leads get routed", "find why this account
-scored low"), then draw for that job: each box a business question or outcome
-in plain words ("Find the person's work email", not a tool name), each
-run's path and values readable at a glance. The output is the product: return
-flat, named, plain values (`workEmail`, `fit`, `status`, `why`), never a
-nested object, raw tool response or internal code.
+Read the [Play diagram guide](references/play-diagram-quality.md) before writing
+or changing a Play. Show the decisions and results a teammate needs to explain
+a run. Trace the default, skipped, and repeated paths through the code before
+drawing edges. Keep a guarded child call inside its optional stage and show
+what the stage produces. Give compound values a short `show:` list of named
+results or counts. Put the useful outcomes first in the result table.
 
-**Read the real run.** Before you finish, run the Play once and read its
-output as the person who asked: in one glance, can they see what was found or
-decided, for whom, whether anything was done or it is only a preview or
-draft, and why? If not, rename and flatten the outputs until they can.
-
-Follow [the Play writing guide](references/play-diagram-quality.md): a
-state-machine diagram, one template and the rules `deepline plays check`
-enforces. Keep an authoring-only task scoped to the Play source, the CLI
-help and check results.
-
-### Every Play needs a diagram
-
-Publishing refuses a Play without one: a run records what each step read and
-produced only for the steps a diagram binds. The smallest valid shape is a
-flowchart above the imports and one marker above each step it draws:
-
-```ts
-/** @mermaid
- * flowchart TD
- *   lookup["Look up the company"] --> score["Score the fit"]
- */
-import { definePlay } from 'deepline';
-
-export default definePlay(
-  'score-company-fit',
-  async (ctx, input: { domain: string }) => {
-    // @mermaid-node lookup in:"input.domain" out:"company"
-    const company = await findCompany(input.domain);
-    // @mermaid-node score in:"company" out:"score"
-    const score = scoreFit(company);
-    return { score };
-  },
-);
-```
-
-1. Bind every box: put `// @mermaid-node <id>` on the line above the
-   statement it draws.
-2. Name what a step reads in `in:` and what it produces in `out:`.
-3. `out:` names a finished value, not one created empty and filled later.
-   Prefer the plain value a step uses over a whole tool result.
-4. Run `deepline plays check <file>` and fix every diagram error before
-   publishing; each one names its line and the lines to paste.
-
-`/** @mermaid off: <why this Play has no diagram> */` publishes without a
-diagram, but its runs record no per-step values; it is not recommended.
+A published Play needs a diagram to record per-step values. Follow the CLI's
+Diagram section in `deepline plays --help --verbose`. When API validation
+is in scope, run `deepline plays check <file>`. Read a representative run when execution is in
+scope. For a source-only review, check the source and stop before running or
+publishing.
 
 ### Professional profile research
 
