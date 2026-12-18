@@ -1,7 +1,0 @@
-Use a customer-owned Airtable access token scoped to the requested bases. Airtable recommends OAuth for third-party integrations. Tokens need both the appropriate scopes and resource grants: data.records:read/write for records and schema.bases:read/write for schema operations. Existing API keys are deprecated; access tokens use Bearer authentication. The connection test lists bases and needs schema.bases:read. Deepline does not bill for these tools.
-
-List bases and read a base schema to find stable base/table IDs and field names. List records returns a records array and optional offset cursor; absence of offset marks the final page. Empty cell values may be omitted by Airtable. Record field values remain dynamic JSON, including arrays and linked record IDs.
-
-Create records accepts a records array of at most ten entries, each containing fields. Update one record uses PATCH and preserves omitted fields. Creating bases/tables and editing records/table metadata changes customer data. This release does not expose bulk upsert, bulk patch, single-object create, destructive record replacement or deletion. No background job or automatic pagination is started.
-
-Custom sort arrays are unavailable in this release; use a saved view to order results. The supported fields selection, formula filter, page size and offset parameters retain Airtable's query syntax. When cellFormat is string, supply both timeZone and userLocale.

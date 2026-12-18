@@ -1,2 +1,0 @@
-- Use `brave_web_search` for privacy-focused public web searches.
-- A search that returns results is billed once. A search that returns HTTP 200 with no results returns `no_result` and is not charged; a provider 404 is not charged when its response contains no billing evidence.
