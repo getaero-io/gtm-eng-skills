@@ -114,6 +114,12 @@
       "tags": ["scoring", "keywords", "accounts"],
       "providers": []
     },
+    "references/outcome-prediction.md": {
+      "kind": "guide",
+      "title": "Predict a Measured Outcome",
+      "tags": ["scoring", "regression", "backtesting", "signals"],
+      "providers": []
+    },
     "references/backtesting-task.md": {
       "kind": "guide",
       "title": "Backtest and Score the Visible Account Population",

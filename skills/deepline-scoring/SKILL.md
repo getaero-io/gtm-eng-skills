@@ -1,7 +1,7 @@
 ---
 name: deepline-scoring
 disable-model-invocation: false
-description: 'Use when discovering niche signals, auditing ICP or won/lost evidence, rescoring accounts, or building account and lead scoring Plays. Triggers on fit scoring, engagement scoring, backtesting, holdout evaluation, predictive lift, external proxies, and scoring leakage. Skip pure outreach copy or contributor skill installation tasks.'
+description: 'Use when discovering niche signals, auditing ICP or won/lost evidence, rescoring accounts, or building account and lead scoring Plays. Also use when predicting a measured outcome per entity (revenue, support volume, seats, spend) from many public signals. Triggers on fit scoring, engagement scoring, backtesting, holdout evaluation, predictive lift, external proxies, scoring leakage, estimate revenue per account, predict a metric, and which signals correlate with an outcome. Skip pure outreach copy or contributor skill installation tasks.'
 ---
 
 # Deepline Scoring
@@ -26,6 +26,7 @@ For account-fit and propensity work, always collect relevant website language, m
 | Test rules or evaluate outcomes        | [Testing and evaluation](references/testing-and-evaluation.md)                                                     |
 | Backtest or score the full population  | [Backtesting task](references/backtesting-task.md)                                                                 |
 | Create an artifact-backed scorecard    | [Scorecard creation pattern](references/scorecard-creation.md)                                                     |
+| Predict a measured outcome (revenue, volume) | [Outcome prediction](references/outcome-prediction.md): `scripts/train_outcome_model.py`                    |
 | Train a lift or propensity scorecard   | [Scorecard training](references/scorecard-training.md): `scripts/train_scorecard.py`, `scripts/scorecard/`         |
 | Pull accounts and sources              | `scripts/hubspot_accounts.py` (HubSpot labels), `scripts/collect_sources.py` (website + jobs via Deepline tools)   |
 | Debug disputed features or routing     | [Scoring diagnostics](references/scoring-diagnostics.md)                                                           |
@@ -35,6 +36,8 @@ For account-fit and propensity work, always collect relevant website language, m
 Read `deepline-gtm` before collection and `deepline-plays` before authoring. Verify the org, current provider schema and price. Pilot one or two rows and pass the [quality gate](references/quality-gate.md) on the generated outputs before scaling within the approved budget. Keep exports and receipts in a persistent project directory. Reuse collected evidence when rescoring.
 
 ## Workflow
+
+This workflow scores won/lost outcomes. To estimate a number per entity instead (revenue, contact volume, seats), follow [outcome prediction](references/outcome-prediction.md). It finds ground truth and builds the signal list with a `deepline-research` fanout before any collection; steps 2, 4, 5 and 6 below still apply.
 
 1. Define the product, decision date, prediction horizon, population, analysis unit and requested outputs. Before paid collection, identify the executable model and independent expected scores for parity, or historical evidence and untouched labels for predictive evaluation. Missing prerequisites leave that test blocked; an authorized research run can still proceed. Keep fit, engagement, capacity and coverage separate. Use only requested dimensions: `account_fit`, `account_engagement`, `lead_fit`, `lead_engagement`. A combined priority policy must preserve its components.
 2. Resolve identities, parent groups and conflicting outcomes. Split discovery and validation by time and parent before selecting features. Preserve the full requested population. Open accounts and random alternatives have unknown outcomes; lookalikes are not wins. Separate acquisition, renewal and expansion.
