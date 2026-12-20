@@ -21,7 +21,7 @@ You (the agent) build everything. The person only reviews. Reproduce the deck in
 ## 0. Before you start
 
 1. Load the `deepline-gtm` skill. Check `deepline auth status` and `deepline billing balance`.
-2. Find the Play to train (often the one from `/setup-social-monitoring`). Read it: `deepline plays get <play> --source`. Note:
+2. Find the Play to train (often the one from `/deepline-gtm set up social monitoring`). Read it: `deepline plays get <play> --source`. Note:
    - the dataset **table** (`storage.<play>_<dataset>`, `-` → `_`) and its **row key**;
    - a stable **person key** (LinkedIn slug);
    - the **probability column** the qualifier writes (0..1) and its **threshold**;
@@ -117,7 +117,7 @@ Show the person the result in plain words: the summary, the active rules (marked
 2. Read up to ~24 recent labels, balanced between good and bad fits, and pass them as `examples: [{ person, title, company, company_does, label, reason }]`.
 3. Add to the instructions: *"When `rules` is present, it is the ICP rubric learned from a teammate's labels: apply every rule. `examples` holds labeled people with their reasons: follow that pattern."*
 
-`setup-social-monitoring`'s template already does all three. Different buyers per workflow? Give each its own `icp` profile.
+The social monitoring template already does all three. Different buyers per workflow? Give each its own `icp` profile.
 
 ## 6. Measure
 

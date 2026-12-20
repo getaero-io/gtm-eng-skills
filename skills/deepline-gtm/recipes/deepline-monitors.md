@@ -5,19 +5,12 @@ description: 'Deepline Monitors are provider event feeds (job posts, email repli
 
 # Deepline Monitors
 
-Monitors are **Deepline-native signal feeds**. The customer launch
-includes Company Radar, Contact Radar and Industry Radar (see
-[Industry radars](#industry-radars)). A monitor provisions a Deepline-managed
-feed; events land in a Customer DB table. There is **no run to kick off** — it
-streams as events arrive.
+Company, Contact and [Industry radars](#industry-radars) stream events into
+Customer DB as they arrive. No manual run is needed.
 
-## The job: turn a future signal into a useful decision
-
-A monitor is not a dashboard setting. It is a promise that a future real-world
-event will reach the right workflow. Earn that trust: show the route, give a
-small piece of evidence now, prove the stored definition says what was asked,
-then let live events validate delivery over time. Each step answers a different
-question; do not pretend one proves all four.
+Prefill the scope card from company context. Tie each signal to a decision.
+For example, watch for buyers replacing a vendor and exclude vendor announcements.
+Flag inferred competitors and roles. Reuse matching feeds.
 
 ## User-facing communication
 
@@ -40,9 +33,11 @@ Share exact settings and verification details when requested.
   When the warning names only some of the monitors ("2 of the 5 monitors ..."),
   the bullet names them, since the others already have a Play:
   `- **Nothing acts on new rows from globex-jobs and initech-jobs yet:** ...`
-- **Calibrating from matches:** show the actual attributed rows in a Markdown
-  table before any roll-up or recommendation. The table is the thing the user
-  is calibrating against—counts and labels such as “relevant” are not enough.
+- **Setup and calibration.** Show real rows from the approved sample in a
+  table before asking about a destination or recommending a change. Include
+  the target, linked source, date, what happened and why it matches or misses.
+  After deployment, compare the saved targets, filters and destination with
+  the approved scope. Distinguish saved settings from observed delivery.
   For new hires, use `Company / Person / Joined as / When` and put a verified
   LinkedIn link on the person's name, not in a separate `Profile` column.
 

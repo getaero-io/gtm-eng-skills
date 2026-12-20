@@ -16,7 +16,7 @@ flowchart TD
 /* eslint-disable @typescript-eslint/no-explicit-any -- Template Play reads untyped storage rows and the Play runtime context; agents copy and adapt it per workspace. */
 import { definePlay } from 'deepline';
 
-// Social signal monitor — template from the setup-social-monitoring skill.
+// Social signal monitor — template from the deepline-gtm social monitoring recipe.
 // Finds ICP buyers on X and LinkedIn who (1) engage with your posts, (2) view your LinkedIn profile,
 // (3) mention your brand, (4) complain about a competitor, or (5) ask about a problem you solve.
 // Every signal lands in one table (storage.social_signals_monitor_signals) with an ICP judgment, and a daily
@@ -53,7 +53,7 @@ const CONFIG = {
   /** Your own people and domains: never a lead. */
   team: { names: ['Your Name'], handles: ['your-linkedin-slug', 'yourxhandle'], domains: ['acme.com'] },
   /** Engagement on your posts comes from Deepline monitors (deploy them first, see the skill). */
-  engagement: { enabled: true },
+  engagement: { enabled: false },
   /** Profile views come from a lemlist Signal Agent of type linkedinProfileViews. Off if you do not use lemlist. */
   profileViews: { enabled: false, memberNames: {} as Record<string, string> },
   slack: { channel: '', mentionUserId: '' },

@@ -49,6 +49,18 @@
       "tags": ["reference", "monitors"],
       "providers": []
     },
+    "recipes/social-monitoring.md": {
+      "kind": "specialized-workflow",
+      "title": "Set Up Social Monitoring",
+      "tags": ["recipe", "signals", "social", "monitoring", "icp"],
+      "providers": [
+        "deepline_native",
+        "scrapecreators",
+        "harvestapi",
+        "lemlist",
+        "slack"
+      ]
+    },
     "recipes/developer-signals.md": {
       "kind": "specialized-workflow",
       "title": "Developer Signals",

@@ -1,6 +1,6 @@
 ---
 name: deepline-gtm
-description: "Use Deepline to find prospects, enrich lists, research accounts, write outreach, and build or debug Plays. Use for Play diagrams and step results."
+description: "Use Deepline to find prospects, enrich lists, research accounts, write outreach, and build or debug Plays. Use for social monitoring, Play diagrams and step results."
 ---
 
 # Deepline GTM
@@ -222,6 +222,7 @@ Open one when the task matches:
 [cost estimates and vendor comparisons](recipes/estimate-costs.md),
 [developer signals](recipes/developer-signals.md),
 [monitors](recipes/deepline-monitors.md),
+[social monitoring](recipes/social-monitoring.md),
 [qualified titles](recipes/find-qualified-titles.md),
 [portfolio prospecting](recipes/portfolio-prospecting.md),
 [small-business prospecting](recipes/small-business-prospecting.md).
@@ -376,9 +377,19 @@ as an artifact and as current as a dashboard. Schedule the Play and the view
 refreshes itself. Share it with the team, the org, signed share links for
 people outside the org, or the public. Follow [Views](recipes/build-view.md).
 
-A **monitor** is a trigger that reports a change the user cares about: a
-contact changes jobs, a company posts a job, a company raises funding, etc.
-Set one up by following [Monitors](recipes/deepline-monitors.md). Every paid
+For monitor setup, start with the company. Use the supplied domain, its product
+pages and existing workspace context (ICP, prior labels and active monitors).
+If the seller is unclear, ask which company this is for. Keep the seller
+separate from the accounts being watched. Propose a short list of targets
+and signals, explain why each matters to this buyer, and ask what to change.
+Reuse confirmed scope and flag overlap before proposing another paid feed.
+Show actual sample rows with source links and reasons for each verdict before
+asking to activate. If there are no rows, say what was checked and why.
+
+For `/deepline-gtm set up social monitoring`, social listening or brand alerts, open the social monitoring recipe above.
+
+For other changes such as job moves, hiring or funding, follow
+[Monitors](recipes/deepline-monitors.md). Every paid
 monitor deploy, reactivation or historical widening needs explicit approval
 covering scope, live Deepline price, recurring charges and downstream actions.
 
