@@ -129,12 +129,12 @@ export default definePlay(
           ? null
           : rowCtx.tools.execute({
             id: 'x_profile',
-            tool: 'twitterapi_user_info',
-            input: { userName: row.x_handle },
+            tool: 'scrapecreators_twitter_profile',
+            input: { handle: row.x_handle },
             description: 'Read the X profile.',
             staleAfterSeconds: 60 * 60 * 24 * 14,
           }))
-      .withColumn('x', (row) => rec(rec(rec(raw(row.x_profile).data).data)))
+      .withColumn('x', (row) => rec(raw(row.x_profile).legacy))
       // @mermaid-node guess out:"x_guess"
       .withColumn('x_guess', (row, rowCtx) =>
         !(row.x_handle && (row.x.name || row.person_name))
@@ -251,7 +251,7 @@ export default definePlay(
         const prev = ((e.experience as Row[]) ?? []).find((x) => x && x.companyName && x.companyName !== cur.companyName);
         const enriched = Boolean(e.firstName || e.lastName);
         const x = rec(row.x), g = rec(row.guess);
-        const xPhoto = String(x.profilePicture ?? '').includes('default_profile') ? '' : String(x.profilePicture ?? '').replace('_normal.', '_400x400.');
+        const xPhoto = String(x.profile_image_url_https ?? '').includes('default_profile') ? '' : String(x.profile_image_url_https ?? '').replace('_normal.', '_400x400.');
         out.push({
           id: row.key, key: row.key, person_key: row.person_key, enriched,
           person_name: enriched ? `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() : x.name || row.person_name || '',

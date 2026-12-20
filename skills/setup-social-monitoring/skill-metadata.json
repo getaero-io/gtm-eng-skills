@@ -5,7 +5,7 @@
       "kind": "entrypoint",
       "title": "Set Up Social Monitoring",
       "tags": ["signals", "social", "monitoring", "icp"],
-      "providers": ["deepline_native", "twitterapi", "harvestapi", "lemlist", "slack"]
+      "providers": ["deepline_native", "scrapecreators", "harvestapi", "lemlist", "slack"]
     }
   }
 }

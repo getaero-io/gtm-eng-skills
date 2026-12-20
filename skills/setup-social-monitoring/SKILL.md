@@ -36,7 +36,7 @@ Collect, in the person's words:
 | Slack channel to post the digest in, and who to tag | digest |
 | Do you use lemlist with LinkedIn connected? | profile views (optional) |
 
-Propose search queries yourself from their answers, show them, and adjust once. Keep X queries to quoted phrases with intent words (`recommend`, `anyone use`, `alternative`, `switching`), plus `-filter:retweets lang:en`.
+Propose search queries yourself from their answers, show them, and adjust once. Keep X queries to quoted phrases with intent words (`recommend`, `anyone use`, `alternative`, `switching`). X search covers public posts Google has indexed, so X operators like `-filter:retweets` and `lang:en` do nothing.
 
 ## 2. Turn on the engagement monitors (paid per finding: get approval)
 

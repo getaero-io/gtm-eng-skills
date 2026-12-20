@@ -30,8 +30,8 @@ const CONFIG = {
     name: 'Acme',
     /** Words that must appear for a post to count as a brand mention. */
     match: /\bacme\b/i,
-    /** X search for brand mentions. Exclude your own accounts with -from:. */
-    xQuery: '"acme" -from:acmehq -filter:retweets lang:en',
+    /** X search for brand mentions. */
+    xQuery: '"acme"',
     /** LinkedIn post search for brand mentions. */
     linkedinQuery: '"Acme"',
     /** What the brand is, so the judge can drop unrelated meanings of the name. */
@@ -39,13 +39,13 @@ const CONFIG = {
   },
   competitors: {
     names: ['CompetitorOne', 'CompetitorTwo'],
-    xQuery: '("CompetitorOne" OR "CompetitorTwo") (expensive OR frustrated OR switching OR alternative OR "moving off" OR hate) -filter:retweets lang:en',
+    xQuery: '("CompetitorOne" OR "CompetitorTwo") (expensive OR frustrated OR switching OR alternative OR "moving off" OR hate)',
     linkedinQuery: '"CompetitorOne alternative" OR "CompetitorTwo alternative" OR "switching from CompetitorOne"',
   },
   problem: {
     /** One sentence: the problem you solve, used to judge whether a post is a real question about it. */
     description: 'finding and enriching B2B contact data',
-    xQuery: '("data enrichment" OR "email finder") (recommend OR "anyone use" OR "what do you use" OR "looking for") -filter:retweets lang:en',
+    xQuery: '("data enrichment" OR "email finder") (recommend OR "anyone use" OR "what do you use" OR "looking for")',
     linkedinQuery: '"enrichment tool recommendations" OR "best data provider"',
   },
   /** Who you sell to. The judge reads this first. */
@@ -197,14 +197,14 @@ async function readProfileViews(ctx: any, cutoffMs: number): Promise<Signal[]> {
 }
 
 /** One X search + one LinkedIn search, normalized. */
-async function searchBoth(ctx: any, type: SignalType, xQuery: string, linkedinQuery: string, detail: string): Promise<Signal[]> {
+async function searchBoth(ctx: any, type: SignalType, xQuery: string, linkedinQuery: string, detail: string, xCutoffMs: number): Promise<Signal[]> {
   const [xRes, liRes] = await Promise.all([
     xQuery
       ? ctx.tools.execute({
           id: 'search_x',
-          tool: 'twitterapi_advanced_search',
-          input: { query: xQuery, queryType: 'Latest' },
-          description: `Latest X posts: ${type}.`,
+          tool: 'scrapecreators_twitter_search_posts',
+          input: { query: xQuery },
+          description: `X posts: ${type}.`,
           staleAfterSeconds: 0,
         })
       : null,
@@ -218,23 +218,26 @@ async function searchBoth(ctx: any, type: SignalType, xQuery: string, linkedinQu
         })
       : null,
   ]);
-  const tweets: Row[] = rec(rec(rec(rec(xRes).toolResponse).rawV2).data).tweets ?? [];
+  const tweets: Row[] = rec(rec(rec(xRes).toolResponse).rawV2).posts ?? [];
   const posts: Row[] = rec(rec(rec(liRes).toolResponse).rawV2).elements ?? [];
-  const fromX: Signal[] = tweets.map((t) => {
-    const a = rec(t.author);
+  // X search returns posts Google indexed, some of them old: keep the last 24h, like the LinkedIn search.
+  const fromX: Signal[] = tweets.filter((t) => Date.parse(str(rec(t.legacy).created_at)) >= xCutoffMs).map((t) => {
+    const post = rec(t.legacy);
+    // Search results carry no author object; the handle is in the post URL.
+    const handle = str(t.url).match(/x\.com\/([^/]+)\/status\//)?.[1] ?? '';
     return {
-      key: `${type}:x:${str(t.id)}`,
+      key: `${type}:x:${str(t.rest_id)}`,
       signal_type: type,
       signal_detail: `${detail} on X`,
-      person_name: str(a.name),
-      headline: clip(str(a.description), 240),
-      person_url: str(a.userName) ? `https://x.com/${str(a.userName)}` : '',
+      person_name: handle ? `@${handle}` : '',
+      headline: '',
+      person_url: handle ? `https://x.com/${handle}` : '',
       company: '',
       company_domain: '',
       platform: 'x',
-      evidence_text: clip(str(t.text), 600),
+      evidence_text: clip(str(post.full_text), 600),
       evidence_url: str(t.url),
-      signal_at: str(t.createdAt),
+      signal_at: str(post.created_at),
       source: 'X search',
     };
   });
@@ -327,14 +330,14 @@ export default definePlay(
     const engagement = await readEngagement(ctx, since);
     // @mermaid-node viewed in:"nowMs,hours" out:"profileViews"
     const profileViews = await readProfileViews(ctx, nowMs - hours * 3_600_000);
-    // @mermaid-node mentioned out:"mentions"
-    const mentions = (await searchBoth(ctx, 'brand_mention', CONFIG.brand.xQuery, CONFIG.brand.linkedinQuery, `Mentioned ${CONFIG.brand.name}`)).filter(
+    // @mermaid-node mentioned in:"nowMs" out:"mentions"
+    const mentions = (await searchBoth(ctx, 'brand_mention', CONFIG.brand.xQuery, CONFIG.brand.linkedinQuery, `Mentioned ${CONFIG.brand.name}`, nowMs - 24 * 3_600_000)).filter(
       (s) => CONFIG.brand.match.test(s.evidence_text),
     );
-    // @mermaid-node complained out:"complaints"
-    const complaints = await searchBoth(ctx, 'competitor_complaint', CONFIG.competitors.xQuery, CONFIG.competitors.linkedinQuery, 'Talked about a competitor');
-    // @mermaid-node asked out:"questions"
-    const questions = await searchBoth(ctx, 'problem_question', CONFIG.problem.xQuery, CONFIG.problem.linkedinQuery, 'Asked about a problem we solve');
+    // @mermaid-node complained in:"nowMs" out:"complaints"
+    const complaints = await searchBoth(ctx, 'competitor_complaint', CONFIG.competitors.xQuery, CONFIG.competitors.linkedinQuery, 'Talked about a competitor', nowMs - 24 * 3_600_000);
+    // @mermaid-node asked in:"nowMs" out:"questions"
+    const questions = await searchBoth(ctx, 'problem_question', CONFIG.problem.xQuery, CONFIG.problem.linkedinQuery, 'Asked about a problem we solve', nowMs - 24 * 3_600_000);
 
     const examples = await readSwipeLabels(ctx);
     const rules = await readIcpRules(ctx);

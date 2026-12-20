@@ -5,7 +5,7 @@
       "kind": "entrypoint",
       "title": "ICP Spot Check",
       "tags": ["icp", "labeling", "qualification", "feedback-loop"],
-      "providers": ["harvestapi", "twitterapi", "exa", "predictleads"]
+      "providers": ["harvestapi", "scrapecreators", "exa", "predictleads"]
     }
   }
 }
