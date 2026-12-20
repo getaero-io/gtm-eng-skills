@@ -61,7 +61,7 @@ A key result is `<target> of <population> by <date>`, with the query in `measure
 
 ## A report
 
-Written as in "How you write" in [Core](core.md). An attached table shows the segments or accounts behind a decision, largest first, with the counts that rank them: at most 20 columns and 50 rows.
+Written as in [Writing updates](writing-updates.md). An attached table shows the segments or accounts behind a decision, largest first, with the counts that rank them: at most 20 columns and 50 rows.
 
 ## A Play proposal
 

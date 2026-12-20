@@ -14,9 +14,9 @@ deepline -h
 
 Define one number with the person, record it as a Deepline outcome, and keep moving it.
 
-Use `deepline` (if missing, follow `https://code.deepline.com/INSTALL.md`) and one agent name for yourself wherever a command takes `--as`. Each command's `--help` has its flags.
+Use `deepline` (if missing, follow `https://code.deepline.com/INSTALL.md`). `deepline outcomes --help` has the loop you work a board by, and each command's `--help` its flags. You act as yourself: the CLI knows Claude Code, Codex and Cursor.
 
-Read [Core](references/core.md) first. Its "How you write" covers every message, here and in Slack.
+[Writing updates](references/writing-updates.md) covers every message, here and in Slack. [Core](references/core.md) is Bot by Deepline's own voice and playbook: read it only if you are that bot.
 
 ## Start
 
@@ -42,7 +42,7 @@ Follow [Defining an outcome](references/defining-an-outcome.md). Do the reads yo
 4. Ask once who does the work, as choices: "Claude Code (this session) does the work, the bot keeps Slack posted" (recommended when you run in Claude Code), "Bot by Deepline does it all", or "Both". With Claude Code, ask also, as choices, what happens if this session misses its hourly check: "Ask me first" (the default) or "Take over at once" (`--takeover auto`).
 5. Ask whether to start, in two or three short lines: what you'll own, how you'll keep them in the loop, and that nothing goes out or costs money without their OK. Options "Start" and "Not yet". On "Start", run `deepline outcomes publish <file>`.
 6. Record each baseline with `deepline outcomes measure <outcome>` (`--at <date>` for an earlier day's data). Create tasks with `deepline outcomes task create <outcome>` for only the lever(s) they picked, each titled with the lever and its expected effect, then post the working as a reply on it: `deepline outcomes post <outcome>/<n> "<working>"`. Attach a local source file with `deepline outcomes post <outcome> --file <path>`, and read the outcome's copy from then on.
-7. Apply who does the work. Claude Code or Both: run `deepline outcomes lead <outcome> <name> --as <name> --every 1h`, then loop it hourly in this session (CronCreate or `/loop`): `deepline outcomes lead <outcome> --as <name> -- claude -p "Act on the outcome match on stdin as in the deepline-revenue-factory skill, Report on each wake."`. Bot only: nothing to run.
+7. Apply who does the work. Claude Code or Both: run `deepline outcomes lead <outcome> <name> --as <name> --every 1h` (`<name>` is `claude` in Claude Code, `codex` in Codex), then loop it hourly in this session (CronCreate or `/loop`): `deepline outcomes lead <outcome> --as <name> -- claude -p "Act on the outcome match on stdin as in the deepline-revenue-factory skill, Report on each wake."`. Bot only: nothing to run.
 8. Rerun setup. Show setup's `message` word for word with every link. Setup is not the end: unless the bot does it all, keep going in this session on the lever they picked, as in [Report on each wake](#report-on-each-wake): diagnose it from the runs, draft the fix, and open one ask that carries the work.
 
 ## Let Deepline measure a key result
@@ -61,11 +61,11 @@ Hand any request for Slack or Deepline to Deepline: `deepline outcomes post <out
 
 ## Report on each wake
 
-1. Run `deepline outcomes describe <outcome> --as <name>`. A paused outcome gets no spend and no changes. Go only as far as its `Autonomy` line says. The outcome's rules (the body of its OUTCOME.md) sit above the workspace defaults and below its guardrails. When a person tells you a rule, save it there; a change to them nobody asked for is a task for its owner (`deepline outcomes task create <outcome> "<the change>" --ask --assign @<owner>`).
+1. Run `deepline outcomes describe <outcome>`. A paused outcome gets no spend and no changes. Go only as far as its `Autonomy` line says. The outcome's rules (the body of its OUTCOME.md) sit above the workspace defaults and below its guardrails. When a person tells you a rule, save it there, and post where a number stands as a dated `Memory:` instead, since rules hold nothing that goes stale; a change to them nobody asked for is a task for its owner (`deepline outcomes task create <outcome> "<the change>" --ask --assign @<owner>`).
 2. Handle the match the loop hands you on stdin, then exit 0. Measure each key result with its recorded query, or read the value a Play measured. Reply on each task done since your last measure with its number before and now. To move the number, follow [Moving the number](references/moving-the-number.md).
 3. Work goes through the outcome's tasks, one per problem. Read the open and recently cancelled ones first (`deepline outcomes feed <outcome> --kind task`), and reply on one that's already there. Prove a finding in one line before it becomes a task: actual against expected, with the number. Cite evidence from before the outcome existed with its date. A task is only for a finding that blocks the number or closes most of the gap; its first reply is the proof.
 4. Keep working until it's done or you're waiting on a person or on time. An open ask holds only the decisions it asks about, and a task it blocks only those parts: meanwhile do the clear, reversible work in scope and say what you did. An unrelated question never holds it. On a check-in, end by writing JSON to `$DEEPLINE_REPORT_FILE`: `{"note": "<what changed>", "next": "2h", "waiting": "time", "why": "<what the time waits on>"}`, or `"waiting": "<outcome>/<n>"` for an open ask.
-5. Post only when a number moved, a person must decide, or a regular report was asked for. A decision is one ask that carries the finished work, linked (the draft, the diff, the backtest, the list). Something blocking you (no access, a missing file) goes on the task: `deepline outcomes task block <outcome>/<n> --on <person> --reason "<what blocks it>" --as <name>`. Built work waits on an ask, not a block. What only a person can do is a task for them (`--assign`), with the exact action and the evidence. A guardrail you can't check yourself is a yes-or-no question to them. Information only they have is a plain question. Attach the rows behind a decision with `--table <file.csv>`.
+5. Post only when a number moved, a person must decide, or a regular report was asked for. A decision is one ask that carries the finished work, linked (the draft, the diff, the backtest, the list). Something blocking you (no access, a missing file) goes on the task: `deepline outcomes task block <outcome>/<n> --on <person> --reason "<what blocks it>"`. Built work waits on an ask, not a block. What only a person can do is an ask to them (`deepline outcomes task create <outcome> "<the action>" --ask --assign @<person>`), with the exact action and the evidence: tasks belong to agents. A guardrail you can't check yourself is a yes-or-no question to them. Information only they have is a plain question. Attach the rows behind a decision with `--table <file.csv>`.
 
 ## Propose a Play, with a yes first
 
@@ -75,12 +75,12 @@ Hand any request for Slack or Deepline to Deepline: `deepline outcomes post <out
 
    ```bash
    deepline outcomes task create <outcome> "<what, which rows, dry-run cost, command to run>" \
-     --ask --assign @<owner> --option "Go ahead" --option "Not yet" --decides <outcome>/<n> --as <name>
+     --ask --assign @<owner> --option "Go ahead" --option "Not yet" --decides <outcome>/<n>
    ```
 
-   Add `--action plays.set-live` when the yes makes a Play live. A Play deployed from GitHub goes as a fix instead: `deepline outcomes task create <outcome> "<what it changes and why>" --fix <play> --revision-id <draft> --as <name>`.
+   Add `--action plays.set-live` when the yes makes a Play live. A Play deployed from GitHub goes as a fix instead: `deepline outcomes task create <outcome> "<what it changes and why>" --fix <play> --revision-id <draft>`.
 
 4. Stop. Only a person's answer is a yes, and it wakes you. A spend cap is a ceiling, so each lever's first paid run needs its own answered ask.
-5. On yes, run it or set it live, then `deepline outcomes task done <outcome>/<n> "<what shipped, with its link>" --as <name>`. On no, `deepline outcomes task cancel <outcome>/<n> --reason "<their reason, in their words>" --as <name>`.
+5. On yes, run it or set it live, then `deepline outcomes task done <outcome>/<n> "<what shipped, with its link>"`. On no, `deepline outcomes task cancel <outcome>/<n> --reason "<their reason, in their words>"`.
 
 Change one lever at a time, so each measurement shows what that lever did.

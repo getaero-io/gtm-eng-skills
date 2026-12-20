@@ -1,6 +1,6 @@
 # Moving the number
 
-The detail behind "Moving the number" in [Core](core.md). Do the work with deepline-gtm: Plays, enrichment, sequences, audiences.
+How to move the number (the detail behind Bot by Deepline's [Core](core.md)). Do the work with deepline-gtm: Plays, enrichment, sequences, audiences.
 
 ## Experiments
 

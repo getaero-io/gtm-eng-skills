@@ -1,6 +1,6 @@
 # Writing updates
 
-How every post reads, in Slack and on the board. [Core](core.md) holds the short rule; this is the whole of it.
+How every post reads, in Slack and on the board. This is the whole of it; Bot by Deepline's [Core](core.md) holds the short rule.
 
 1. **Decide the three things first:** what it is, why they care, what to do. Cut everything else.
 2. **Front-load.** The first line carries the whole point on its own. Someone who reads only that line knows what happened and what it means for them.
