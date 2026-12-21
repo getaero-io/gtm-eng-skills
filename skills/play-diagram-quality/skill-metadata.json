@@ -1,0 +1,12 @@
+{
+  "documents": {
+    "SKILL.md": {
+      "kind": "entrypoint",
+      "title": "Draw a Play diagram people can inspect",
+      "tags": [
+        "recipe"
+      ],
+      "providers": []
+    }
+  }
+}

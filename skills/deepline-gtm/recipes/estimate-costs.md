@@ -13,58 +13,58 @@ Last step before replying: step 9.
 ```markdown
 **$<low>-<high>/month ($<low>-<high>/year). Mostly <biggest cost>.**
 
-| Get | Each | Month |
-| --- | --- | --- |
+| Get                                | Each          | Month         |
+| ---------------------------------- | ------------- | ------------- |
 | <n> <result, e.g. checked mobiles> | $<low>-<high> | $<low>-<high> |
-| <n> <next result> | $<price> | $<amount> |
-| Plan: <name> (<limit>) | | $<net fee> |
+| <n> <next result>                  | $<price>      | $<amount>     |
+| Plan: <name> (<limit>)             |               | $<net fee>    |
 
 **What <result> runs** (the Play's steps, from its code, in order):
 
-| Step | Runs when | Price each |
-| --- | --- | --- |
-| 1. <source, e.g. QuickEnrich> | every contact | $<price> |
-| 2. <source, e.g. Wiza> | step 1 found none | $<price> |
-| <n>. <each later source, own row> | <its condition> | $<price> |
-| Check (<tool>) | every number found, pass or fail | $<price> |
-| **All steps, observed average** | per contact tried | $<avg>, so $<each> per usable result |
+| Step                              | Runs when                      | Price per billable unit             |
+| --------------------------------- | ------------------------------ | ----------------------------------- |
+| 1. <source, e.g. QuickEnrich>     | every contact                  | $<rate> per <unit>                  |
+| 2. <source, e.g. Wiza>            | step 1 found none              | $<rate> per <unit>                  |
+| <n>. <each later source, own row> | <its condition>                | $<rate> per <unit>                  |
+| Check (<tool>)                    | <when the check runs>          | $<rate> per <unit>                  |
+| **All steps**                     | <estimated or observed volume> | $<total>, $<each> per usable result |
 
 - **Assumes:** <start point>, <yield>, <guessed volumes>.
 - **Unknown:** <biggest>.
-- **Cheaper:** stop after <step>: at most $<sum> per contact tried; about $<amount>/month, fewer found.
-- **Billed:** per result found. 1 credit = $<price>.
+- **Cheaper:** stop after <step>, about $<amount>/month for <volume>, fewer found.
+- **Billing unit** — <what each charge counts and when it applies>.
 
 Shareable sheet, or test on <n> contacts capped at <credits> credits?
 ```
 
 - "What runs" table for each result a Play gets from several steps. Every paid step in the code, in order: sources, checks, lookups, child Plays. Name each. Never "later sources" or "more steps".
 - "Runs when" = the code's condition (`runIf`, a setting like `require_mobile`, "earlier steps missed"). No invented percentages needed.
-- Cheaper bullet always has a price. Stop point's cost = sum of step prices up to it + the check, per contact tried. Month = that x contacts. Then top-ups, annual, plan.
+- Price the cheaper option using the steps and volumes that remain, including required checks. Apply plan terms to the new usage.
 - Bullets: fragments, 12 words max. No sentences. No method talk.
 - Price per usable result, not per contact tried.
-- Ranges. Months to nearest \$50, prices to the cent.
+- Ranges. Round monthly estimates to the nearest \$50. Keep enough precision to show sub-cent rates and distinguish close quotes.
 - Always end with the question.
 - Vendor compare: add this table after the first, then a **Verdict** bullet per kind of price:
 
-  | Get | Deepline | <Vendor> | <Vendor> runs |
-  | --- | --- | --- | --- |
-  | <n> <result> | $<amount> | $<amount> or unknown | <its sources, checked or not> |
-  | Plan fee, owed monthly | $<fee> | $<fee> | <plan, credits> |
-  | **Month** / quiet month | $<total> / $<min> | $<total> / $<min> | |
-
+  | Get                     | Deepline          | <Vendor>             | <Vendor> runs                 |
+  | ----------------------- | ----------------- | -------------------- | ----------------------------- |
+  | <n> <result>            | $<amount>         | $<amount> or unknown | <its sources, checked or not> |
+  | Plan fee, owed monthly  | $<fee>            | $<fee>               | <plan, credits>               |
+  | **Month** / quiet month | $<total> / $<min> | $<total> / $<min>    |                               |
   - **Verdict, published:** <who> cheaper by $<x>, or "unknown until <missing price>".
   - **Verdict, volume:** <who> cheaper by $<x>; Deepline cheaper below <volume>.
 
 ## Numbers
 
 1. **Price what they get.** Usable results: checked mobile, verified email, one alert. Guess missing volumes, say so, don't ask.
-2. **Play = code, many paid steps.** `describe` shows one average only. Open code: `deepline plays get <play> --source --out ./<play>-source/`. Read each `.step`, its `tool:`, child Plays, `runIf`. `deepline describe <tool>` for each price. Checks charge on every candidate, even fails.
-3. **Anchor.** `describe` Cost is per contact tried (one row per contact, found or not). Divide by yield = per usable result. Volume work: batch Play's cost. Steps are the "What runs" table.
+2. **Play = code, many paid steps.** `describe` shows one average only. Price the version the user means. For a published Play, read `deepline plays get <play> --live --source --out ./<play>-live/`. Replace `--live` with `--working` for a draft or `--revision <n>` for a specific revision. Use a separate directory for each version. Omitting the selector reads the working copy. Read each `.step`, its `tool:`, child Plays, `runIf`. `deepline describe <tool>` for each price. Check whether unsuccessful attempts incur a charge.
+3. **Use each step’s billing unit.** Multiply the rate by the requests, inputs, returned records or checks billed at that step. One input can return several paid records. Include only the volume reaching each fallback. For Plays, check `deepline billing compute` for included usage and rates. Include billable compute once or say it remains unestimated. Divide total usage cost by distinct usable results. If none qualify, report spend and zero yield. Keep observed averages separate from limits.
 4. **Yield = range.** Varies by list. Nothing better? Use:
    - Work email (name + domain): 65-85%
    - Checked mobile (name + company or LinkedIn): 70-85%
 
    Checked mobile: 70-85% unless you measured lower on their list. A Play's description alone (e.g. "about 60%") never moves it below 70%; mention it. Inside a Play: first source ~10-35%, main source brings total to ~55-65%, each later +5-10 points, ~85% pass the check. Assumed numbers fine; label them. Never drop a table for it.
+
 5. **Plan.** `deepline billing plans`: fees, included usage. Limits, top-up bonus: [deepline.com/pricing](https://deepline.com/pricing). Cheapest plan that fits. Month = fee + usage above included usage, never below the fee. Net fee row = that month minus the usage rows.
 6. **Cheaper.** Stop after early sources. Skip unneeded check. Only rows missing data. Own provider keys. Annual. Top-up.
 7. **Vendor compare.** Match what they deliver, then the kind of price.

@@ -14,7 +14,7 @@ Providers: use `deepline search` to find current integrations for your task.
 ## First
 
 For a source-only Play review, start with the supplied files and the
-[Play diagram guide](references/play-diagram-quality.md). Use the CLI help for
+[Play diagram guide](recipes/play-diagram-quality.md). Use the CLI help for
 syntax. Run `deepline plays check <file>` when API validation is in scope.
 Keep offline reviews scoped to the source and supplied references.
 
@@ -114,10 +114,9 @@ discovers failures when no Play is named.
   a source holds about an account): completeness matters most. It usually pays
   to cast a wide net: try a few different searches and complementary sources,
   and merge what you find.
-- **Fill in fields for given rows** (one value per row: an email per person, a
-  domain per company): coverage matters. After a first pass, it's usually worth
-  a different search or source for the rows that are still empty before you
-  wrap up.
+- **Fill in fields for given rows.** A complete result meets the user’s requirements
+  for the right person or company. Check uncertain matches as well as blanks.
+  Reuse what you can trust and spend the next lookup on what remains unclear.
 - **Company criteria drive the task:** find the companies first, then the
   people there.
 
@@ -192,7 +191,7 @@ Then choose what to run:
 
 ### Write a Play diagram people can inspect
 
-Read the [Play diagram guide](references/play-diagram-quality.md) before writing
+Read the [Play diagram guide](recipes/play-diagram-quality.md) before writing
 or changing a Play. Show the decisions and results a teammate needs to explain
 a run. Trace the default, skipped, and repeated paths through the code before
 drawing edges. Keep a guarded child call inside its optional stage and show
@@ -216,6 +215,7 @@ Keep research read-only. Before sending a message, requesting a connection, comm
 Open one when the task matches:
 [outreach copy](writing-outreach.md),
 [account org chart](recipes/account-orgchart.md),
+[Play diagrams](recipes/play-diagram-quality.md),
 [views: share results and recurring reports](recipes/build-view.md),
 [build TAM](recipes/build-tam.md),
 [Clay conversion](recipes/clay-to-deepline.md),

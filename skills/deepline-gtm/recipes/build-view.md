@@ -58,22 +58,30 @@ deliver the result another way.
    few numbers and rows that answer it. Lead with the answer: the page opens
    on it, and filters only narrow it.
 
-2. **Put the subject first in the Play's input.** The view's run picker labels
-   each run by the Play's **first non-empty string input**, so make that the
-   subject a reader picks a run by: the account name, domain, segment, team or
-   week. Numbers and booleans are skipped, so a `limit` or a flag never names
-   a run. A list or object input counts as its preview text ("acme.com +2
-   items"), so put it after the subject.
+2. **Name each run with existing inputs.** Choose one to three short,
+   non-sensitive fields that distinguish runs for this audience. For a
+   weekly account brief with report, account, week and limit inputs,
+   show “Acme Corp · 2026-W51” by putting
+   `{ representativeInputs: ['account', 'week'] }` in the third argument
+   of `defineWorkflow`. Keep the other settings and the input contract.
+   Use fields that survive the stored input summary, especially for large
+   inputs. Avoid adding a dummy title.
 
-   ```ts
-   import { definePlay } from 'deepline';
+   For a saved Play, inspect its settings first. When a label change is
+   requested, update the Play setting without republishing. This affects
+   every view of the Play. For a label-only change, stop after verifying
+   the picker. Before a later publish, keep any explicit source binding
+   in sync with the setting.
 
-   export default definePlay('account-brief', async (ctx, input: {
-     account: string;          // labels the run: "Acme Corp"
-     domain?: string;
-     limit?: number;
-   }) => { ... });
+   ```bash
+   deepline plays settings get account-brief --name representativeInputs
+   deepline plays settings set account-brief --name representativeInputs --value account,week
    ```
+
+   Deepline can pick fields at publish time. The picker uses their values
+   in the configured order, skipping empty ones. If none are available it
+   falls back to the first nonempty string in the stored input summary.
+   If prior runs exist, check that their labels distinguish them before sharing.
 
 3. **Get the data with an ordinary Play.** Build or reuse the Play that does
    the work, following the main skill (search, describe, pilot, then run).
@@ -96,8 +104,8 @@ deliver the result another way.
 5. **Write the page in this format.** One self-contained document, built by a
    function in the Play from the run's own data:
    - `<!doctype html>`, `<meta charset="utf-8">`, a viewport meta and a
-     `<title>`. The `<title>` and the first `<h1>` are the subject, the same
-     value as the first string input (`Acme Corp — account brief`).
+     `<title>`. Use the chosen subject fields in the title and first `<h1>`,
+     e.g. “Acme Corp · 2026-W51 — account brief”.
    - Order: header (subject, one-line summary, when the data was gathered and
      from where), then the key numbers, then the main table or sections, then
      sources and caveats. Link each claim to its evidence URL.
@@ -159,21 +167,33 @@ deliver the result another way.
    A click opens a launch form where a member reviews the input and cost
    first. Public visitors and share-link holders never see buttons work.
 
-7. **Check, run once, use the page.** `deepline plays check <file>`, then run
-   it with `--json-out <path>`, write `content` to an `.html` file in the
-   working directory, open it in a browser and use it as a reader would: type
-   in every box, click every sort, hover the charts and check phone width.
-   Reading the source misses a box that cannot be typed in or a chart that
-   draws wrong. Fix wording, empty states and escaping before you publish.
-   Then `deepline plays publish <file>`: a view shows runs of a Play saved
-   in this workspace (or a `prebuilt/<name>`). Never create a view to preview a change; a view made
-   by mistake is removed with `deepline views delete <id>`.
+7. **Preview the returned page.** Check the Play first. For an authorized
+   run, save the result to a fresh `--json-out` path. Check the exit code
+   and receipt before opening it. A previous file can survive a failed
+   command. Read `content` from the saved HTML descriptor.
+
+   For an existing run, fetch its full result instead of paying for another
+   run. The run overview wraps the descriptor under `result`.
+
+   ```bash
+   deepline runs get <run-id> --full --json result,resultState --out <new-path.json>
+   ```
+
+   Use a fresh path here too. Check the exit code and the run ID in the
+   receipt before opening the file. Confirm the descriptor has `type: 'html'`
+   and a string `content`. If the
+   result is unavailable, inspect the run status before continuing. Write
+   that string as UTF-8 to a local `.html` file and, when browser review is
+   in scope, try the inputs, sorts and charts at desktop and phone widths.
+   Fix wording, empty states and escaping before publishing. A view needs a
+   saved Play in the workspace or a `prebuilt/<name>`. Avoid creating a view
+   just to preview a change. Publish the checked Play if needed and authorized.
 
 8. **Reuse a view before creating one.** Run `deepline views list` first.
    If a view already serves this purpose (same Play, or the same report for
-   the same audience), update and republish its Play and run
-   `deepline views refresh <id>`: the URL people already have stays the
-   same. Otherwise create it:
+   the same audience), keep the URL. For fresh data, an authorized
+   `deepline views refresh <id>` runs the Play again. Otherwise, if there is
+   no suitable view, create one:
 
    ```bash
    deepline views create --name "Acme Corp account brief" --play account-brief --input '{"account":"Acme Corp","domain":"acme.com"}'

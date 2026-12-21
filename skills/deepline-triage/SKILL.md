@@ -40,6 +40,11 @@ elsewhere or was lost downstream; other populated fields do not make a null
 result a bug. If the cause remains unknown, name the gap and the smallest next
 check instead of guessing a repair.
 
+For a batch, compare eligible inputs, attempts, accepted operations and
+usable results. Separate an empty queue, valid misses, recovered fallbacks
+and failures of every required call. If a write outcome is unclear, check
+the destination by stable identity before recommending another attempt.
+
 Check whether the affected keys have already recovered. A later successful run
 or an empty historical export alone cannot establish what happened to them.
 
