@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Serve the ICP spot check deck locally and save every swipe to Deepline as it happens.
+"""Serve the ICP spot check deck and save every swipe on disk, optionally syncing to Deepline.
 
-For agents that can't publish Claude artifacts (Codex) and for anyone who wants swipes in Deepline instantly.
+Use --local-only for an agent-readable reviews.json without Deepline calls. This file stays separate from the sync queue.
 
 Usage:
-  python3 serve_deck.py <deck-dir> [--port 8765] [--save-play <workspace>/icp-swipe-save] [--reviewer "Name"]
+  python3 serve_deck.py <deck-dir> [--port 8765] [--local-only | --save-play <workspace>/icp-swipe-save] [--reviewer "Name"]
 
 --save-play is the published save Play as `deepline plays list` shows it (usually <workspace>/icp-swipe-save).
 
@@ -12,10 +12,11 @@ Usage:
 
 What it does:
   GET  /                  the deck (static files from <deck-dir>)
-  GET  /api/swipes        swipes saved so far (kept in <deck-dir>/swipes.json, so the deck resumes where it left off)
-  POST /api/swipe         save one swipe; good and bad fits are sent to Deepline through the save Play (batched every few seconds)
-  DELETE /api/swipe/<id>  undo: forget the swipe locally and remove its label in Deepline
-  POST /api/interpret     read what the reviewer said (good fit / bad fit / unsure / undo / skip) with Deepline's ai_inference tool
+  GET  /api/swipes        reviews so far (reviews.json in local-only mode, swipes.json with sync)
+  Use the returned write_base in place of /api for session-bound writes.
+  POST /api/swipe         save one swipe; with sync, send good and bad fits to Deepline in batches
+  DELETE /api/swipe/<id>  undo: forget the swipe locally and, with sync, remove its label in Deepline
+  POST /api/interpret     only with sync, interpret voice input using Deepline ai_inference
 
 It listens on 127.0.0.1 only, answers only requests addressed to localhost/127.0.0.1 on its port (so other
 websites and DNS rebinding can't drive it), and runs the Deepline CLI with argument lists (never a shell).
@@ -23,6 +24,7 @@ websites and DNS rebinding can't drive it), and runs the Deepline CLI with argum
 import argparse
 import json
 import os
+import secrets
 import subprocess
 import sys
 import threading
@@ -33,7 +35,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 LOCK = threading.Lock()
 WAKE = threading.Event()  # set whenever there is something new to send
 STATE = {"last_error": ""}
-PRIVATE_FILES = ("swipes.json", "swipes.json.tmp", "pending_removes.json", "pending_removes.json.tmp")
+PRIVATE_FILES = ("reviews.json", "reviews.json.tmp", "swipes.json", "swipes.json.tmp", "pending_removes.json", "pending_removes.json.tmp")
 MAX_BODY = 64 * 1024
 INTERPRET_SCHEMA = {
     "type": "object",
@@ -62,13 +64,37 @@ def deepline(args, timeout=180):
 
 
 def load_json(path, default):
-    return json.load(open(path)) if os.path.exists(path) else default
+    if not os.path.exists(path):
+        return default
+    with open(path) as f:
+        return json.load(f)
 
 
 def write_json(path, obj):
     tmp = path + ".tmp"
-    json.dump(obj, open(tmp, "w"), indent=1)
+    with open(tmp, "w") as f:
+        json.dump(obj, f, indent=1)
     os.replace(tmp, path)
+
+
+class LocalReviews:
+    """One deck's reviews. Never enqueue these files for a future Deepline sync."""
+
+    def __init__(self, deck_dir):
+        self.path = os.path.join(deck_dir, "reviews.json")
+        self.data = load_json(self.path, {})
+        if not os.path.exists(self.path):
+            write_json(self.path, self.data)
+
+    def replace(self, reviews):
+        write_json(self.path, reviews)
+        self.data = reviews
+
+    def put(self, sid, swipe):
+        self.replace({**self.data, sid: swipe})
+
+    def drop(self, sid):
+        self.replace({k: v for k, v in self.data.items() if k != sid})
 
 
 class Store:
@@ -83,21 +109,28 @@ class Store:
         self.removes = set(load_json(self.removes_path, []))
         self.rev = max([v.get("_rev", 0) for v in self.data.values()] or [0])
 
-    def write(self):
-        write_json(self.path, self.data)
-        write_json(self.removes_path, sorted(self.removes))
+    def commit(self, data, removes):
+        # Publish a change to the worker only after both files are durable.
+        write_json(self.path, data)
+        try:
+            write_json(self.removes_path, sorted(removes))
+        except OSError:
+            write_json(self.path, self.data)
+            raise
+        self.data, self.removes = data, removes
 
     def put(self, sid, swipe):
-        self.rev += 1
-        self.data[sid] = {**swipe, "saved_to_deepline": False, "_rev": self.rev}
-        self.removes.discard(swipe["person_key"])
-        self.write()
+        rev = self.rev + 1
+        updated = {**swipe, "saved_to_deepline": False, "_rev": rev}
+        self.commit({**self.data, sid: updated}, self.removes - {swipe["person_key"]})
+        self.rev = rev
 
     def drop(self, sid):
-        old = self.data.pop(sid, None)
-        if old and old.get("person_key") and not any(v.get("person_key") == old["person_key"] for v in self.data.values()):
-            self.removes.add(old["person_key"])
-        self.write()
+        data, removes = self.data.copy(), self.removes.copy()
+        old = data.pop(sid, None)
+        if old and old.get("person_key") and not any(v.get("person_key") == old["person_key"] for v in data.values()):
+            removes.add(old["person_key"])
+        self.commit(data, removes)
 
 
 def saver(store, save_play, reviewer):
@@ -127,13 +160,13 @@ def saver(store, save_play, reviewer):
         try:
             deepline(["run", save_play, "--input", json.dumps({"swipes": swipes, "remove": sorted(removes), "reviewer": reviewer})])
             with LOCK:
+                data = store.data.copy()
                 for sid, v in pending.items():
-                    cur = store.data.get(sid)
+                    cur = data.get(sid)
                     if cur and cur.get("_rev") == v.get("_rev"):
-                        cur["saved_to_deepline"] = True
-                still_unsent = {v["person_key"] for v in store.data.values() if not v.get("saved_to_deepline")}
-                store.removes -= removes - still_unsent
-                store.write()
+                        data[sid] = {**cur, "saved_to_deepline": True}
+                still_unsent = {v["person_key"] for v in data.values() if not v.get("saved_to_deepline")}
+                store.commit(data, store.removes - (removes - still_unsent))
             STATE["last_error"] = ""
             print(f"saved {len(swipes)} label(s), removed {len(removes)}", flush=True)
         except Exception as e:  # everything stays pending locally; the next attempt rebuilds it from the store
@@ -144,6 +177,10 @@ def saver(store, save_play, reviewer):
 
 
 def make_handler(deck_dir, store, port):
+    local_only = isinstance(store, LocalReviews)
+    # A stale tab must not be able to send its local reviews to a sync server
+    # that later reuses this port. Older servers also reject these scoped URLs.
+    write_base = "/api/sessions/" + secrets.token_urlsafe(18)
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
     class Handler(SimpleHTTPRequestHandler):
@@ -156,6 +193,10 @@ def make_handler(deck_dir, store, port):
         def guess_type(self, path):
             t = super().guess_type(path)
             return t + "; charset=utf-8" if t in ("text/html", "application/json", "text/css", "text/javascript") else t
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
 
         def send_json(self, code, obj):
             body = json.dumps(obj).encode()
@@ -189,9 +230,15 @@ def make_handler(deck_dir, store, port):
             if not self.trusted():
                 return
             path = unquote(urlsplit(self.path).path)
+            if path == write_base + "/cards":
+                self.path = "/cards.json"
+                return super().do_GET()
             if path == "/api/swipes":
                 with LOCK:
-                    return self.send_json(200, {"swipes": store.data, "last_error": STATE["last_error"]})
+                    return self.send_json(200, {
+                        "swipes": store.data, "local_only": local_only,
+                        "write_base": write_base, "last_error": STATE["last_error"],
+                    })
             if path.startswith("/api/") or os.path.basename(path) in PRIVATE_FILES:
                 return self.send_json(404, {"error": "not found"})
             return super().do_GET()
@@ -203,6 +250,13 @@ def make_handler(deck_dir, store, port):
                     return self.send_json(404, {"error": "not found"})
                 super().do_HEAD()
 
+        def write_route(self):
+            if self.path.startswith(write_base + "/"):
+                return "/api" + self.path[len(write_base):]
+            # Preserve direct API callers and existing sync decks. Other
+            # sessions' prefixes never match the legacy endpoints.
+            return self.path
+
         def do_POST(self):
             if not self.trusted():
                 return
@@ -210,15 +264,21 @@ def make_handler(deck_dir, store, port):
                 data = self.body()
             except Exception as e:
                 return self.send_json(400, {"error": str(e)})
-            if self.path == "/api/swipe":
-                sid, verdict = str(data.get("id") or ""), data.get("verdict")
+            route = self.write_route()
+            if route == "/api/swipe":
+                sid = "" if data.get("id") is None else str(data["id"])
+                verdict = data.get("verdict")
                 if not sid or not data.get("person_key") or verdict not in ("fit", "not_fit", "unsure"):
                     return self.send_json(400, {"error": "id, person_key and verdict are required"})
-                with LOCK:
-                    store.put(sid, data)
-                WAKE.set()
+                try:
+                    with LOCK:
+                        store.put(sid, data)
+                except OSError:
+                    return self.send_json(500, {"error": "Could not write reviews to disk"})
+                if not local_only:
+                    WAKE.set()
                 return self.send_json(200, {"ok": True, "last_error": STATE["last_error"]})
-            if self.path == "/api/interpret":
+            if route == "/api/interpret" and not local_only:
                 prompt = str(data.get("prompt") or "")[:6000]
                 if not prompt:
                     return self.send_json(400, {"error": "prompt is required"})
@@ -234,12 +294,17 @@ def make_handler(deck_dir, store, port):
         def do_DELETE(self):
             if not self.trusted():
                 return
-            if not self.path.startswith("/api/swipe/"):
+            route = self.write_route()
+            if not route.startswith("/api/swipe/"):
                 return self.send_json(404, {"error": "not found"})
-            sid = unquote(self.path[len("/api/swipe/"):])
-            with LOCK:
-                store.drop(sid)
-            WAKE.set()
+            sid = unquote(route[len("/api/swipe/"):])
+            try:
+                with LOCK:
+                    store.drop(sid)
+            except OSError:
+                return self.send_json(500, {"error": "Could not write reviews to disk"})
+            if not local_only:
+                WAKE.set()
             return self.send_json(200, {"ok": True})
 
     return Handler
@@ -249,18 +314,23 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("deck_dir")
     ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--save-play", default="icp-swipe-save")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--local-only", action="store_true", help="Save reviews.json on disk without calling Deepline")
+    mode.add_argument("--save-play", default="icp-swipe-save")
     ap.add_argument("--reviewer", default=os.environ.get("USER", "reviewer"))
     a = ap.parse_args()
     deck = os.path.abspath(a.deck_dir)
     if not os.path.exists(os.path.join(deck, "index.html")):
         raise SystemExit(f"No index.html in {deck}. Run build_deck.py first.")
-    store = Store(deck)
-    if store.removes or any(not v.get("saved_to_deepline") for v in store.data.values()):
-        WAKE.set()  # anything a previous session couldn't send goes again now
-    threading.Thread(target=saver, args=(store, a.save_play, a.reviewer), daemon=True).start()
+    store = LocalReviews(deck) if a.local_only else Store(deck)
     server = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(deck, store, a.port))
-    print(f"ICP spot check: http://localhost:{a.port}  (saving to Deepline with {a.save_play}; Ctrl+C to stop)", flush=True)
+    if not a.local_only:
+        if store.removes or any(not v.get("saved_to_deepline") for v in store.data.values()):
+            WAKE.set()  # anything a previous session couldn't send goes again now
+        threading.Thread(target=saver, args=(store, a.save_play, a.reviewer), daemon=True).start()
+    print(f"ICP spot check: http://127.0.0.1:{a.port} (Ctrl+C to stop)", flush=True)
+    print(f"Reviews: {store.path}", flush=True)
+    print("Local only" if a.local_only else f"Syncing to Deepline with {a.save_play}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

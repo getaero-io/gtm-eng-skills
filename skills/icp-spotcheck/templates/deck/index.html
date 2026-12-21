@@ -1,262 +1,315 @@
 <title>ICP Spot Check</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap"
+/>
 <style>
-/* Palette: Radix Colors (radix-ui.com/colors) - Sand neutrals, Jade for fit, Ruby for not a fit, ink as the accent. */
-:root{
-  --bg:#f9f9f8; --surface:#fdfdfc; --fg:#21201c; --muted:#63635e; --faint:#8d8d86;
-  --line:#e9e8e6; --line-strong:#dad9d6; --hover:#f1f0ef;
-  --brand:#21201c; --brand-soft:#f1f0ef; --on-brand:#fdfdfc;
-  --fit:#29a383; --nofit:#e54666; --live:#21201c; --unsure:#bcbbb5;
-  --fit-soft:#e6f7ed; --nofit-soft:#feeaed; --fit-soft-2:#d6f1e3; --nofit-soft-2:#ffdce1;
-  --fit-ink:#208368; --nofit-ink:#ca244d; --fit-line:#acdec8; --nofit-line:#f8bfc8;
-  --shadow:0 0 0 1px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -4px rgba(0,0,0,.07);
-  --img-outline:rgba(0,0,0,.1);
-  --sans:"Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --ease-out:cubic-bezier(0.23, 1, 0.32, 1);
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#111110; --surface:#191918; --fg:#eeeeec; --muted:#b5b3ad; --faint:#6f6d66;
-  --line:#2a2a28; --line-strong:#3b3a37; --hover:#222221;
-  --brand:#eeeeec; --brand-soft:#222221; --on-brand:#111110;
-  --fit:#29a383; --nofit:#e54666; --live:#eeeeec; --unsure:#62605b;
-  --fit-soft:#0f2e22; --nofit-soft:#3a141e; --fit-soft-2:#0b3b2c; --nofit-soft-2:#4e1325;
-  --fit-ink:#1fd8a4; --nofit-ink:#ff949d; --fit-line:#1b5745; --nofit-line:#6f2539;
-  --shadow:0 0 0 1px rgba(255,255,255,.07), 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -6px rgba(0,0,0,.5);
-  --img-outline:rgba(255,255,255,.1); color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#111110; --surface:#191918; --fg:#eeeeec; --muted:#b5b3ad; --faint:#6f6d66;
-  --line:#2a2a28; --line-strong:#3b3a37; --hover:#222221;
-  --brand:#eeeeec; --brand-soft:#222221; --on-brand:#111110;
-  --fit:#29a383; --nofit:#e54666; --live:#eeeeec; --unsure:#62605b;
-  --fit-soft:#0f2e22; --nofit-soft:#3a141e; --fit-soft-2:#0b3b2c; --nofit-soft-2:#4e1325;
-  --fit-ink:#1fd8a4; --nofit-ink:#ff949d; --fit-line:#1b5745; --nofit-line:#6f2539;
-  --shadow:0 0 0 1px rgba(255,255,255,.07), 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -6px rgba(0,0,0,.5);
-  --img-outline:rgba(255,255,255,.1); color-scheme:dark}
+  /* Palette: Radix Colors (radix-ui.com/colors) - Sand neutrals, Jade for fit, Ruby for not a fit, ink as the accent. */
+  :root{
+    --bg:#f9f9f8; --surface:#fdfdfc; --fg:#21201c; --muted:#63635e; --faint:#8d8d86;
+    --line:#e9e8e6; --line-strong:#dad9d6; --hover:#f1f0ef;
+    --brand:#21201c; --brand-soft:#f1f0ef; --on-brand:#fdfdfc;
+    --fit:#29a383; --nofit:#e54666; --live:#21201c; --unsure:#bcbbb5;
+    --fit-soft:#e6f7ed; --nofit-soft:#feeaed; --fit-soft-2:#d6f1e3; --nofit-soft-2:#ffdce1;
+    --fit-ink:#208368; --nofit-ink:#ca244d; --fit-line:#acdec8; --nofit-line:#f8bfc8;
+    --shadow:0 0 0 1px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -4px rgba(0,0,0,.07);
+    --img-outline:rgba(0,0,0,.1);
+    --sans:"Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --ease-out:cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --bg:#111110; --surface:#191918; --fg:#eeeeec; --muted:#b5b3ad; --faint:#6f6d66;
+    --line:#2a2a28; --line-strong:#3b3a37; --hover:#222221;
+    --brand:#eeeeec; --brand-soft:#222221; --on-brand:#111110;
+    --fit:#29a383; --nofit:#e54666; --live:#eeeeec; --unsure:#62605b;
+    --fit-soft:#0f2e22; --nofit-soft:#3a141e; --fit-soft-2:#0b3b2c; --nofit-soft-2:#4e1325;
+    --fit-ink:#1fd8a4; --nofit-ink:#ff949d; --fit-line:#1b5745; --nofit-line:#6f2539;
+    --shadow:0 0 0 1px rgba(255,255,255,.07), 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -6px rgba(0,0,0,.5);
+    --img-outline:rgba(255,255,255,.1); color-scheme:dark}}
+  :root[data-theme="dark"]{
+    --bg:#111110; --surface:#191918; --fg:#eeeeec; --muted:#b5b3ad; --faint:#6f6d66;
+    --line:#2a2a28; --line-strong:#3b3a37; --hover:#222221;
+    --brand:#eeeeec; --brand-soft:#222221; --on-brand:#111110;
+    --fit:#29a383; --nofit:#e54666; --live:#eeeeec; --unsure:#62605b;
+    --fit-soft:#0f2e22; --nofit-soft:#3a141e; --fit-soft-2:#0b3b2c; --nofit-soft-2:#4e1325;
+    --fit-ink:#1fd8a4; --nofit-ink:#ff949d; --fit-line:#1b5745; --nofit-line:#6f2539;
+    --shadow:0 0 0 1px rgba(255,255,255,.07), 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -6px rgba(0,0,0,.5);
+    --img-outline:rgba(255,255,255,.1); color-scheme:dark}
 
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0}
-html,body{height:100%}
-body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;
-  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
-  padding-block:20px;overflow-x:hidden}
-.wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.main{display:grid;grid-template-columns:1fr;gap:14px}
-.side{display:flex;flex-direction:column;gap:14px;min-width:0}
-@media (min-width:720px){
-  .main{grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
-  .stack{height:clamp(600px, calc(100dvh - 80px), 760px)!important}
-  .banner{height:120px!important}
-  .side{position:sticky;top:max(16px, env(safe-area-inset-top, 0px))}
-}
-@media (max-width:719px){
-  .stack{height:600px!important}
-}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--fg);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;
+    padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+    padding-block:20px;overflow-x:hidden}
+  .wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  .main{display:grid;grid-template-columns:1fr;gap:14px}
+  .side{display:flex;flex-direction:column;gap:14px;min-width:0}
+  @media (min-width:720px){
+    .main{grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+    .stack{height:clamp(600px, calc(100dvh - 80px), 760px)!important}
+    .banner{height:120px!important}
+    .side{position:sticky;top:max(16px, env(safe-area-inset-top, 0px))}
+  }
+  @media (max-width:719px){
+    .stack{height:600px!important}
+  }
 
-header{display:flex;flex-direction:column;gap:8px}
-.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-h1{font-size:14px;font-weight:600;margin:0;letter-spacing:-.005em;display:flex;align-items:center;gap:8px}
-.mark{width:13px;height:13px;fill:var(--brand);flex:none;transform:translateY(-.5px)}
-.undo{position:relative;border:0;background:none;padding:0;font:500 12px var(--sans);color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
-.undo svg{width:13px;height:13px}
-.undo:hover{color:var(--fg)} .undo:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:2px}
-.dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px}
-.dot.f{background:var(--fit)} .dot.n{background:var(--nofit)}
-.segbar{width:100%;height:8px;border-radius:999px;background:var(--line);display:flex;overflow:hidden}
-.segbar i{display:block;height:100%;width:0;transition:width 200ms var(--ease-out)}
-.segbar .sf{background:var(--fit)} .segbar .sn{background:var(--nofit)} .segbar .su{background:var(--unsure)}
-.pct{font-size:12.5px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
-.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend b{color:var(--fg);font-weight:600}
-.sw{width:8px;height:8px;border-radius:2px;display:inline-block}
-.sw.f{background:var(--fit)} .sw.n{background:var(--nofit)} .sw.u{background:var(--unsure)} .sw.l{background:var(--line)}
-.hright{display:flex;align-items:center;gap:14px}
-.hrow{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}
-.hrow .hright{justify-self:end}
-.is-finished .side{opacity:.35;pointer-events:none;transition:opacity 200ms ease}
-.is-finished #bFinish{visibility:hidden}
-.link{border:0;background:none;padding:0;font:500 12.5px var(--sans);color:var(--muted);cursor:pointer;position:relative}
-.link:hover{color:var(--fg)}
-.finish{height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);font:500 12.5px var(--sans);cursor:pointer;transition:transform 160ms var(--ease-out), background-color 150ms ease}
-.finish:active{transform:scale(.96)}
-@media (hover:hover) and (pointer:fine){.finish:hover{background:var(--hover)}}
-.link:focus-visible,.finish:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
-.intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));background:rgba(0,0,0,.45)}
-.intro-card{width:min(440px,100%);background:var(--surface);opacity:1;border-radius:16px;box-shadow:var(--shadow);padding:24px;display:flex;flex-direction:column;gap:16px;
-  transition:transform 200ms var(--ease-out), opacity 200ms var(--ease-out)}
-.intro h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
-.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:12px}
-.steps li{counter-increment:s;display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:13.5px;line-height:1.5;color:var(--muted);text-wrap:pretty}
-.steps li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--hover);color:var(--fg);font:600 12px var(--sans);display:grid;place-items:center}
-.steps b{color:var(--fg);font-weight:600}
-.intro-lead{margin:-4px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted);text-wrap:pretty}
-.intro-lead b{color:var(--fg);font-weight:600}
-.say{display:flex;flex-direction:column;gap:6px}
-.say span{font-size:13px;color:var(--fg);background:var(--hover);border-radius:8px;padding:8px 10px}
-.k{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:0 7px;margin-right:2px}
-.k.f{background:var(--fit-soft);color:var(--fit-ink)} .k.n{background:var(--nofit-soft);color:var(--nofit-ink)} .k.u{background:var(--hover);color:var(--muted)}
-.tb.start{background:var(--brand);color:var(--on-brand);border-color:transparent;height:44px}
-.empty .sum{font-size:13px;color:var(--muted)}
-.empty .again{border:0;background:none;padding:0;margin-top:6px;font:500 12.5px var(--sans);color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.nudge{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);font-size:13px;line-height:1.45;color:var(--fg);text-wrap:pretty}
-.nudge-actions{display:flex;gap:8px}
-.nudge-send{height:32px;padding:0 12px;border:0;border-radius:8px;background:var(--brand);color:var(--on-brand);font:500 12.5px var(--sans);cursor:pointer;transition:transform 160ms var(--ease-out)}
-.nudge-send:active,.nudge-later:active{transform:scale(.96)}
-.nudge-later{height:32px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--muted);font:500 12.5px var(--sans);cursor:pointer}
-.nudge-later:hover{color:var(--fg)}
-.undo-row{display:flex;justify-content:space-between;margin-bottom:-6px}
-.undo-row #bUndo{margin-left:auto}
-.send-claude{margin-top:8px;padding:0 16px;background:var(--brand);color:var(--on-brand);border-color:transparent}
-.progress{display:flex;flex-direction:column;gap:8px}
-.prog-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.rail{height:2px;border-radius:2px;background:var(--line);position:relative;overflow:hidden}
-.rail i{position:absolute;inset:0 auto 0 0;background:var(--brand);transform-origin:left;transition:transform 200ms var(--ease-out)}
+  header{display:flex;flex-direction:column;gap:8px}
+  .hrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+  h1{font-size:14px;font-weight:600;margin:0;letter-spacing:-.005em;display:flex;align-items:center;gap:8px}
+  .mark{width:13px;height:13px;fill:var(--brand);flex:none;transform:translateY(-.5px)}
+  .undo{position:relative;border:0;background:none;padding:0;font:500 12px var(--sans);color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+  .undo svg{width:13px;height:13px}
+  .undo:hover{color:var(--fg)} .undo:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:2px}
+  .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .dot.f{background:var(--fit)} .dot.n{background:var(--nofit)}
+  .segbar{width:100%;height:8px;border-radius:999px;background:var(--line);display:flex;overflow:hidden}
+  .segbar i{display:block;height:100%;width:0;transition:width 200ms var(--ease-out)}
+  .segbar .sf{background:var(--fit)} .segbar .sn{background:var(--nofit)} .segbar .su{background:var(--unsure)}
+  .pct{font-size:12.5px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend b{color:var(--fg);font-weight:600}
+  .sw{width:8px;height:8px;border-radius:2px;display:inline-block}
+  .sw.f{background:var(--fit)} .sw.n{background:var(--nofit)} .sw.u{background:var(--unsure)} .sw.l{background:var(--line)}
+  .hright{display:flex;align-items:center;gap:8px;justify-self:end;white-space:nowrap}
+  @media (max-width:719px){
+    .hrow{grid-template-columns:1fr auto;gap:8px}
+    .hright{grid-column:1/-1;justify-self:stretch;flex-wrap:wrap}
+    .pct{margin-right:auto}
+  }
+  .is-finished .side{opacity:.35;pointer-events:none;transition:opacity 200ms ease}
+  .is-finished #bFinish,.is-finished #bDownload{display:none}
+  #bDownload:disabled{opacity:.5;cursor:default}
+  .link{border:0;background:none;padding:0;font:500 12.5px var(--sans);color:var(--muted);cursor:pointer;position:relative}
+  .link:hover{color:var(--fg)}
+  .finish{height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--fg);font:500 12.5px var(--sans);cursor:pointer;transition:transform 160ms var(--ease-out), background-color 150ms ease}
+  .finish:active{transform:scale(.96)}
+  @media (hover:hover) and (pointer:fine){.finish:enabled:hover{background:var(--hover)}}
+  .link:focus-visible,.finish:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+  .intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));background:rgba(0,0,0,.45)}
+  .intro-card{width:min(440px,100%);background:var(--surface);opacity:1;border-radius:16px;box-shadow:var(--shadow);padding:24px;display:flex;flex-direction:column;gap:16px;
+    transition:transform 200ms var(--ease-out), opacity 200ms var(--ease-out)}
+  .intro h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+  .steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:12px}
+  .steps li{counter-increment:s;display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:13.5px;line-height:1.5;color:var(--muted);text-wrap:pretty}
+  .steps li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--hover);color:var(--fg);font:600 12px var(--sans);display:grid;place-items:center}
+  .steps b{color:var(--fg);font-weight:600}
+  .intro-lead{margin:-4px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted);text-wrap:pretty}
+  .intro-lead b{color:var(--fg);font-weight:600}
+  .say{display:flex;flex-direction:column;gap:6px}
+  .say span{font-size:13px;color:var(--fg);background:var(--hover);border-radius:8px;padding:8px 10px}
+  .k{display:inline-block;font-size:12px;font-weight:500;border-radius:6px;padding:0 7px;margin-right:2px}
+  .k.f{background:var(--fit-soft);color:var(--fit-ink)} .k.n{background:var(--nofit-soft);color:var(--nofit-ink)} .k.u{background:var(--hover);color:var(--muted)}
+  .tb.start{background:var(--brand);color:var(--on-brand);border-color:transparent;height:44px}
+  .empty .sum{font-size:13px;color:var(--muted)}
+  .empty .again{border:0;background:none;padding:0;margin-top:6px;font:500 12.5px var(--sans);color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .nudge{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);font-size:13px;line-height:1.45;color:var(--fg);text-wrap:pretty}
+  .nudge-actions{display:flex;gap:8px}
+  .nudge-send{height:32px;padding:0 12px;border:0;border-radius:8px;background:var(--brand);color:var(--on-brand);font:500 12.5px var(--sans);cursor:pointer;transition:transform 160ms var(--ease-out)}
+  .nudge-send:active,.nudge-later:active{transform:scale(.96)}
+  .nudge-later{height:32px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--muted);font:500 12.5px var(--sans);cursor:pointer}
+  .nudge-later:hover{color:var(--fg)}
+  .undo-row{display:flex;justify-content:space-between;margin-bottom:-6px}
+  .undo-row #bUndo{margin-left:auto}
+  .send-claude{margin-top:8px;padding:0 16px;background:var(--brand);color:var(--on-brand);border-color:transparent}
+  .progress{display:flex;flex-direction:column;gap:8px}
+  .prog-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .rail{height:2px;border-radius:2px;background:var(--line);position:relative;overflow:hidden}
+  .rail i{position:absolute;inset:0 auto 0 0;background:var(--brand);transform-origin:left;transition:transform 200ms var(--ease-out)}
 
-.stack{position:relative;height:min(500px, 66vh);min-height:450px}
-.card{position:absolute;inset:0;background:var(--surface);border-radius:16px;box-shadow:var(--shadow);
-  padding:0;display:flex;flex-direction:column;gap:0;touch-action:none;user-select:none;cursor:grab;overflow:hidden}
-.card.under{transform:translateY(10px) scale(.96);pointer-events:none;box-shadow:0 0 0 1px var(--line)}
-.card.settle{transition:transform 200ms var(--ease-out)}
-.card.out{transition:transform 200ms var(--ease-out), opacity 200ms var(--ease-out)}
-.card .edge{position:absolute;inset:0;border-radius:16px;pointer-events:none;opacity:0;border:1.5px solid;transition:opacity 150ms ease}
-.edge.f{border-color:var(--fit)} .edge.n{border-color:var(--nofit)}
-.card[data-pending="fit"] .edge.f, .card[data-pending="not_fit"] .edge.n{opacity:1}
+  .stack{position:relative;height:min(500px, 66vh);min-height:450px}
+  .card{position:absolute;inset:0;background:var(--surface);border-radius:16px;box-shadow:var(--shadow);
+    padding:0;display:flex;flex-direction:column;gap:0;touch-action:none;user-select:none;cursor:grab;overflow:hidden}
+  .card.under{transform:translateY(10px) scale(.96);pointer-events:none;box-shadow:0 0 0 1px var(--line)}
+  .card.settle{transition:transform 200ms var(--ease-out)}
+  .card.out{transition:transform 200ms var(--ease-out), opacity 200ms var(--ease-out)}
+  .card .edge{position:absolute;inset:0;border-radius:16px;pointer-events:none;opacity:0;border:1.5px solid;transition:opacity 150ms ease}
+  .edge.f{border-color:var(--fit)} .edge.n{border-color:var(--nofit)}
+  .card[data-pending="fit"] .edge.f, .card[data-pending="not_fit"] .edge.n{opacity:1}
 
-.banner{height:96px;flex:none;box-shadow:inset 0 -1px 0 var(--img-outline);background:var(--hover) center/cover no-repeat}
-.top{position:relative;padding:0 18px;display:flex;flex-direction:column;gap:2px}
-.toprow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:-40px}
-.avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;background:var(--hover);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--img-outline)}
-.avatar.fallback{font-size:22px}
-.cochip{display:flex;align-items:center;gap:8px;min-width:0;max-width:55%;padding-bottom:4px}
-.logo{width:28px;height:28px;border-radius:6px;object-fit:cover;flex:none;background:var(--surface);outline:1px solid var(--img-outline);outline-offset:-1px}
-.logo.fallback{font-size:11px}
-.cochip-link{display:flex;align-items:center;gap:8px;min-width:0;color:inherit;text-decoration:none}
-a.cochip-link:hover .coname{text-decoration:underline}
-.name-link{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
-a.name-link:hover{text-decoration:underline;text-underline-offset:3px}
-.li{width:13px;height:13px;fill:#0a66c2;flex:none;margin-left:6px;vertical-align:-1px;opacity:.9}
-a:hover .li{opacity:1}
-.about{display:flex;flex-direction:column;gap:4px}
-.about-label{font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
-.about-text{text-wrap:pretty;margin:0;font-size:12.5px;line-height:1.45;color:var(--muted);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.about.open .about-text{display:block;-webkit-line-clamp:unset;white-space:pre-line}
-.about-more{position:relative;align-self:flex-start;border:0;background:none;padding:0;font:500 12px var(--sans);color:var(--fg);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px;cursor:pointer}
-.about-more:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:2px}
-.undo::after,.about-more::after{content:"";position:absolute;inset:-12px -10px}
-.whylabel{color:var(--faint);flex:none}
-.coname{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fallback{display:grid;place-items:center;font:600 13px var(--sans);color:var(--muted);background:var(--hover)}
-.name{font-size:19px;font-weight:600;letter-spacing:-.015em;line-height:1.25;margin:8px 0 0;text-wrap:balance}
-.headline{font-size:13px;line-height:1.45;text-wrap:pretty;color:var(--fg);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.loc{font-size:12px;color:var(--muted);margin:0}
-.body{padding:12px 18px 0;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow:auto}
-.does{margin:0;padding:12px;border-radius:10px;background:var(--hover);display:flex;flex-direction:column;gap:6px}
-.does p{margin:0;font-size:13.5px;line-height:1.5;text-wrap:pretty}
-.does .tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:11.5px;color:var(--muted);background:var(--surface);box-shadow:0 0 0 1px var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tag.money{color:var(--fg)}
-.facts{margin:0;display:flex;flex-direction:column;gap:6px}
-.fact{display:grid;grid-template-columns:64px 1fr;gap:12px;font-size:13px}
-.fact dt{color:var(--faint)}
-.fact dd{margin:0;color:var(--fg);min-width:0}
-.fact dd span{color:var(--muted)}
-.nodata{margin:0;font-size:12.5px;color:var(--muted)}
-.foot{display:flex;justify-content:flex-start;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:10px 18px 14px;border-top:1px solid var(--line);margin-top:auto}
-.foot .why{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg);text-decoration:none}
-a.why:hover{color:var(--brand)}
-.foot .arrow{color:var(--faint)}
-a.why:hover .arrow{color:var(--brand)}
+  .banner{height:96px;flex:none;box-shadow:inset 0 -1px 0 var(--img-outline);background:var(--hover) center/cover no-repeat}
+  .top{position:relative;padding:0 18px;display:flex;flex-direction:column;gap:2px}
+  .toprow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:-40px}
+  .avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;background:var(--hover);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--img-outline)}
+  .avatar.fallback{font-size:22px}
+  .cochip{display:flex;align-items:center;gap:8px;min-width:0;max-width:55%;padding-bottom:4px}
+  .logo{width:28px;height:28px;border-radius:6px;object-fit:cover;flex:none;background:var(--surface);outline:1px solid var(--img-outline);outline-offset:-1px}
+  .logo.fallback{font-size:11px}
+  .cochip-link{display:flex;align-items:center;gap:8px;min-width:0;color:inherit;text-decoration:none}
+  a.cochip-link:hover .coname{text-decoration:underline}
+  .name-link{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+  a.name-link:hover{text-decoration:underline;text-underline-offset:3px}
+  .li{width:13px;height:13px;fill:#0a66c2;flex:none;margin-left:6px;vertical-align:-1px;opacity:.9}
+  a:hover .li{opacity:1}
+  .about{display:flex;flex-direction:column;gap:4px}
+  .about-label{font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
+  .about-text{text-wrap:pretty;margin:0;font-size:12.5px;line-height:1.45;color:var(--muted);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .about.open .about-text{display:block;-webkit-line-clamp:unset;white-space:pre-line}
+  .about-more{position:relative;align-self:flex-start;border:0;background:none;padding:0;font:500 12px var(--sans);color:var(--fg);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px;cursor:pointer}
+  .about-more:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:2px}
+  .undo::after,.about-more::after{content:"";position:absolute;inset:-12px -10px}
+  .whylabel{color:var(--faint);flex:none}
+  .coname{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fallback{display:grid;place-items:center;font:600 13px var(--sans);color:var(--muted);background:var(--hover)}
+  .name{font-size:19px;font-weight:600;letter-spacing:-.015em;line-height:1.25;margin:8px 0 0;text-wrap:balance}
+  .headline{font-size:13px;line-height:1.45;text-wrap:pretty;color:var(--fg);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .loc{font-size:12px;color:var(--muted);margin:0}
+  .body{padding:12px 18px 0;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow:auto}
+  .does{margin:0;padding:12px;border-radius:10px;background:var(--hover);display:flex;flex-direction:column;gap:6px}
+  .does p{margin:0;font-size:13.5px;line-height:1.5;text-wrap:pretty}
+  .does .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:11.5px;color:var(--muted);background:var(--surface);box-shadow:0 0 0 1px var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tag.money{color:var(--fg)}
+  .facts{margin:0;display:flex;flex-direction:column;gap:6px}
+  .fact{display:grid;grid-template-columns:64px 1fr;gap:12px;font-size:13px}
+  .fact dt{color:var(--faint)}
+  .fact dd{margin:0;color:var(--fg);min-width:0}
+  .fact dd span{color:var(--muted)}
+  .nodata{margin:0;font-size:12.5px;color:var(--muted)}
+  .foot{display:flex;justify-content:flex-start;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:10px 18px 14px;border-top:1px solid var(--line);margin-top:auto}
+  .foot .why{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg);text-decoration:none}
+  a.why:hover{color:var(--brand)}
+  .foot .arrow{color:var(--faint)}
+  a.why:hover .arrow{color:var(--brand)}
 
-.verdicts{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
-.tb.u{padding:0 14px;color:var(--muted)}
-.tb.u svg{color:var(--faint)}
-.verdicts .tb{height:48px;font-size:14px;border-radius:12px}
-.tb{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);
-  font:500 13px var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
-  transition:transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease}
-.tb:active{transform:scale(.96)}
-@media (hover:hover) and (pointer:fine){.tb:hover{background:var(--hover)}}
-.tb:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.tb svg{width:16px;height:16px;flex:none}
-.tb.f,.tb.n{border-color:transparent}
-.tb.f{background:var(--fit-soft);color:var(--fit-ink)}
-.tb.n{background:var(--nofit-soft);color:var(--nofit-ink)}
-.tb.f svg{color:var(--fit)} .tb.n svg{color:var(--nofit)}
-@media (hover:hover) and (pointer:fine){ .tb.f:hover{background:var(--fit-soft-2)} .tb.n:hover{background:var(--nofit-soft-2)} }}}
-.tb.f[aria-pressed="true"]{background:var(--fit-soft-2);box-shadow:inset 0 0 0 1.5px var(--fit)}
-.tb.n[aria-pressed="true"]{background:var(--nofit-soft-2);box-shadow:inset 0 0 0 1.5px var(--nofit)}
+  .verdicts{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
+  .tb.u{padding:0 14px;color:var(--muted)}
+  .tb.u svg{color:var(--faint)}
+  .verdicts .tb{height:48px;font-size:14px;border-radius:12px}
+  .tb{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+    font:500 13px var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+    transition:transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease}
+  .tb:active{transform:scale(.96)}
+  @media (hover:hover) and (pointer:fine){.tb:hover{background:var(--hover)}}
+  .tb:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .tb svg{width:16px;height:16px;flex:none}
+  .tb.f,.tb.n{border-color:transparent}
+  .tb.f{background:var(--fit-soft);color:var(--fit-ink)}
+  .tb.n{background:var(--nofit-soft);color:var(--nofit-ink)}
+  .tb.f svg{color:var(--fit)} .tb.n svg{color:var(--nofit)}
+  @media (hover:hover) and (pointer:fine){ .tb.f:hover{background:var(--fit-soft-2)} .tb.n:hover{background:var(--nofit-soft-2)} }}}
+  .tb.f[aria-pressed="true"]{background:var(--fit-soft-2);box-shadow:inset 0 0 0 1.5px var(--fit)}
+  .tb.n[aria-pressed="true"]{background:var(--nofit-soft-2);box-shadow:inset 0 0 0 1.5px var(--nofit)}
 
-/* Composer: the "why" box, with a mic like a chat app's */
-.composer{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
-.comp-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.comp-title{font-size:14px;font-weight:600;letter-spacing:-.005em;text-wrap:balance}
-.composer .ask{margin:-6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45;text-wrap:pretty;min-height:0}
-.composer.asking .comp-title{color:var(--nofit)}
-.field{display:flex;align-items:center;gap:6px;border:1px solid var(--line-strong);background:var(--bg);border-radius:12px;padding:4px 4px 4px 12px;
-  transition:border-color 150ms ease, box-shadow 150ms ease}
-.field:focus-within{border-color:var(--line-strong)}
-.field.wanting{border-color:var(--nofit-line);box-shadow:0 0 0 3px var(--nofit-soft)}
-#why{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--fg);font:14px var(--sans);height:34px}
-#why::placeholder{color:var(--faint)}
-.iconbtn{width:34px;height:34px;border-radius:8px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none;
-  transition:transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease}
-.iconbtn:active{transform:scale(.96)}
-@media (hover:hover) and (pointer:fine){.iconbtn:hover{background:var(--hover);color:var(--fg)}}
-.iconbtn:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
-.iconbtn svg{width:18px;height:18px}
-.iconbtn.mic{width:auto;padding:0 12px 0 10px;gap:6px;display:inline-flex;align-items:center;background:var(--brand);color:var(--on-brand);font:500 13px var(--sans);flex-direction:row-reverse}
-@media (hover:hover) and (pointer:fine){.iconbtn.mic:hover{background:var(--brand);color:var(--on-brand);opacity:.9}}
-.iconbtn.mic svg{width:16px;height:16px}
-.iconbtn.mic[aria-pressed="true"]{background:var(--nofit);color:#fff}
-.field.voice{border-color:var(--line-strong);box-shadow:0 0 0 3px var(--hover)}
-.rec{flex:none;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:2px 8px}
-.iconbtn.send{background:var(--brand);color:#fff}
-.iconbtn.send:disabled{background:var(--line);color:var(--faint);cursor:default}
-.cmds{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--faint)}
-.cmds span{margin-right:2px}
-.cmds i{font-style:normal;color:var(--muted);background:var(--hover);border-radius:6px;padding:1px 7px}
-.tip{font-size:12px;color:var(--faint);line-height:1.5;text-wrap:pretty}
-.tip q{quotes:"“" "”";color:var(--muted)}
-.heard{font-size:13px;color:var(--muted);min-height:0}
-.heard:empty{display:none}
+  /* Composer: the "why" box, with a mic like a chat app's */
+  .composer{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+  .comp-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .comp-title{font-size:14px;font-weight:600;letter-spacing:-.005em;text-wrap:balance}
+  .composer .ask{margin:-6px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45;text-wrap:pretty;min-height:0}
+  .composer.asking .comp-title{color:var(--nofit)}
+  .field{display:flex;align-items:center;gap:6px;border:1px solid var(--line-strong);background:var(--bg);border-radius:12px;padding:4px 4px 4px 12px;
+    transition:border-color 150ms ease, box-shadow 150ms ease}
+  .field:focus-within{border-color:var(--line-strong)}
+  .field.wanting{border-color:var(--nofit-line);box-shadow:0 0 0 3px var(--nofit-soft)}
+  #why{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--fg);font:14px var(--sans);height:34px}
+  #why::placeholder{color:var(--faint)}
+  .iconbtn{width:34px;height:34px;border-radius:8px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none;
+    transition:transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease}
+  .iconbtn:active{transform:scale(.96)}
+  @media (hover:hover) and (pointer:fine){.iconbtn:hover{background:var(--hover);color:var(--fg)}}
+  .iconbtn:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+  .iconbtn svg{width:18px;height:18px}
+  .iconbtn.mic{width:auto;padding:0 12px 0 10px;gap:6px;display:inline-flex;align-items:center;background:var(--brand);color:var(--on-brand);font:500 13px var(--sans);flex-direction:row-reverse}
+  @media (hover:hover) and (pointer:fine){.iconbtn.mic:hover{background:var(--brand);color:var(--on-brand);opacity:.9}}
+  .iconbtn.mic svg{width:16px;height:16px}
+  .iconbtn.mic[aria-pressed="true"]{background:var(--nofit);color:#fff}
+  .field.voice{border-color:var(--line-strong);box-shadow:0 0 0 3px var(--hover)}
+  .rec{flex:none;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:2px 8px}
+  .iconbtn.send{background:var(--brand);color:#fff}
+  .iconbtn.send:disabled{background:var(--line);color:var(--faint);cursor:default}
+  .cmds{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--faint)}
+  .cmds span{margin-right:2px}
+  .cmds i{font-style:normal;color:var(--muted);background:var(--hover);border-radius:6px;padding:1px 7px}
+  .tip{font-size:12px;color:var(--faint);line-height:1.5;text-wrap:pretty}
+  .tip q{quotes:"“" "”";color:var(--muted)}
+  .heard{font-size:13px;color:var(--muted);min-height:0}
+  .heard:empty{display:none}
 
-.keys{display:none;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--faint)}
-@media (hover:hover) and (pointer:fine){.keys{display:flex}}
-kbd{font:11px var(--mono);color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;margin-right:4px;background:var(--surface)}
-.status{min-height:18px;font-size:12px;color:var(--muted);text-wrap:pretty}
+  .keys{display:none;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--faint)}
+  @media (hover:hover) and (pointer:fine){.keys{display:flex}}
+  kbd{font:11px var(--mono);color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;margin-right:4px;background:var(--surface)}
+  .status{min-height:18px;font-size:12px;color:var(--muted);text-wrap:pretty}
 
-.empty{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;
-  border:1px dashed var(--line-strong);border-radius:12px;color:var(--muted);padding:24px}
-.empty strong{color:var(--fg);font-weight:600;font-size:15px}
-@media (prefers-reduced-motion: reduce){.card.settle,.card.out,.rail i{transition:none}}
+  .empty{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;
+    border:1px dashed var(--line-strong);border-radius:12px;color:var(--muted);padding:24px}
+  .empty strong{color:var(--fg);font-weight:600;font-size:15px}
+  @media (prefers-reduced-motion: reduce){.card.settle,.card.out,.rail i{transition:none}}
 </style>
 
-<div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
+<div
+  class="intro"
+  id="intro"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="introTitle"
+>
   <div class="intro-card" id="introP1">
     <h2 id="introTitle">How it works</h2>
     <ol class="steps">
-      <li><span><b>Look at who they are.</b> Their role, company, etc.</span></li>
-      <li><span><b>Decide.</b> <span class="k f">Good fit</span> <span class="k n">Bad fit</span> <span class="k u">Unsure</span></span></li>
-      <li><span><b>Say why on bad fits.</b> Your reasons teach the filter. Unsure never counts.</span></li>
-      <li><span><b>Finish anytime.</b> <span id="introSave">Your answers are saved as you go.</span></span></li>
+      <li>
+        <span><b>Look at who they are.</b> Their role, company, etc.</span>
+      </li>
+      <li>
+        <span
+          ><b>Decide.</b> <span class="k f">Good fit</span>
+          <span class="k n">Bad fit</span> <span class="k u">Unsure</span></span
+        >
+      </li>
+      <li>
+        <span
+          ><b>Say why on bad fits.</b> Your reasons teach the filter. Unsure
+          never counts.</span
+        >
+      </li>
+      <li>
+        <span
+          ><b>Finish anytime.</b>
+          <span id="introSave">Your answers are saved as you go.</span></span
+        >
+      </li>
     </ol>
     <button class="tb start" id="bNext" type="button">Next</button>
   </div>
   <div class="intro-card" id="introP2" hidden>
     <h2>Or just talk</h2>
-    <p class="intro-lead">No swiping needed. Tap <b>Talk</b> once and say what you think. It swipes for you.</p>
-    <div class="say"><span>“good fit, RevOps lead at a funded SaaS”</span><span>“nah, one-person agency”</span></div>
+    <p class="intro-lead">
+      No swiping needed. Tap <b>Talk</b> once and say what you think. It swipes
+      for you.
+    </p>
+    <div class="say">
+      <span>“good fit, RevOps lead at a funded SaaS”</span
+      ><span>“nah, one-person agency”</span>
+    </div>
     <button class="tb start" id="bStart" type="button">Start reviewing</button>
   </div>
 </div>
-</div>
 <div class="wrap">
   <header>
-    <div class="hrow"><h1>ICP spot check</h1><button class="link hmid" id="bHelp" type="button">How it works</button><div class="hright"><span class="pct" id="pct">0% reviewed</span><button class="finish" id="bFinish" type="button">Finish</button></div></div>
-    <div class="segbar" role="img" aria-label="Review progress" id="segbar"><i class="sf" id="segF"></i><i class="sn" id="segN"></i><i class="su" id="segU"></i></div>
+    <div class="hrow">
+      <h1>ICP spot check</h1>
+      <button class="link hmid" id="bHelp" type="button">How it works</button>
+      <div class="hright">
+        <span class="pct" id="pct">0% reviewed</span>
+        <button class="finish" id="bDownload" type="button" disabled>
+          Download reviews
+        </button>
+        <button class="finish" id="bFinish" type="button">Finish</button>
+      </div>
+    </div>
+    <div id="saving" role="status" hidden>Saving changes…</div>
+    <div id="writeError" role="alert" hidden>
+      Some changes could not be saved. Download reviews before leaving.
+    </div>
+    <div class="segbar" role="img" aria-label="Review progress" id="segbar">
+      <i class="sf" id="segF"></i><i class="sn" id="segN"></i
+      ><i class="su" id="segU"></i>
+    </div>
     <div class="legend">
       <span><i class="sw f"></i>Good fit <b id="lF">0</b></span>
       <span><i class="sw n"></i>Bad fit <b id="lN">0</b></span>
@@ -264,544 +317,1451 @@ kbd{font:11px var(--mono);color:var(--muted);border:1px solid var(--line);border
     </div>
   </header>
 
-
   <div class="main">
-  <div class="stack" id="stack"><div class="empty">Loading people…</div></div>
-  <div class="side">
+    <div class="stack" id="stack"><div class="empty">Loading people…</div></div>
+    <div class="side">
+      <div class="undo-row">
+        <button class="undo" id="bSendClaude" hidden>
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg
+          >Send to Claude</button
+        ><button class="undo" id="bUndo">
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M6 4L3 7l3 3" />
+            <path d="M3 7h6.5a3.5 3.5 0 010 7H8" /></svg
+          >Undo
+        </button>
+      </div>
+      <div class="nudge" id="nudge" hidden role="status">
+        <span id="nudgeText"
+          >20 reviewed. Send them to Claude so nothing is lost if you stop
+          here?</span
+        >
+        <div class="nudge-actions">
+          <button class="nudge-send" id="bNudgeSend" type="button">
+            Send to Claude</button
+          ><button class="nudge-later" id="bNudgeLater" type="button">
+            Later
+          </button>
+        </div>
+      </div>
+      <div class="verdicts">
+        <button class="tb n" id="bNo" aria-pressed="false">
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
+            <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /></svg
+          >Bad fit
+        </button>
+        <button class="tb u" id="bUnsure">
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          >
+            <path d="M3.5 8h9" /></svg
+          >Unsure
+        </button>
+        <button class="tb f" id="bYes" aria-pressed="false">
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3.5 8.5l3 3 6-7" /></svg
+          >Good fit
+        </button>
+      </div>
 
-  <div class="undo-row"><button class="undo" id="bSendClaude" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg>Send to Claude</button><button class="undo" id="bUndo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4L3 7l3 3"/><path d="M3 7h6.5a3.5 3.5 0 010 7H8"/></svg>Undo</button></div>
-  <div class="nudge" id="nudge" hidden role="status">
-    <span id="nudgeText">20 reviewed. Send them to Claude so nothing is lost if you stop here?</span>
-    <div class="nudge-actions"><button class="nudge-send" id="bNudgeSend" type="button">Send to Claude</button><button class="nudge-later" id="bNudgeLater" type="button">Later</button></div>
-  </div>
-  <div class="verdicts">
-    <button class="tb n" id="bNo" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>Bad fit</button>
-    <button class="tb u" id="bUnsure"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 8h9"/></svg>Unsure</button>
-    <button class="tb f" id="bYes" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>Good fit</button>
-  </div>
+      <div class="composer" id="composer">
+        <div class="comp-head">
+          <span class="comp-title" id="compTitle">Add a reason</span>
+        </div>
+        <p class="ask" id="ask">Optional. It helps the filter learn.</p>
+        <div class="field" id="field">
+          <input
+            id="why"
+            type="text"
+            autocomplete="off"
+            placeholder="Why? e.g. runs RevOps at a B2B SaaS company"
+          />
+          <button
+            class="iconbtn mic"
+            id="bMic"
+            aria-label="Talk instead of typing"
+            aria-pressed="false"
+            hidden
+          >
+            <span class="mic-label" id="micText">Talk</span
+            ><svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="7" y="2.5" width="6" height="10" rx="3" />
+              <path d="M4.5 9.5a5.5 5.5 0 0011 0" />
+              <path d="M10 15v2.5" />
+            </svg>
+          </button>
+        </div>
+        <div class="heard" id="heard"></div>
+        <div class="tip" id="tip">
+          Try <q>good fit, RevOps at a funded SaaS</q> or
+          <q>nah, one-person agency</q>.
+        </div>
+        <div class="cmds" id="cmds" hidden>
+          <span>Also say</span><i>unsure</i><i>undo</i><i>skip</i><i>next</i>
+        </div>
+      </div>
 
-  <div class="composer" id="composer">
-    <div class="comp-head"><span class="comp-title" id="compTitle">Add a reason</span></div>
-    <p class="ask" id="ask">Optional. It helps the filter learn.</p>
-    <div class="field" id="field">
-      <input id="why" type="text" autocomplete="off" placeholder="Why? e.g. runs RevOps at a B2B SaaS company">
-      <button class="iconbtn mic" id="bMic" aria-label="Talk instead of typing" aria-pressed="false" hidden>
-        <span class="mic-label" id="micText">Talk</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0011 0"/><path d="M10 15v2.5"/></svg>
-      </button>
+      <div class="keys">
+        <span><kbd>←</kbd><kbd>→</kbd>Pick</span><span><kbd>↵</kbd>Save</span
+        ><span><kbd>⌫</kbd>Undo</span><span><kbd>U</kbd>Unsure</span
+        ><span><kbd>S</kbd>Skip</span>
+      </div>
+      <div class="status" id="status"></div>
     </div>
-    <div class="heard" id="heard"></div>
-    <div class="tip" id="tip">Try <q>good fit, RevOps at a funded SaaS</q> or <q>nah, one-person agency</q>.</div>
-    <div class="cmds" id="cmds" hidden><span>Also say</span><i>unsure</i><i>undo</i><i>skip</i><i>next</i></div>
-  </div>
-
-  <div class="keys"><span><kbd>←</kbd><kbd>→</kbd>Pick</span><span><kbd>↵</kbd>Save</span><span><kbd>⌫</kbd>Undo</span><span><kbd>U</kbd>Unsure</span><span><kbd>S</kbd>Skip</span></div>
-  <div class="status" id="status"></div>
-  </div>
   </div>
 </div>
 
 <script>
-const THRESHOLD = 0.7;
-// Two ways to run this page:
-//  - Claude artifact: swipes live in the artifact's database; "Send to Claude" hands them to the agent, which saves them to Deepline.
-//  - Local (Codex, Claude Code): scripts/serve_deck.py serves this page on localhost and saves every swipe to Deepline as it happens.
-const LOCAL = /^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-async function api(method, path, body){
-  const r = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error || r.statusText), { code: j.code || "server_error" });
-  return j;
-}
-// Chrome's built-in speech recognition, shaped like the artifact's dictation capability.
-function browserDictation(){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return null;
-  let rec = null, stopping = false; const h = {};
-  return {
-    onPartial(f){ h.p = f; }, onFinal(f){ h.f = f; }, onState(f){ h.s = f; },
-    start(){
-      return new Promise((resolve, reject) => {
-        rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || "en-US"; stopping = false;
-        rec.onstart = () => { h.s && h.s({ state: "listening" }); resolve(); };
-        rec.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { stopping = true; reject({ code: "not_granted" }); } };
-        rec.onend = () => { h.s && h.s({ state: "idle", reason: stopping ? "viewer_stopped" : "ended" }); };
-        rec.onresult = (ev) => {
-          let interim = "";
-          for (let i = ev.resultIndex; i < ev.results.length; i++){ const r = ev.results[i]; if (r.isFinal) h.f && h.f({ text: r[0].transcript }); else interim += r[0].transcript; }
-          if (interim) h.p && h.p({ text: interim });
-        };
-        try { rec.start(); } catch (e) { reject(e); }
+  const THRESHOLD = 0.7;
+  // Two ways to run this page:
+  //  - Claude artifact: swipes live in the artifact's database; "Send to Claude" hands them to the agent, which saves them to Deepline.
+  //  - Local (Codex, Claude Code): scripts/serve_deck.py serves this page on localhost and saves every swipe on disk, optionally syncing to Deepline.
+  const LOCAL =
+    /^https?:$/.test(location.protocol) &&
+    /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  let localOnly = false,
+    writeBase = '/api';
+  async function api(method, path, body) {
+    const r = await fetch(path, {
+      method,
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+      keepalive: method !== 'GET',
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok)
+      throw Object.assign(new Error(j.error || r.statusText), {
+        code: j.code || 'server_error',
       });
-    },
-    stop(){ stopping = true; try { rec && rec.stop(); } catch (e) {} return Promise.resolve(); }
+    return j;
+  }
+  // Chrome's built-in speech recognition, shaped like the artifact's dictation capability.
+  function browserDictation() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return null;
+    let rec = null,
+      stopping = false;
+    const h = {};
+    return {
+      onPartial(f) {
+        h.p = f;
+      },
+      onFinal(f) {
+        h.f = f;
+      },
+      onState(f) {
+        h.s = f;
+      },
+      start() {
+        return new Promise((resolve, reject) => {
+          rec = new SR();
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.lang = navigator.language || 'en-US';
+          stopping = false;
+          rec.onstart = () => {
+            h.s && h.s({ state: 'listening' });
+            resolve();
+          };
+          rec.onerror = (e) => {
+            if (
+              e.error === 'not-allowed' ||
+              e.error === 'service-not-allowed'
+            ) {
+              stopping = true;
+              reject({ code: 'not_granted' });
+            }
+          };
+          rec.onend = () => {
+            h.s &&
+              h.s({
+                state: 'idle',
+                reason: stopping ? 'viewer_stopped' : 'ended',
+              });
+          };
+          rec.onresult = (ev) => {
+            let interim = '';
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              const r = ev.results[i];
+              if (r.isFinal) h.f && h.f({ text: r[0].transcript });
+              else interim += r[0].transcript;
+            }
+            if (interim) h.p && h.p({ text: interim });
+          };
+          try {
+            rec.start();
+          } catch (e) {
+            reject(e);
+          }
+        });
+      },
+      discard() {
+        if (!rec) return;
+        stopping = true;
+        rec.onresult = null;
+        try {
+          rec.abort();
+        } catch (e) {}
+      },
+      stop() {
+        stopping = true;
+        try {
+          rec && rec.stop();
+        } catch (e) {}
+        return Promise.resolve();
+      },
+    };
+  }
+  const $ = (id) => document.getElementById(id);
+  const swipes = Object.create(null);
+  const pendingUndos = new Map();
+  let cards = [],
+    history = [],
+    db = null,
+    pending = null,
+    finished = false;
+  const KIND = {
+    engagement: 'Engaged with a post',
+    brand_mention: 'Mentioned your brand',
+    competitor_complaint: 'Competitor complaint',
+    problem_question: 'Asked about a problem we solve',
+    profile_view: 'Viewed a profile',
   };
-}
-const $ = (id) => document.getElementById(id);
-let cards = [], verdicts = {}, reasons = {}, history = [], db = null, pending = null, finished = false;
-const KIND = {engagement:"Engaged with a post", brand_mention:"Mentioned your brand", competitor_complaint:"Competitor complaint", problem_question:"Asked about a problem we solve", profile_view:"Viewed a profile"};
-const PLATFORM = {linkedin:"LinkedIn", x:"X", twitter:"X"};
+  const PLATFORM = { linkedin: 'LinkedIn', x: 'X', twitter: 'X' };
 
-function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
-const first = (c) => (c.person_name || "this person").split(" ")[0];
-
-function initials(s){ return (s || "?").split(/\s+/).filter(Boolean).slice(0,2).map(w => w[0]).join("").toUpperCase(); }
-function pic(src, cls, fallback){
-  if (src){ const i = el("img", cls); i.src = src; i.alt = ""; i.draggable = false; return i; }
-  return el("div", cls + " fallback", initials(fallback));
-}
-function fact(label, value, extra){ if (!value) return null; const r = el("div","fact"); const dd = el("dd",null,value); if (extra){ dd.append(el("span",null," · " + extra)); } r.append(el("dt",null,label), dd); return r; }
-
-const LI = () => { const s = document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox","0 0 16 16"); s.setAttribute("class","li"); s.setAttribute("aria-label","LinkedIn"); s.innerHTML = '<rect width="16" height="16" rx="3"/><path fill="var(--surface)" d="M4.3 6.3h1.9V12H4.3zM5.25 3.6a1.1 1.1 0 110 2.2 1.1 1.1 0 010-2.2zM7.4 6.3h1.8v.8c.3-.5.9-.95 1.9-.95 1.9 0 2.3 1.25 2.3 2.9V12h-1.9V9.4c0-.65 0-1.45-.9-1.45s-1.05.7-1.05 1.4V12H7.4z"/>'; return s; };
-function linkOr(url, cls){
-  if (url && /^https:\/\//.test(url)){ const a = el("a", cls); a.href = url; a.target = "_blank"; a.rel = "noopener"; return a; }
-  return el("span", cls);
-}
-
-function buildCard(c, under){
-  const d = el("div", "card" + (under ? " under" : ""));
-  d.append(el("div","edge f"), el("div","edge n"));
-
-  const banner = el("div","banner");
-  if (c.banner) banner.style.backgroundImage = `url("${c.banner}")`;
-
-  const top = el("div","top"), row = el("div","toprow");
-  const chip = el("div","cochip");
-  if (c.company){
-    const inner = linkOr(c.company_url, "cochip-link");
-    inner.append(pic(c.logo, "logo", c.company), el("span","coname", c.company)); if (inner.tagName === "A") inner.append(LI()); chip.append(inner);
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
   }
-  row.append(pic(c.photo, "avatar", c.person_name), chip);
-  const nm = el("h2","name"); const nl = linkOr(/linkedin\.com\/in\//.test(c.person_url || "") ? c.person_url : "", "name-link"); nl.textContent = c.person_name || "Unknown"; if (nl.tagName === "A") nl.append(LI()); nm.append(nl);
-  top.append(row, nm);
-  if (c.headline) top.append(el("p","headline", c.headline));
-  if (c.location) top.append(el("p","loc", c.location));
+  const first = (c) => (c.person_name || 'this person').split(' ')[0];
 
-  const body = el("div","body");
-  if (c.what_they_do){
-    const does = el("div","does");
-    does.append(el("span","about-label","What " + (c.company || "their company") + " does"), el("p", null, c.what_they_do));
-    const tags = el("div","tags");
-    [c.business_type, c.company_size].filter(Boolean).forEach(t => tags.append(el("span","tag",t)));
-    if (c.funding) tags.append(el("span","tag" + (/^Raised/.test(c.funding) ? " money" : ""), c.funding.replace(/ \(last: ([^,]+), [^)]+\)/, " · last $1")));
-    does.append(tags); body.append(does);
-  } else if (c.company_size || c.industry){
-    const does = el("div","does"), tags = el("div","tags");
-    [c.industry, c.company_size].filter(Boolean).forEach(t => tags.append(el("span","tag",t)));
-    does.append(tags); body.append(does);
+  function initials(s) {
+    return (s || '?')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join('')
+      .toUpperCase();
   }
-  const facts = el("dl","facts");
-  [fact("Role", c.title, c.seniority), fact("Tenure", c.tenure, c.since ? "since " + c.since : ""), fact("Before", c.previous)]
-    .filter(Boolean).forEach(f => facts.append(f));
-  if (!c.enriched) facts.append(el("p","nodata","No LinkedIn profile found, only their " + (PLATFORM[(c.platform||"").toLowerCase()] || "social") + " handle."));
-  body.append(facts);
-  if (c.about){
-    const ab = el("div","about"), t = el("p","about-text", c.about), more = el("button","about-more","Show more");
-    more.type = "button";
-    more.onclick = () => { const open = ab.classList.toggle("open"); more.textContent = open ? "Show less" : "Show more"; };
-    ab.append(el("span","about-label","About"), t, more); body.append(ab);
-  }
-
-  let f = null;
-  if (c.signal_detail){
-    f = el("div","foot");
-    const why = linkOr(c.evidence_url, "why");
-    why.append(c.signal_detail);
-    if (why.tagName === "A") why.append(el("span","arrow"," ↗"));
-    f.append(el("span","whylabel","Why they're here"), why);
-  }
-  d.append(banner, top, body); if (f) d.append(f);
-  return d;
-}
-
-function remaining(){ return cards.filter(c => !verdicts[c.id]); }
-function current(){ return remaining()[0]; }
-function topCard(){ return $("stack").querySelector(".card:not(.under)"); }
-
-function render(){
-  const s = $("stack"); s.textContent = "";
-  const rest = remaining(), done = cards.length - rest.length;
-  tally(); showPending();
-  document.body.classList.toggle("is-finished", !rest.length || finished);
-  if (!rest.length || finished){
-    const w = el("div","empty");
-    const cnt = (v) => cards.filter(c => verdicts[c.id] === v).length;
-    w.append(el("strong",null, rest.length ? "Done for now" : "All " + cards.length + " reviewed"));
-    w.append(el("span","sum", `${done} of ${cards.length} reviewed: ${cnt("fit")} good fit, ${cnt("not_fit")} bad fit, ${cnt("unsure")} unsure.`));
-    if (LOCAL) w.append(el("span",null,"Everything is already saved to Deepline. You can close this tab."));
-    else {
-      w.append(el("span",null,"Send them to Claude to save them to Deepline and train your filter."));
-      const b = el("button","tb send-claude","Send to Claude"); b.type = "button"; b.onclick = sendToClaude; w.append(b);
+  function pic(src, cls, fallback) {
+    if (src) {
+      const i = el('img', cls);
+      i.src = src;
+      i.alt = '';
+      i.draggable = false;
+      return i;
     }
-    if (rest.length){ const k = el("button","again","Keep reviewing"); k.type = "button"; k.onclick = () => { finished = false; render(); }; w.append(k); }
-    s.append(w); return;
+    return el('div', cls + ' fallback', initials(fallback));
   }
-  if (rest[1]) s.append(buildCard(rest[1], true));
-  const top = buildCard(rest[0], false); s.append(top); drag(top, rest[0]); showPending();
-}
-
-function tally(){
-  const n = cards.length || 1;
-  const count = (v) => cards.filter(c => verdicts[c.id] === v).length;
-  const f = count("fit"), no = count("not_fit"), u = count("unsure");
-  $("segF").style.width = (f / n * 100) + "%";
-  $("segN").style.width = (no / n * 100) + "%";
-  $("segU").style.width = (u / n * 100) + "%";
-  $("pct").textContent = Math.round((f + no + u) / n * 100) + "% reviewed";
-  $("lF").textContent = f; $("lN").textContent = no; $("lU").textContent = u;
-  $("segbar").setAttribute("aria-label", `${f} good fit, ${no} bad fit, ${u} unsure, ${cards.length - f - no - u} left`);
-}
-
-// Each deck is one training round. Its accuracy is saved, so the next round (after the filter learns from your
-// reasons) shows whether the filter got better or worse.
-let ROUND_ID = "r0";
-function roundIdFor(ids){ let h = 0; for (const ch of ids) h = (h * 31 + ch.charCodeAt(0)) | 0; return "r" + (h >>> 0).toString(36); }
-let lastRound = null, roundSaveTimer = null;
-function showTrend(acc, n){
-  const t = $("trend"); t.className = "trend";
-  if (acc == null) { t.textContent = ""; return; }
-  if (!lastRound) { t.textContent = "round 1"; t.classList.add("first"); }
-  else {
-    const d = acc - lastRound.accuracy;
-    t.textContent = d === 0 ? "same as last round" : (d > 0 ? "↑ " : "↓ ") + Math.abs(d) + " vs last round";
-    t.classList.add(d > 0 ? "up" : d < 0 ? "down" : "flat");
+  function fact(label, value, extra) {
+    if (!value) return null;
+    const r = el('div', 'fact');
+    const dd = el('dd', null, value);
+    if (extra) {
+      dd.append(el('span', null, ' · ' + extra));
+    }
+    r.append(el('dt', null, label), dd);
+    return r;
   }
-  if (db && n >= 3) { clearTimeout(roundSaveTimer); roundSaveTimer = setTimeout(() => db.doc("rounds/" + ROUND_ID).set({ accuracy: acc, reviewed: n, updated_at: new Date().toISOString() }).catch(() => {}), 1500); }
-}
-async function loadLastRound(){
-  try {
-    const snap = await db.collection("rounds").get();
-    const others = snap.docs.filter(d => d.id !== ROUND_ID).map(d => d.data()).filter(r => r && typeof r.accuracy === "number");
-    others.sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
-    lastRound = others[0] || null; tally();
-  } catch (e) {}
-}
 
-// Step 1: pick a verdict. Step 2: say or type why, then save (an empty reason is allowed).
-function showPending(){
-  const c = current();
-  $("bYes").setAttribute("aria-pressed", String(pending === "fit"));
-  $("bNo").setAttribute("aria-pressed", String(pending === "not_fit"));
-  $("field").classList.toggle("wanting", !!pending);
-  const t = topCard(); if (t) { if (pending) t.dataset.pending = pending; else delete t.dataset.pending; }
-  const ask = $("ask"), voice = !$("bMic").hidden;
-  $("composer").classList.toggle("asking", !!pending);
-  if (pending && c){
-    $("compTitle").textContent = "Why is " + first(c) + " a bad fit?";
-    ask.textContent = voice ? "Just say why, or type it." : "Type why and press Enter, or leave it blank.";
-    $("why").placeholder = pending === "fit" ? "e.g. Head of RevOps at a 200-person SaaS company" : "e.g. student, agency, or no buying power";
-  } else {
-    $("compTitle").textContent = voice ? "Hands-free mode" : "Add a reason";
-    ask.textContent = voice ? "Tap once, then talk through each card. Your reasons teach the filter." : "Optional. It helps the filter learn.";
-    $("why").placeholder = $("bMic").hidden ? "Why? e.g. runs RevOps at a B2B SaaS company" : "Or type it…";
-  }
-}
-
-function pick(v, focus){
-  if (!current()) return;
-  if (v === "fit") { pending = "fit"; commit(focus); return; } // a fit saves right away; only "not a fit" asks why
-  const typed = $("why").value.trim();
-  if (typed && !pending) { pending = v; commit(true); return; } // typed first, then picked: save right away
-  pending = v; showPending();
-  if (focus) $("why").focus();
-}
-
-function commit(animate){
-  const c = current(); if (!c || !pending) return;
-  const reason = $("why").value.trim();
-  const v = pending; pending = null; $("why").value = "";
-  decide(c, v, animate, reason);
-}
-
-const NUDGE_EVERY = 20;
-let sentCount = 0, canSend = false;
-function maybeNudge(){
-  if (LOCAL || !canSend) return;
-  const reviewed = cards.filter(c => verdicts[c.id]).length;
-  const unsent = reviewed - sentCount;
-  if (unsent >= NUDGE_EVERY && unsent % NUDGE_EVERY === 0 && reviewed < cards.length){
-    $("nudgeText").textContent = `${reviewed} reviewed. Send them to Claude so nothing is lost if you stop here?`;
-    $("nudge").hidden = false;
-  }
-}
-function decide(c, verdict, animate, reason){
-  verdicts[c.id] = verdict; history.push(c.id);
-  setTimeout(maybeNudge, 0);
-  if (reason) reasons[c.id] = reason; else delete reasons[c.id];
-  const label = verdict === "fit" ? "good fit" : verdict === "unsure" ? "unsure (not used for training)" : "bad fit";
-  $("status").textContent = "Saved: " + (c.person_name || "Card") + ", " + label + (reason ? ". “" + reason + "”" : "");
-  save(c, verdict);
-  const node = topCard();
-  if (!animate || !node || matchMedia("(prefers-reduced-motion: reduce)").matches){ render(); return; }
-  const dir = verdict === "fit" ? 1 : verdict === "unsure" ? 0 : -1;
-  node.classList.add("out");
-  node.style.transform = dir ? `translateX(${dir * 520}px) rotate(${dir * 8}deg)` : "translateY(-24px) scale(.96)"; node.style.opacity = "0";
-  const under = $("stack").querySelector(".card.under");
-  if (under){ under.classList.add("settle"); under.style.transform = "none"; }
-  setTimeout(render, 200);
-}
-
-function swipeDoc(c, verdict){
-  return { verdict, reason: reasons[c.id] || "", signal_key: c.key, person_key: c.person_key, person_name: c.person_name, headline: c.headline || "", what_they_do: c.what_they_do || "", business_type: c.business_type || "", funding: c.funding || "", title: c.title || "", company: c.company || "", seniority: c.seniority || "", company_size: c.company_size || "", signal_type: c.signal_type || "", model_probability: c.p, swiped_at: new Date().toISOString() };
-}
-async function save(c, verdict){
-  if (LOCAL){
-    try {
-      const r = await api("POST", "/api/swipe", { id: c.id, ...swipeDoc(c, verdict) });
-      $("status").textContent = r.last_error ? "Saved here, but not reaching Deepline yet: " + r.last_error : (verdict === "unsure" ? "Marked unsure (kept out of training)" : "Saved: " + (c.person_name || "card") + ", sending to Deepline");
-    } catch (e) { $("status").textContent = "Couldn't save to Deepline (" + e.message + "). It will retry on the next swipe."; }
-    return;
-  }
-  if (!db){ $("status").textContent = "Not signed in, so verdicts stay on this screen."; return; }
-  try {
-    await db.doc("swipes/" + c.id).set({ verdict, reason: reasons[c.id] || "", signal_key: c.key, person_key: c.person_key, person_name: c.person_name, headline: c.headline || "", what_they_do: c.what_they_do || "", business_type: c.business_type || "", funding: c.funding || "", title: c.title || "", company: c.company || "", seniority: c.seniority || "", company_size: c.company_size || "", signal_type: c.signal_type || "", model_probability: c.p, swiped_at: new Date().toISOString() });
-    $("status").textContent = "";
-  } catch(e){ $("status").textContent = "Couldn't save that one (" + (e && e.code || "error") + ")."; }
-}
-
-async function undo(){
-  if (pending){ pending = null; showPending(); return; }
-  const id = history.pop(); if (!id) return;
-  delete verdicts[id]; delete reasons[id]; $("status").textContent = "Undone"; render();
-  if (LOCAL){ try { await api("DELETE", "/api/swipe/" + encodeURIComponent(id)); } catch(e){} return; }
-  if (db){ try { await db.doc("swipes/" + id).delete(); } catch(e){} }
-}
-function skip(){ const c = current(); if (!c) return; pending = null; $("why").value = ""; cards = cards.filter(x => x !== c).concat([c]); render(); }
-
-// Dragging a card picks the verdict; it then waits for the reason like the buttons do.
-function drag(node, c){
-  let x0 = null, t0 = 0, dx = 0, pid = null;
-  const ef = node.querySelector(".edge.f"), en = node.querySelector(".edge.n");
-  node.addEventListener("pointerdown", e => {
-    if (pid !== null || e.target.closest("a,button")) return;
-    pid = e.pointerId; x0 = e.clientX; t0 = performance.now(); dx = 0;
-    node.classList.remove("settle"); node.setPointerCapture(pid); node.style.cursor = "grabbing";
-  });
-  node.addEventListener("pointermove", e => {
-    if (e.pointerId !== pid) return;
-    dx = e.clientX - x0;
-    node.style.transform = `translateX(${dx}px) rotate(${dx / 30}deg)`;
-    ef.style.opacity = Math.min(1, Math.max(0, dx / 90)); en.style.opacity = Math.min(1, Math.max(0, -dx / 90));
-  });
-  const end = e => {
-    if (e.pointerId !== pid) return;
-    pid = null; node.style.cursor = "grab";
-    const velocity = Math.abs(dx) / Math.max(1, performance.now() - t0);
-    const picked = Math.abs(dx) > 100 || (velocity > 0.11 && Math.abs(dx) > 24);
-    node.classList.add("settle"); node.style.transform = ""; ef.style.opacity = en.style.opacity = "";
-    if (picked) pick(dx > 0 ? "fit" : "not_fit", true);
+  const LI = () => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 16 16');
+    s.setAttribute('class', 'li');
+    s.setAttribute('aria-label', 'LinkedIn');
+    s.innerHTML =
+      '<rect width="16" height="16" rx="3"/><path fill="var(--surface)" d="M4.3 6.3h1.9V12H4.3zM5.25 3.6a1.1 1.1 0 110 2.2 1.1 1.1 0 010-2.2zM7.4 6.3h1.8v.8c.3-.5.9-.95 1.9-.95 1.9 0 2.3 1.25 2.3 2.9V12h-1.9V9.4c0-.65 0-1.45-.9-1.45s-1.05.7-1.05 1.4V12H7.4z"/>';
+    return s;
   };
-  node.addEventListener("pointerup", end); node.addEventListener("pointercancel", end);
-}
-
-$("bYes").onclick = () => pick("fit", true);
-$("bNo").onclick = () => pick("not_fit", true);
-function unsure(animate){ const c = current(); if (!c) return; pending = null; const r = $("why").value.trim(); $("why").value = ""; decide(c, "unsure", animate, r); }
-$("bUnsure").onclick = () => unsure(true);
-$("bUndo").onclick = undo;
-function finish(){ stopListening(); pending = null; finished = true; render(); }
-$("bFinish").onclick = finish;
-$("bNudgeSend").onclick = sendToClaude;
-$("bNudgeLater").onclick = () => { $("nudge").hidden = true; };
-const INTRO_KEY = "icp-spotcheck-intro-seen";
-function hasVoice(){ return !$("bMic").hidden; }
-function openIntro(){ $("bNext").textContent = hasVoice() ? "Next" : "Start reviewing"; $("introP1").hidden = false; $("introP2").hidden = true; $("intro").hidden = false; $("bNext").focus(); }
-function nextIntro(){ if (!$("introP1").hidden && hasVoice()){ $("introP1").hidden = true; $("introP2").hidden = false; $("bStart").focus(); } else closeIntro(); }
-function closeIntro(){ $("intro").hidden = true; try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {} }
-$("bHelp").onclick = openIntro;
-$("bStart").onclick = closeIntro;
-$("bNext").onclick = nextIntro;
-$("intro").addEventListener("click", e => { if (e.target === $("intro")) nextIntro(); });
-$("introSave").textContent = LOCAL ? "Every answer is saved to Deepline as you go." : "Then press Send to Claude to save everything to Deepline.";
-try { if (!localStorage.getItem(INTRO_KEY)) openIntro(); } catch (e) { openIntro(); }
-
-// Artifact only: hand the swipes to the user's Claude session in one click (Claude then reads them from this page's database).
-let room = null;
-async function sendToClaude(){
-  const count = (v) => cards.filter(c => verdicts[c.id] === v).length;
-  const data = { request: "save_icp_labels", deck: document.title, collection: "swipes", good_fit: count("fit"), bad_fit: count("not_fit"), unsure: count("unsure"),
-    note: "Read the swipes collection of this artifact and save the good and bad fits (not unsure) with the icp-swipe-save Play, then update the ICP filter." };
-  if (!room) { $("status").textContent = "Tell Claude: “save my ICP swipes”."; return; }
-  const markSent = () => { sentCount = cards.filter(c => verdicts[c.id]).length; $("nudge").hidden = true; };
-  try { await room.sendToClaudeSession(data, { deliver: "send", attachPresence: false }); markSent(); $("status").textContent = "Sent to Claude."; }
-  catch (e) {
-    try { await room.sendToClaudeSession(data, { deliver: "stage", attachPresence: false }); markSent(); $("status").textContent = "Added to your message box. Press send."; }
-    catch (e2) { $("status").textContent = "Couldn't reach Claude. Tell it: “save my ICP swipes”."; }
+  function linkOr(url, cls) {
+    if (url && /^https:\/\//.test(url)) {
+      const a = el('a', cls);
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      return a;
+    }
+    return el('span', cls);
   }
-}
-(async () => {
-  if (LOCAL) return;
-  room = await window.claude?.use?.("room") ?? null;
-  const ok = room && ["available", "available_if_summoned", "available_if_opened"].includes(await room.canSendToClaudeSession().catch(() => "off"));
-  // Send to Claude lives on the Finish screen, plus a nudge every 20 reviews.
-  canSend = !!ok;
-})();
-$("why").addEventListener("keydown", e => {
-  if (e.key === "Enter"){ e.preventDefault(); const v = $("why").value.trim(); if (pending) commit(true); else if (v){ $("why").value = ""; interpret(v); } }
-  else if (e.key === "Escape"){ pending = null; showPending(); $("why").blur(); }
-});
-document.addEventListener("keydown", e => {
-  if (!$("intro").hidden){ if (e.key === "Enter"){ e.preventDefault(); nextIntro(); } else if (e.key === "Escape"){ e.preventDefault(); closeIntro(); } return; }
-  if (finished || e.metaKey || e.ctrlKey || e.altKey || e.target === $("why")) return;
-  if (e.key === "ArrowRight") pick("fit", false);
-  else if (e.key === "ArrowLeft") pick("not_fit", false);
-  else if (e.key === "Enter" && pending){ e.preventDefault(); commit(false); }
-  else if (e.key === "Backspace"){ e.preventDefault(); undo(); }
-  else if (e.key === "s" || e.key === "S") skip();
-  else if (e.key === "u" || e.key === "U" || e.key === "ArrowDown") unsure(false);
-});
 
-// Voice: "good / yes" or "bad / no", then why. A verdict with no reason asks for one; the next thing said becomes the reason.
-const YES = /^(good|yes|yep|yeah|fit|fits|great|hot|keep|like)\b/;
-const NO = /^(bad|no|nope|nah|not a fit|not fit|pass|trash|cold)\b/;
-function handlePhrase(raw){
-  const said = raw.trim().replace(/^[\s,.!?]+/, ""), t = said.toLowerCase();
-  if (!t) return;
-  $("heard").textContent = "";
-  if (/^(undo|go back|back)\b/.test(t)) { undo(); return; }
-  if (/^(skip)\b/.test(t)) { skip(); return; }
-  if (pending && /^(next|no reason|nothing|save)\b/.test(t)) { commit(true); return; }
-  const m = t.match(YES) || t.match(NO);
-  if (m) {
-    const reason = said.slice(m[0].length).replace(/^[\s,.:;!-]+/, "").replace(/^(because|cause|since)\s+/i, "").trim();
-    pending = YES.test(t) ? "fit" : "not_fit";
-    if (reason || pending === "fit") { $("why").value = reason; commit(true); }
-    else showPending();
-    return;
-  }
-  if (pending) { $("why").value = said.replace(/^(because|cause|since)\s+/i, ""); commit(true); return; }
-  $("heard").textContent = "Didn't catch a verdict in “" + said + "”. Start with good, bad, yes or no.";
-}
+  function buildCard(c, under) {
+    const d = el('div', 'card' + (under ? ' under' : ''));
+    d.append(el('div', 'edge f'), el('div', 'edge n'));
 
-// Speak naturally: wait until you pause, then let Claude decide fit / not a fit and pull out the reason.
-let sampler = null, buffer = "", pauseTimer = null, thinking = false;
-const PAUSE_MS = 1100;
-function cardBrief(c){
-  return [c.person_name, c.title && ("Role: " + c.title), c.company && ("Company: " + c.company), c.what_they_do && ("What the company does: " + c.what_they_do), c.company_size, c.funding].filter(Boolean).join("\n");
-}
-function withTimeout(promise, ms){
-  return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej({ code: "timeout" }), ms))]);
-}
-// Fallback when the AI isn't available: read the whole sentence for a verdict, not just the first word.
-function keywordVerdict(text){
-  const t = " " + text.toLowerCase() + " ";
-  if (/\b(not a (good )?fit|not fit|bad|nope|nah|no way|pass|isn'?t a fit|not (a )?good|not (our )?icp|not relevant|trash)\b/.test(t)) return "not_fit";
-  if (/\b(good|great|perfect|solid|fit|yes|yep|yeah|love|strong|ideal|icp|keep)\b/.test(t)) return "fit";
-  return null;
-}
-async function interpret(raw){
-  const said = raw.trim(); if (!said) return;
-  const t = said.toLowerCase().replace(/^[\s,.!?]+/, "");
-  if (/^(undo|go back|back)\b/.test(t)) { undo(); return; }
-  if (/^(skip)\b/.test(t)) { skip(); return; }
-  if (/^(unsure|not sure|maybe|on the fence|hard to say|i don'?t know)\b/.test(t)) { pending = null; $("why").value = said; unsure(true); return; }
-  if (pending && /^(next|no reason|nothing|save)\b/.test(t)) { commit(true); return; }
-  const c = current(); if (!c) return;
-  if (!sampler && !LOCAL) {
-    const v = pending === "not_fit" ? "not_fit" : keywordVerdict(said);
-    if (v) { pending = v; $("why").value = said; commit(true); }
-    else $("heard").textContent = "Couldn't tell if that was a good or bad fit: “" + said + "”. Try again.";
-    return;
+    const banner = el('div', 'banner');
+    if (c.banner) banner.style.backgroundImage = `url("${c.banner}")`;
+
+    const top = el('div', 'top'),
+      row = el('div', 'toprow');
+    const chip = el('div', 'cochip');
+    if (c.company) {
+      const inner = linkOr(c.company_url, 'cochip-link');
+      inner.append(
+        pic(c.logo, 'logo', c.company),
+        el('span', 'coname', c.company),
+      );
+      if (inner.tagName === 'A') inner.append(LI());
+      chip.append(inner);
+    }
+    row.append(pic(c.photo, 'avatar', c.person_name), chip);
+    const nm = el('h2', 'name');
+    const nl = linkOr(
+      /linkedin\.com\/in\//.test(c.person_url || '') ? c.person_url : '',
+      'name-link',
+    );
+    nl.textContent = c.person_name || 'Unknown';
+    if (nl.tagName === 'A') nl.append(LI());
+    nm.append(nl);
+    top.append(row, nm);
+    if (c.headline) top.append(el('p', 'headline', c.headline));
+    if (c.location) top.append(el('p', 'loc', c.location));
+
+    const body = el('div', 'body');
+    if (c.what_they_do) {
+      const does = el('div', 'does');
+      does.append(
+        el(
+          'span',
+          'about-label',
+          'What ' + (c.company || 'their company') + ' does',
+        ),
+        el('p', null, c.what_they_do),
+      );
+      const tags = el('div', 'tags');
+      [c.business_type, c.company_size]
+        .filter(Boolean)
+        .forEach((t) => tags.append(el('span', 'tag', t)));
+      if (c.funding)
+        tags.append(
+          el(
+            'span',
+            'tag' + (/^Raised/.test(c.funding) ? ' money' : ''),
+            c.funding.replace(/ \(last: ([^,]+), [^)]+\)/, ' · last $1'),
+          ),
+        );
+      does.append(tags);
+      body.append(does);
+    } else if (c.company_size || c.industry) {
+      const does = el('div', 'does'),
+        tags = el('div', 'tags');
+      [c.industry, c.company_size]
+        .filter(Boolean)
+        .forEach((t) => tags.append(el('span', 'tag', t)));
+      does.append(tags);
+      body.append(does);
+    }
+    const facts = el('dl', 'facts');
+    [
+      fact('Role', c.title, c.seniority),
+      fact('Tenure', c.tenure, c.since ? 'since ' + c.since : ''),
+      fact('Before', c.previous),
+    ]
+      .filter(Boolean)
+      .forEach((f) => facts.append(f));
+    if (!c.enriched)
+      facts.append(
+        el(
+          'p',
+          'nodata',
+          'No LinkedIn profile found, only their ' +
+            (PLATFORM[(c.platform || '').toLowerCase()] || 'social') +
+            ' handle.',
+        ),
+      );
+    body.append(facts);
+    if (c.about) {
+      const ab = el('div', 'about'),
+        t = el('p', 'about-text', c.about),
+        more = el('button', 'about-more', 'Show more');
+      more.type = 'button';
+      more.onclick = () => {
+        const open = ab.classList.toggle('open');
+        more.textContent = open ? 'Show less' : 'Show more';
+      };
+      ab.append(el('span', 'about-label', 'About'), t, more);
+      body.append(ab);
+    }
+
+    let f = null;
+    if (c.signal_detail) {
+      f = el('div', 'foot');
+      const why = linkOr(c.evidence_url, 'why');
+      why.append(c.signal_detail);
+      if (why.tagName === 'A') why.append(el('span', 'arrow', ' ↗'));
+      f.append(el('span', 'whylabel', "Why they're here"), why);
+    }
+    d.append(banner, top, body);
+    if (f) d.append(f);
+    return d;
   }
-  thinking = true; $("heard").textContent = "Thinking…";
-  try {
-    const ask = LOCAL ? ((prompt) => api("POST", "/api/interpret", { prompt })) : ((prompt, o) => sampler.json(prompt, o));
-    const out = await withTimeout(ask(
-      `You help a salesperson review leads by voice. They are looking at this person:\n${cardBrief(c)}\n\n` +
-      (pending === "not_fit" ? `They already said this person is NOT a fit and were asked why. ` : "") +
-      `They just said: "${said.replace(/"/g, "'")}"\n\n` +
-      `Decide what they meant. Reply with JSON only: {"action": "fit" | "not_fit" | "unsure" | "undo" | "skip" | "unclear", "reason": string}. ` +
-      `"fit" = they think this is a good prospect; "not_fit" = not a good prospect (words like nah, pass, skip him, no count as not_fit); "unsure" = they say it could go either way or they are not sure; "skip" = only when they want to come back to this card later; "undo" = they want to change their last answer; "unclear" = you can't tell what they meant. ` +
-      `reason = their reason in their own words, short, or "" if they gave none. If they were only answering why, use action "not_fit".`,
-      { modelTier: "quick", cache: false }
-    ), LOCAL ? 15000 : 9000);
-    $("heard").textContent = "";
-    const action = out && out.action, reason = (out && typeof out.reason === "string") ? out.reason.trim() : "";
-    if (action === "undo") return undo();
-    if (action === "skip") return skip();
-    if (action === "unsure") { pending = null; $("why").value = reason; return unsure(true); }
-    if (action === "fit" || action === "not_fit") {
-      pending = action;
-      if (action === "fit" || reason) { $("why").value = reason; commit(true); } else showPending();
+
+  function remaining() {
+    return cards.filter((c) => !swipes[c.id]);
+  }
+  function current() {
+    return remaining()[0];
+  }
+  function topCard() {
+    return $('stack').querySelector('.card:not(.under)');
+  }
+
+  function render() {
+    const s = $('stack');
+    s.textContent = '';
+    const rest = remaining(),
+      done = cards.length - rest.length;
+    $('bDownload').disabled = !done;
+    tally();
+    showPending();
+    document.body.classList.toggle('is-finished', !rest.length || finished);
+    if (!rest.length || finished) {
+      const w = el('div', 'empty');
+      const cnt = (v) =>
+        cards.filter((c) => swipes[c.id]?.verdict === v).length;
+      w.append(
+        el(
+          'strong',
+          null,
+          rest.length ? 'Done for now' : 'All ' + cards.length + ' reviewed',
+        ),
+      );
+      w.append(
+        el(
+          'span',
+          'sum',
+          `${done} of ${cards.length} reviewed: ${cnt('fit')} good fit, ${cnt('not_fit')} bad fit, ${cnt('unsure')} unsure.`,
+        ),
+      );
+      if (LOCAL)
+        w.append(
+          el(
+            'span',
+            null,
+            localOnly
+              ? 'Reviews save to reviews.json on this computer.'
+              : 'Reviews save on this computer and sync to Deepline.',
+          ),
+        );
+      else {
+        w.append(
+          el(
+            'span',
+            null,
+            'Send them to Claude to save them to Deepline and train your filter.',
+          ),
+        );
+        const b = el('button', 'tb send-claude', 'Send to Claude');
+        b.type = 'button';
+        b.onclick = sendToClaude;
+        w.append(b);
+      }
+      if (done) {
+        const download = el('button', 'again', 'Download reviews');
+        download.type = 'button';
+        download.onclick = downloadReviews;
+        w.append(download);
+      }
+      if (rest.length) {
+        const k = el('button', 'again', 'Keep reviewing');
+        k.type = 'button';
+        k.onclick = () => {
+          finished = false;
+          render();
+        };
+        w.append(k);
+      }
+      s.append(w);
       return;
     }
-    $("heard").textContent = "Not sure if that was a good or bad fit: “" + said + "”. Try again.";
-  } catch (e) {
-    $("heard").textContent = "";
-    if (e && e.code === "not_granted") sampler = null;
-    const v = keywordVerdict(said);
-    if (v) { pending = v; if (v === "fit") { $("why").value = said; commit(true); } else { $("why").value = said; commit(true); } }
-    else $("heard").textContent = "Couldn't tell if that was a good or bad fit: “" + said + "”. Try again.";
-  } finally { thinking = false; }
-}
-let partial = "";
-function settleSoon(){
-  clearTimeout(pauseTimer);
-  pauseTimer = setTimeout(() => {
-    const said = (buffer + " " + partial).trim(); buffer = ""; partial = "";
-    if (said) interpret(said);
-  }, PAUSE_MS);
-}
-function onFinalText(text){ buffer = (buffer + " " + (text || "")).trim(); partial = ""; settleSoon(); }
-function onPartialText(text){
-  const t = (text || "").trim();
-  if (!t || t === partial) return;          // empty or repeated updates don't reset the pause
-  partial = t; settleSoon();
-  if (!thinking) $("heard").textContent = (buffer + " " + partial).trim();
-}
-
-let dict = null, listening = false, wantListening = false;
-(async () => {
-  dict = LOCAL ? browserDictation() : (await window.claude?.use?.("dictation") ?? null);
-  if (!dict) { $("tip").textContent = "Your reasons teach the filter what a good lead looks like."; return; }
-  $("bMic").hidden = false; $("cmds").hidden = false; if (!$("intro").hidden && !$("introP1").hidden) $("bNext").textContent = "Next"; $("field").classList.add("voice"); $("why").placeholder = "Or type it…"; showPending();
-  sampler = LOCAL ? null : (await window.claude?.use?.("sample") ?? null);
-  dict.onPartial(({text}) => onPartialText(text));
-  dict.onFinal(({text}) => onFinalText(text));
-  dict.onState(({state, reason}) => {
-    listening = state === "listening" || state === "starting";
-    $("bMic").setAttribute("aria-pressed", String(listening));
-    $("bMic").setAttribute("aria-label", listening ? "Stop listening" : "Talk instead of typing");
-    $("micText").textContent = listening ? "Listening" : "Talk";
-    if (state === "idle" && wantListening && !["stopped", "viewer_stopped", "hidden"].includes(reason) && document.hasFocus()) {
-      dict.start().catch(() => { wantListening = false; $("status").textContent = "The mic paused. Tap Talk to keep going."; });
-    }
-    if (state === "idle" && reason === "viewer_stopped") wantListening = false;
-  });
-})();
-function stopListening(){ if (!dict || !listening) return; wantListening = false; dict.stop().catch(() => {}); }
-window.addEventListener("blur", stopListening);
-document.addEventListener("visibilitychange", () => { if (document.hidden) stopListening(); });
-
-$("bMic").onclick = () => {
-  if (!dict) return;
-  if (listening) { wantListening = false; dict.stop().catch(() => {}); return; }
-  wantListening = true;
-  $("status").textContent = "";
-  dict.start().catch(e => { wantListening = false; $("status").textContent = e && e.code === "not_granted" ? "Microphone access was declined. Type the reason instead." : "Couldn't start the mic. Tap it to try again."; });
-};
-
-(async () => {
-  try { cards = (await (await fetch("cards.json")).json()); ROUND_ID = roundIdFor(cards.map(c => c.id).sort().join("|")); cards = cards.sort((a, b) => (b.enriched ? 1 : 0) - (a.enriched ? 1 : 0)); }
-  catch(e){ $("stack").textContent = ""; $("stack").append(el("div","empty","Couldn't load the people for this deck.")); return; }
-  render();
-  if (LOCAL){
-    try {
-      const saved = await api("GET", "/api/swipes");
-      const entries = Object.entries(saved.swipes || {}).filter(([id, v]) => v && v.verdict && cards.some(c => c.id === id));
-      entries.sort((x, y) => String(x[1].swiped_at).localeCompare(String(y[1].swiped_at)));
-      for (const [id, v] of entries) { verdicts[id] = v.verdict; if (v.reason) reasons[id] = v.reason; history.push(id); }
-      render();
-    } catch (e) { $("status").textContent = "The local server isn't answering, so swipes won't reach Deepline."; }
-    return;
+    if (rest[1]) s.append(buildCard(rest[1], true));
+    const top = buildCard(rest[0], false);
+    s.append(top);
+    drag(top, rest[0]);
+    showPending();
   }
-  db = await window.claude?.use?.("db") ?? null;
-  if (!db){ $("status").textContent = "Sign in to save your verdicts."; return; }
-  try {
-    const snap = await db.collection("swipes").get();
-    const docs = snap.docs.map(d => [d.id, d.data()]).filter(([id, v]) => v && v.verdict && cards.some(c => c.id === id));
-    docs.sort((x, y) => String(x[1].swiped_at).localeCompare(String(y[1].swiped_at)));
-    for (const [id, v] of docs) { verdicts[id] = v.verdict; if (v.reason) reasons[id] = v.reason; history.push(id); }
+
+  function tally() {
+    const n = cards.length || 1;
+    const count = (v) =>
+      cards.filter((c) => swipes[c.id]?.verdict === v).length;
+    const f = count('fit'),
+      no = count('not_fit'),
+      u = count('unsure');
+    $('segF').style.width = (f / n) * 100 + '%';
+    $('segN').style.width = (no / n) * 100 + '%';
+    $('segU').style.width = (u / n) * 100 + '%';
+    $('pct').textContent = Math.round(((f + no + u) / n) * 100) + '% reviewed';
+    $('lF').textContent = f;
+    $('lN').textContent = no;
+    $('lU').textContent = u;
+    $('segbar').setAttribute(
+      'aria-label',
+      `${f} good fit, ${no} bad fit, ${u} unsure, ${cards.length - f - no - u} left`,
+    );
+  }
+
+  // Each deck is one training round. Its accuracy is saved, so the next round (after the filter learns from your
+  // reasons) shows whether the filter got better or worse.
+  let ROUND_ID = 'r0';
+  function roundIdFor(ids) {
+    let h = 0;
+    for (const ch of ids) h = (h * 31 + ch.charCodeAt(0)) | 0;
+    return 'r' + (h >>> 0).toString(36);
+  }
+  let lastRound = null,
+    roundSaveTimer = null;
+  function showTrend(acc, n) {
+    const t = $('trend');
+    t.className = 'trend';
+    if (acc == null) {
+      t.textContent = '';
+      return;
+    }
+    if (!lastRound) {
+      t.textContent = 'round 1';
+      t.classList.add('first');
+    } else {
+      const d = acc - lastRound.accuracy;
+      t.textContent =
+        d === 0
+          ? 'same as last round'
+          : (d > 0 ? '↑ ' : '↓ ') + Math.abs(d) + ' vs last round';
+      t.classList.add(d > 0 ? 'up' : d < 0 ? 'down' : 'flat');
+    }
+    if (db && n >= 3) {
+      clearTimeout(roundSaveTimer);
+      roundSaveTimer = setTimeout(
+        () =>
+          db
+            .doc('rounds/' + ROUND_ID)
+            .set({
+              accuracy: acc,
+              reviewed: n,
+              updated_at: new Date().toISOString(),
+            })
+            .catch(() => {}),
+        1500,
+      );
+    }
+  }
+  async function loadLastRound() {
+    try {
+      const snap = await db.collection('rounds').get();
+      const others = snap.docs
+        .filter((d) => d.id !== ROUND_ID)
+        .map((d) => d.data())
+        .filter((r) => r && typeof r.accuracy === 'number');
+      others.sort((a, b) =>
+        String(b.updated_at).localeCompare(String(a.updated_at)),
+      );
+      lastRound = others[0] || null;
+      tally();
+    } catch (e) {}
+  }
+
+  // Step 1: pick a verdict. Step 2: say or type why, then save (an empty reason is allowed).
+  function showPending() {
+    const c = current();
+    $('bYes').setAttribute('aria-pressed', String(pending === 'fit'));
+    $('bNo').setAttribute('aria-pressed', String(pending === 'not_fit'));
+    $('field').classList.toggle('wanting', !!pending);
+    const t = topCard();
+    if (t) {
+      if (pending) t.dataset.pending = pending;
+      else delete t.dataset.pending;
+    }
+    const ask = $('ask'),
+      voice = !$('bMic').hidden;
+    $('composer').classList.toggle('asking', !!pending);
+    if (pending && c) {
+      $('compTitle').textContent = 'Why is ' + first(c) + ' a bad fit?';
+      ask.textContent = voice
+        ? 'Just say why, or type it.'
+        : 'Type why and press Enter, or leave it blank.';
+      $('why').placeholder =
+        pending === 'fit'
+          ? 'e.g. Head of RevOps at a 200-person SaaS company'
+          : 'e.g. student, agency, or no buying power';
+    } else {
+      $('compTitle').textContent = voice ? 'Hands-free mode' : 'Add a reason';
+      ask.textContent = voice
+        ? 'Tap once, then talk through each card. Your reasons teach the filter.'
+        : 'Optional. It helps the filter learn.';
+      $('why').placeholder = $('bMic').hidden
+        ? 'Why? e.g. runs RevOps at a B2B SaaS company'
+        : 'Or type it…';
+    }
+  }
+
+  function pick(v, focus) {
+    if (!current()) return;
+    if (v === 'fit') {
+      pending = 'fit';
+      commit(focus);
+      return;
+    } // a fit saves right away; only "not a fit" asks why
+    const typed = $('why').value.trim();
+    if (typed && !pending) {
+      pending = v;
+      commit(true);
+      return;
+    } // typed first, then picked: save right away
+    pending = v;
+    showPending();
+    if (focus) $('why').focus();
+  }
+
+  function commit(animate) {
+    const c = current();
+    if (!c || !pending) return;
+    const reason = $('why').value.trim();
+    const v = pending;
+    pending = null;
+    $('why').value = '';
+    decide(c, v, animate, reason);
+  }
+
+  const NUDGE_EVERY = 20;
+  let sentCount = 0,
+    canSend = false;
+  function maybeNudge() {
+    if (LOCAL || !canSend) return;
+    const reviewed = cards.filter((c) => swipes[c.id]).length;
+    const unsent = reviewed - sentCount;
+    if (
+      unsent >= NUDGE_EVERY &&
+      unsent % NUDGE_EVERY === 0 &&
+      reviewed < cards.length
+    ) {
+      $('nudgeText').textContent =
+        `${reviewed} reviewed. Send them to Claude so nothing is lost if you stop here?`;
+      $('nudge').hidden = false;
+    }
+  }
+  function decide(c, verdict, animate, reason) {
+    clearSpeech();
+    pendingUndos.delete(c.id);
+    swipes[c.id] = swipeDoc(c, verdict, reason);
+    history.push(c.id);
+    setTimeout(maybeNudge, 0);
+    const label =
+      verdict === 'fit'
+        ? 'good fit'
+        : verdict === 'unsure'
+          ? 'unsure (not used for training)'
+          : 'bad fit';
+    $('status').textContent = LOCAL
+      ? ''
+      : 'Saved: ' +
+        (c.person_name || 'Card') +
+        ', ' +
+        label +
+        (reason ? '. “' + reason + '”' : '');
+    save(c, swipes[c.id]);
+    const node = topCard();
+    if (
+      !animate ||
+      !node ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      render();
+      return;
+    }
+    const dir = verdict === 'fit' ? 1 : verdict === 'unsure' ? 0 : -1;
+    node.classList.add('out');
+    node.style.transform = dir
+      ? `translateX(${dir * 520}px) rotate(${dir * 8}deg)`
+      : 'translateY(-24px) scale(.96)';
+    node.style.opacity = '0';
+    const under = $('stack').querySelector('.card.under');
+    if (under) {
+      under.classList.add('settle');
+      under.style.transform = 'none';
+    }
+    setTimeout(render, 200);
+  }
+
+  function swipeDoc(c, verdict, reason) {
+    return {
+      verdict,
+      reason: reason || '',
+      signal_key: c.key,
+      person_key: c.person_key,
+      person_name: c.person_name,
+      headline: c.headline || '',
+      what_they_do: c.what_they_do || '',
+      business_type: c.business_type || '',
+      funding: c.funding || '',
+      title: c.title || '',
+      company: c.company || '',
+      seniority: c.seniority || '',
+      company_size: c.company_size || '',
+      signal_type: c.signal_type || '',
+      model_probability: c.p,
+      swiped_at: new Date().toISOString(),
+    };
+  }
+  function downloadReviews() {
+    const reviews = Object.fromEntries(
+      Object.entries(swipes).map(([id, swipe]) => [id, { id, ...swipe }]),
+    );
+    const a = el('a');
+    a.href = URL.createObjectURL(
+      new Blob([JSON.stringify(reviews, null, 2)], {
+        type: 'application/json',
+      }),
+    );
+    a.download = 'icp-reviews.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  // Keep fast swipes and Undo in order even when the server is still writing the previous review.
+  let lastWrite = Promise.resolve();
+  function warnWhileSaving(event) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+  function writeReview(method, path, body) {
+    $('saving').hidden = false;
+    window.addEventListener('beforeunload', warnWhileSaving);
+    const next = lastWrite.then(() => api(method, path, body));
+    const settled = next
+      .catch(() => {
+        $('writeError').hidden = false;
+      })
+      .finally(() => {
+        if (lastWrite !== settled) return;
+        $('saving').hidden = true;
+        window.removeEventListener('beforeunload', warnWhileSaving);
+      });
+    lastWrite = settled;
+    return next;
+  }
+  async function save(c, swipe) {
+    if (LOCAL) {
+      try {
+        const r = await writeReview('POST', writeBase + '/swipe', {
+          id: c.id,
+          ...swipe,
+        });
+        if (swipes[c.id] !== swipe) return;
+        if (localOnly) {
+          $('status').textContent = 'Saved to reviews.json · ' + c.person_name;
+          return;
+        }
+        $('status').textContent = r.last_error
+          ? 'Saved here, but not reaching Deepline yet: ' + r.last_error
+          : swipe.verdict === 'unsure'
+            ? 'Marked unsure (kept out of training)'
+            : 'Saved: ' + (c.person_name || 'card') + ', sending to Deepline';
+      } catch (e) {
+        $('status').textContent = "Couldn't save review (" + e.message + ').';
+      }
+      return;
+    }
+    if (!db) {
+      $('status').textContent =
+        'Not signed in, so verdicts stay on this screen.';
+      return;
+    }
+    try {
+      await db.doc('swipes/' + c.id).set(swipe);
+      $('status').textContent = '';
+    } catch (e) {
+      $('status').textContent =
+        "Couldn't save that one (" + ((e && e.code) || 'error') + ').';
+    }
+  }
+
+  async function undo() {
+    if (pending) {
+      pending = null;
+      showPending();
+      return;
+    }
+    const id = history.pop();
+    if (!id) return;
+    const removed = swipes[id],
+      position = history.length;
+    clearSpeech();
+    delete swipes[id];
+    $('status').textContent = LOCAL ? '' : 'Undone';
     render();
-  } catch(e){ $("status").textContent = "Couldn't load earlier verdicts."; }
-})();
+    if (LOCAL) {
+      pendingUndos.set(id, removed);
+      try {
+        await writeReview(
+          'DELETE',
+          writeBase + '/swipe/' + encodeURIComponent(id),
+        );
+        if (pendingUndos.get(id) === removed)
+          $('status').textContent = 'Undone';
+      } catch (e) {
+        if (pendingUndos.get(id) !== removed) return;
+        const draftCard = current();
+        swipes[id] = removed;
+        history.splice(position, 0, id);
+        if (draftCard !== current()) {
+          wantListening = false;
+          dict?.discard?.();
+          clearSpeech();
+          pending = null;
+          $('why').value = '';
+        }
+        render();
+        $('status').textContent = "Couldn't undo that review. Try Undo again.";
+      } finally {
+        if (pendingUndos.get(id) === removed) pendingUndos.delete(id);
+      }
+      return;
+    }
+    if (db) {
+      try {
+        await db.doc('swipes/' + id).delete();
+      } catch (e) {}
+    }
+  }
+  function skip() {
+    const c = current();
+    if (!c) return;
+    clearSpeech();
+    pending = null;
+    $('why').value = '';
+    cards = cards.filter((x) => x !== c).concat([c]);
+    render();
+  }
+
+  // Dragging a card picks the verdict; it then waits for the reason like the buttons do.
+  function drag(node, c) {
+    let x0 = null,
+      t0 = 0,
+      dx = 0,
+      pid = null;
+    const ef = node.querySelector('.edge.f'),
+      en = node.querySelector('.edge.n');
+    node.addEventListener('pointerdown', (e) => {
+      if (pid !== null || e.target.closest('a,button')) return;
+      pid = e.pointerId;
+      x0 = e.clientX;
+      t0 = performance.now();
+      dx = 0;
+      node.classList.remove('settle');
+      node.setPointerCapture(pid);
+      node.style.cursor = 'grabbing';
+    });
+    node.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== pid) return;
+      dx = e.clientX - x0;
+      node.style.transform = `translateX(${dx}px) rotate(${dx / 30}deg)`;
+      ef.style.opacity = Math.min(1, Math.max(0, dx / 90));
+      en.style.opacity = Math.min(1, Math.max(0, -dx / 90));
+    });
+    const end = (e) => {
+      if (e.pointerId !== pid) return;
+      pid = null;
+      node.style.cursor = 'grab';
+      const velocity = Math.abs(dx) / Math.max(1, performance.now() - t0);
+      const picked =
+        Math.abs(dx) > 100 || (velocity > 0.11 && Math.abs(dx) > 24);
+      node.classList.add('settle');
+      node.style.transform = '';
+      ef.style.opacity = en.style.opacity = '';
+      if (picked) pick(dx > 0 ? 'fit' : 'not_fit', true);
+    };
+    node.addEventListener('pointerup', end);
+    node.addEventListener('pointercancel', end);
+  }
+
+  $('bYes').onclick = () => pick('fit', true);
+  $('bNo').onclick = () => pick('not_fit', true);
+  function unsure(animate) {
+    const c = current();
+    if (!c) return;
+    pending = null;
+    const r = $('why').value.trim();
+    $('why').value = '';
+    decide(c, 'unsure', animate, r);
+  }
+  $('bUnsure').onclick = () => unsure(true);
+  $('bUndo').onclick = undo;
+  function finish() {
+    if (!cards.length) return;
+    stopListening();
+    clearSpeech();
+    pending = null;
+    finished = true;
+    render();
+  }
+  $('bFinish').onclick = finish;
+  $('bDownload').onclick = downloadReviews;
+  $('bNudgeSend').onclick = sendToClaude;
+  $('bNudgeLater').onclick = () => {
+    $('nudge').hidden = true;
+  };
+  const INTRO_KEY = 'icp-spotcheck-intro-seen';
+  function hasVoice() {
+    return !$('bMic').hidden;
+  }
+  function openIntro() {
+    $('bNext').textContent = hasVoice() ? 'Next' : 'Start reviewing';
+    $('introP1').hidden = false;
+    $('introP2').hidden = true;
+    $('intro').hidden = false;
+    $('bNext').focus();
+  }
+  function nextIntro() {
+    if (!$('introP1').hidden && hasVoice()) {
+      $('introP1').hidden = true;
+      $('introP2').hidden = false;
+      $('bStart').focus();
+    } else closeIntro();
+  }
+  function closeIntro() {
+    $('intro').hidden = true;
+    try {
+      localStorage.setItem(INTRO_KEY, '1');
+    } catch (e) {}
+  }
+  $('bHelp').onclick = openIntro;
+  $('bStart').onclick = closeIntro;
+  $('bNext').onclick = nextIntro;
+  $('intro').addEventListener('click', (e) => {
+    if (e.target === $('intro')) nextIntro();
+  });
+  $('introSave').textContent = LOCAL
+    ? 'Reviews save on this computer as you go.'
+    : 'Then press Send to Claude to save everything to Deepline.';
+  try {
+    if (!localStorage.getItem(INTRO_KEY)) openIntro();
+  } catch (e) {
+    openIntro();
+  }
+
+  // Artifact only: hand the swipes to the user's Claude session in one click (Claude then reads them from this page's database).
+  let room = null;
+  async function sendToClaude() {
+    const count = (v) =>
+      cards.filter((c) => swipes[c.id]?.verdict === v).length;
+    const data = {
+      request: 'save_icp_labels',
+      deck: document.title,
+      collection: 'swipes',
+      good_fit: count('fit'),
+      bad_fit: count('not_fit'),
+      unsure: count('unsure'),
+      note: 'Read the swipes collection of this artifact and save the good and bad fits (not unsure) with the icp-swipe-save Play, then update the ICP filter.',
+    };
+    if (!room) {
+      $('status').textContent = 'Tell Claude: “save my ICP swipes”.';
+      return;
+    }
+    const markSent = () => {
+      sentCount = cards.filter((c) => swipes[c.id]).length;
+      $('nudge').hidden = true;
+    };
+    try {
+      await room.sendToClaudeSession(data, {
+        deliver: 'send',
+        attachPresence: false,
+      });
+      markSent();
+      $('status').textContent = 'Sent to Claude.';
+    } catch (e) {
+      try {
+        await room.sendToClaudeSession(data, {
+          deliver: 'stage',
+          attachPresence: false,
+        });
+        markSent();
+        $('status').textContent = 'Added to your message box. Press send.';
+      } catch (e2) {
+        $('status').textContent =
+          "Couldn't reach Claude. Tell it: “save my ICP swipes”.";
+      }
+    }
+  }
+  (async () => {
+    if (LOCAL) return;
+    room = (await window.claude?.use?.('room')) ?? null;
+    const ok =
+      room &&
+      ['available', 'available_if_summoned', 'available_if_opened'].includes(
+        await room.canSendToClaudeSession().catch(() => 'off'),
+      );
+    // Send to Claude lives on the Finish screen, plus a nudge every 20 reviews.
+    canSend = !!ok;
+  })();
+  $('why').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const v = $('why').value.trim();
+      if (pending) commit(true);
+      else if (v) {
+        $('why').value = '';
+        interpret(v);
+      }
+    } else if (e.key === 'Escape') {
+      pending = null;
+      showPending();
+      $('why').blur();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!$('intro').hidden) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        nextIntro();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeIntro();
+      }
+      return;
+    }
+    if (finished || e.metaKey || e.ctrlKey || e.altKey || e.target === $('why'))
+      return;
+    if (e.key === 'ArrowRight') pick('fit', false);
+    else if (e.key === 'ArrowLeft') pick('not_fit', false);
+    else if (e.key === 'Enter' && pending && e.target !== $('bDownload')) {
+      e.preventDefault();
+      commit(false);
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      undo();
+    } else if (e.key === 's' || e.key === 'S') skip();
+    else if (e.key === 'u' || e.key === 'U' || e.key === 'ArrowDown')
+      unsure(false);
+  });
+
+  // Voice: "good / yes" or "bad / no", then why. A verdict with no reason asks for one; the next thing said becomes the reason.
+  const YES = /^(good|yes|yep|yeah|fit|fits|great|hot|keep|like)\b/;
+  const NO = /^(bad|no|nope|nah|not a fit|not fit|pass|trash|cold)\b/;
+  function handlePhrase(raw) {
+    const said = raw.trim().replace(/^[\s,.!?]+/, ''),
+      t = said.toLowerCase();
+    if (!t) return;
+    $('heard').textContent = '';
+    if (/^(undo|go back|back)\b/.test(t)) {
+      undo();
+      return;
+    }
+    if (/^(skip)\b/.test(t)) {
+      skip();
+      return;
+    }
+    if (pending && /^(next|no reason|nothing|save)\b/.test(t)) {
+      commit(true);
+      return;
+    }
+    const m = t.match(YES) || t.match(NO);
+    if (m) {
+      const reason = said
+        .slice(m[0].length)
+        .replace(/^[\s,.:;!-]+/, '')
+        .replace(/^(because|cause|since)\s+/i, '')
+        .trim();
+      pending = YES.test(t) ? 'fit' : 'not_fit';
+      if (reason || pending === 'fit') {
+        $('why').value = reason;
+        commit(true);
+      } else showPending();
+      return;
+    }
+    if (pending) {
+      $('why').value = said.replace(/^(because|cause|since)\s+/i, '');
+      commit(true);
+      return;
+    }
+    $('heard').textContent =
+      "Didn't catch a verdict in “" +
+      said +
+      '”. Start with good, bad, yes or no.';
+  }
+
+  // Speak naturally: wait until you pause, then let Claude decide fit / not a fit and pull out the reason.
+  let sampler = null,
+    buffer = '',
+    pauseTimer = null,
+    thinking = false;
+  let interpretation = 0;
+  function clearSpeech() {
+    interpretation++;
+    thinking = false;
+    clearTimeout(pauseTimer);
+    buffer = partial = '';
+    $('heard').textContent = '';
+  }
+  const PAUSE_MS = 1100;
+  function cardBrief(c) {
+    return [
+      c.person_name,
+      c.title && 'Role: ' + c.title,
+      c.company && 'Company: ' + c.company,
+      c.what_they_do && 'What the company does: ' + c.what_they_do,
+      c.company_size,
+      c.funding,
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }
+  function withTimeout(promise, ms) {
+    return Promise.race([
+      promise,
+      new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), ms)),
+    ]);
+  }
+  // Fallback when the AI isn't available: read the whole sentence for a verdict, not just the first word.
+  function keywordVerdict(text) {
+    const t = text
+      .toLowerCase()
+      .replace(/’/g, "'")
+      .replace(/\b\w+n't(?: be)?\b/g, 'not');
+    const positive =
+      /^(good|great|perfect|solid|fit|yes|yep|yeah|love|strong|ideal|icp|keep)\b/.test(
+        t,
+      );
+    if (/\bnot (a )?bad\b|\b(but|however|maybe|unclear)\b/.test(t)) return null;
+    if (
+      /\b(not|no) (a |an |our )?(good|great|perfect|solid|strong|ideal|fit|icp|relevant)\b/.test(
+        t,
+      )
+    ) {
+      return positive || YES.test(t) ? null : 'not_fit';
+    }
+    if (/\b(not|never)\b/.test(t)) return null;
+    if (/^(no|bad|nope|nah|pass|trash)\b/.test(t)) return 'not_fit';
+    if (/\b(bad|nope|nah|no way|trash)\b/.test(t)) return null;
+    if (positive) return 'fit';
+    if (/\b(good|great|perfect|solid|strong|ideal) fit\b/.test(t)) return 'fit';
+    return null;
+  }
+  async function interpret(raw) {
+    const said = raw.trim();
+    if (!said) return;
+    const t = said.toLowerCase().replace(/^[\s,.!?]+/, '');
+    if (/^(undo|go back|back)\b/.test(t)) {
+      undo();
+      return;
+    }
+    if (/^(skip)\b/.test(t)) {
+      skip();
+      return;
+    }
+    if (
+      /^(unsure|not sure|maybe|on the fence|hard to say|i don'?t know)\b/.test(
+        t,
+      )
+    ) {
+      pending = null;
+      $('why').value = said;
+      unsure(true);
+      return;
+    }
+    if (pending && /^(next|no reason|nothing|save)\b/.test(t)) {
+      commit(true);
+      return;
+    }
+    const c = current();
+    if (!c) return;
+    if (!sampler && (!LOCAL || localOnly)) {
+      const v = pending === 'not_fit' ? 'not_fit' : keywordVerdict(said);
+      if (v) {
+        pending = v;
+        $('why').value = said;
+        commit(true);
+      } else
+        $('heard').textContent =
+          "Couldn't tell if that was a good or bad fit: “" +
+          said +
+          '”. Try again.';
+      return;
+    }
+    const request = ++interpretation;
+    thinking = true;
+    $('heard').textContent = 'Thinking…';
+    try {
+      const ask = LOCAL
+        ? (prompt) => api('POST', writeBase + '/interpret', { prompt })
+        : (prompt, o) => sampler.json(prompt, o);
+      const out = await withTimeout(
+        ask(
+          `You help a salesperson review leads by voice. They are looking at this person:\n${cardBrief(c)}\n\n` +
+            (pending === 'not_fit'
+              ? `They already said this person is NOT a fit and were asked why. `
+              : '') +
+            `They just said: "${said.replace(/"/g, "'")}"\n\n` +
+            `Decide what they meant. Reply with JSON only: {"action": "fit" | "not_fit" | "unsure" | "undo" | "skip" | "unclear", "reason": string}. ` +
+            `"fit" = they think this is a good prospect; "not_fit" = not a good prospect (words like nah, pass, skip him, no count as not_fit); "unsure" = they say it could go either way or they are not sure; "skip" = only when they want to come back to this card later; "undo" = they want to change their last answer; "unclear" = you can't tell what they meant. ` +
+            `reason = their reason in their own words, short, or "" if they gave none. If they were only answering why, use action "not_fit".`,
+          { modelTier: 'quick', cache: false },
+        ),
+        LOCAL ? 15000 : 9000,
+      );
+      if (request !== interpretation) return;
+      $('heard').textContent = '';
+      const action = out && out.action,
+        reason = out && typeof out.reason === 'string' ? out.reason.trim() : '';
+      if (action === 'undo') return undo();
+      if (action === 'skip') return skip();
+      if (action === 'unsure') {
+        pending = null;
+        $('why').value = reason;
+        return unsure(true);
+      }
+      if (action === 'fit' || action === 'not_fit') {
+        pending = action;
+        if (action === 'fit' || reason) {
+          $('why').value = reason;
+          commit(true);
+        } else showPending();
+        return;
+      }
+      $('heard').textContent =
+        'Not sure if that was a good or bad fit: “' + said + '”. Try again.';
+    } catch (e) {
+      if (request !== interpretation) return;
+      $('heard').textContent = '';
+      if (e && e.code === 'not_granted') sampler = null;
+      const v = keywordVerdict(said);
+      if (v) {
+        pending = v;
+        if (v === 'fit') {
+          $('why').value = said;
+          commit(true);
+        } else {
+          $('why').value = said;
+          commit(true);
+        }
+      } else
+        $('heard').textContent =
+          "Couldn't tell if that was a good or bad fit: “" +
+          said +
+          '”. Try again.';
+    } finally {
+      if (request === interpretation) thinking = false;
+    }
+  }
+  let partial = '';
+  function settleSoon() {
+    clearTimeout(pauseTimer);
+    pauseTimer = setTimeout(() => {
+      const said = (buffer + ' ' + partial).trim();
+      buffer = '';
+      partial = '';
+      if (said) interpret(said);
+    }, PAUSE_MS);
+  }
+  function onFinalText(text) {
+    buffer = (buffer + ' ' + (text || '')).trim();
+    partial = '';
+    settleSoon();
+  }
+  function onPartialText(text) {
+    const t = (text || '').trim();
+    if (!t || t === partial) return; // empty or repeated updates don't reset the pause
+    partial = t;
+    settleSoon();
+    if (!thinking) $('heard').textContent = (buffer + ' ' + partial).trim();
+  }
+
+  let dict = null,
+    listening = false,
+    wantListening = false;
+  (async () => {
+    dict = LOCAL
+      ? browserDictation()
+      : ((await window.claude?.use?.('dictation')) ?? null);
+    if (!dict) {
+      $('tip').textContent =
+        'Your reasons teach the filter what a good lead looks like.';
+      return;
+    }
+    $('bMic').hidden = false;
+    $('cmds').hidden = false;
+    if (!$('intro').hidden && !$('introP1').hidden)
+      $('bNext').textContent = 'Next';
+    $('field').classList.add('voice');
+    $('why').placeholder = 'Or type it…';
+    showPending();
+    sampler = LOCAL ? null : ((await window.claude?.use?.('sample')) ?? null);
+    dict.onPartial(({ text }) => onPartialText(text));
+    dict.onFinal(({ text }) => onFinalText(text));
+    dict.onState(({ state, reason }) => {
+      listening = state === 'listening' || state === 'starting';
+      $('bMic').setAttribute('aria-pressed', String(listening));
+      $('bMic').setAttribute(
+        'aria-label',
+        listening ? 'Stop listening' : 'Talk instead of typing',
+      );
+      $('micText').textContent = listening ? 'Listening' : 'Talk';
+      if (
+        state === 'idle' &&
+        wantListening &&
+        !['stopped', 'viewer_stopped', 'hidden'].includes(reason) &&
+        document.hasFocus()
+      ) {
+        dict.start().catch(() => {
+          wantListening = false;
+          $('status').textContent = 'The mic paused. Tap Talk to keep going.';
+        });
+      }
+      if (state === 'idle' && reason === 'viewer_stopped')
+        wantListening = false;
+    });
+  })();
+  function stopListening() {
+    if (!dict || !listening) return;
+    wantListening = false;
+    dict.stop().catch(() => {});
+  }
+  window.addEventListener('blur', stopListening);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopListening();
+  });
+
+  $('bMic').onclick = () => {
+    if (!dict) return;
+    if (listening) {
+      wantListening = false;
+      dict.stop().catch(() => {});
+      return;
+    }
+    wantListening = true;
+    $('status').textContent = '';
+    dict.start().catch((e) => {
+      wantListening = false;
+      $('status').textContent =
+        e && e.code === 'not_granted'
+          ? 'Microphone access was declined. Type the reason instead.'
+          : "Couldn't start the mic. Tap it to try again.";
+    });
+  };
+
+  (async () => {
+    let loaded, saved;
+    try {
+      saved = LOCAL ? await api('GET', '/api/swipes') : null;
+      // Only pre-session sync servers omit both mode and write_base.
+      if (
+        LOCAL &&
+        (!saved?.swipes ||
+          typeof saved.swipes !== 'object' ||
+          Array.isArray(saved.swipes) ||
+          (('local_only' in saved || 'write_base' in saved) &&
+            (typeof saved.local_only !== 'boolean' ||
+              !/^\/api\/sessions\/[a-zA-Z0-9_-]+$/.test(saved.write_base))))
+      ) {
+        throw new Error('Invalid review session');
+      }
+      // A replacement server on the same port must not mix its people with this session.
+      const source = saved?.write_base
+        ? saved.write_base + '/cards'
+        : 'cards.json';
+      loaded = await (await fetch(source, { cache: 'no-store' })).json();
+      for (const card of loaded) card.id = String(card.id);
+      ROUND_ID = roundIdFor(
+        loaded
+          .map((c) => c.id)
+          .sort()
+          .join('|'),
+      );
+      loaded.sort((a, b) => (b.enriched ? 1 : 0) - (a.enriched ? 1 : 0));
+    } catch (e) {
+      $('stack').textContent = '';
+      $('stack').append(
+        el('div', 'empty', "Couldn't load the people for this deck."),
+      );
+      return;
+    }
+    if (LOCAL) {
+      try {
+        localOnly = !!saved.local_only;
+        writeBase = saved.write_base || '/api';
+        $('introSave').textContent = localOnly
+          ? 'Each review saves to reviews.json on this computer.'
+          : 'Every answer is saved to Deepline as you go.';
+        const entries = Object.entries(saved.swipes || {}).filter(
+          ([id, v]) => v && v.verdict && loaded.some((c) => c.id === id),
+        );
+        entries.sort((x, y) =>
+          String(x[1].swiped_at).localeCompare(String(y[1].swiped_at)),
+        );
+        for (const [id, { _rev, saved_to_deepline, ...swipe }] of entries) {
+          swipes[id] = swipe;
+          history.push(id);
+        }
+        cards = loaded;
+        render();
+      } catch (e) {
+        $('stack').textContent =
+          "Couldn't load saved reviews. Check the local server and reload.";
+      }
+      return;
+    }
+    cards = loaded;
+    render();
+    db = (await window.claude?.use?.('db')) ?? null;
+    if (!db) {
+      $('status').textContent = 'Sign in to save your verdicts.';
+      return;
+    }
+    try {
+      const snap = await db.collection('swipes').get();
+      const docs = snap.docs
+        .map((d) => [d.id, d.data()])
+        .filter(([id, v]) => v && v.verdict && cards.some((c) => c.id === id));
+      docs.sort((x, y) =>
+        String(x[1].swiped_at).localeCompare(String(y[1].swiped_at)),
+      );
+      for (const [id, swipe] of docs) {
+        swipes[id] = swipe;
+        history.push(id);
+      }
+      render();
+    } catch (e) {
+      $('status').textContent = "Couldn't load earlier verdicts.";
+    }
+  })();
 </script>
