@@ -1,9 +1,9 @@
 {
-  "title": "Deepline Plays (now part of deepline-gtm)",
+  "title": "Deepline Plays (now part of deepline)",
   "documents": {
     "SKILL.md": {
       "kind": "entrypoint",
-      "title": "Deepline Plays (now part of deepline-gtm)",
+      "title": "Deepline Plays (now part of deepline)",
       "tags": ["deprecated", "alias", "plays"],
       "providers": []
     }

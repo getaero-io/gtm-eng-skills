@@ -1,6 +1,6 @@
 ---
 name: deepline-triage
-description: 'Diagnose failing, stuck, partial, or incorrect Deepline Plays, including when no Play is named. Use deepline-gtm for the primitives, reproduce safely, propose an evidence-backed fix, and apply it after approval. For customer troubleshooting; skip platform incident response.'
+description: 'Diagnose failing, stuck, partial, or incorrect Deepline Plays, including when no Play is named. Use the `deepline` skill for the primitives, reproduce safely, propose an evidence-backed fix, and apply it after approval. For customer troubleshooting; skip platform incident response.'
 ---
 
 # Deepline Triage
@@ -10,7 +10,7 @@ to change. Diagnose from evidence before proposing a fix.
 
 ## Quick Start
 
-Read `deepline-gtm` before investigating and keep it
+Read `deepline` before investigating and keep it
 active throughout. It owns Deepline setup, discovery, command help, Play
 inspection/authoring, execution, spend, and delivery. Use those primitives here;
 load each skill once rather than restarting when their routing links meet.
@@ -53,7 +53,7 @@ or an empty historical export alone cannot establish what happened to them.
 State one causal hypothesis and choose the smallest test that could disprove it.
 Prefer a local fixture made from retained responses. For a source defect, show
 the expected case failing before the change and passing after the smallest fix.
-Use deepline-gtm for source validation and authoring guidance.
+Use the `deepline` skill for source validation and authoring guidance.
 
 Reproduction must not resend messages, rewrite records, trigger downstream work,
 or spend Deepline balance without approval. Use simulation or a dry-run mode only when
@@ -74,9 +74,9 @@ recovery. Existing approval for the same scope remains valid. Separate the
 future-run fix from historical recovery; do not manufacture a change when none
 is warranted.
 
-## 5. Apply and verify through deepline-gtm
+## 5. Apply and verify through deepline
 
-Use deepline-gtm to apply the approved repair and perform its execution and
+Use the `deepline` skill to apply the approved repair and perform its execution and
 validation workflow, including when resuming a fix someone already applied.
 Verify the repaired revision and the original failing case, then reconcile the
 original affected keys. Report what is verified, what recovered, and what is
@@ -85,7 +85,7 @@ If verification fails, revisit the cause instead of stacking speculative fixes
 or expanding retries and spend.
 
 Finish with the cause, change, observed test results, actual Deepline spend, and
-remaining work, following deepline-gtm's delivery guidance. When another person
+remaining work, following deepline's delivery guidance. When another person
 or agent must continue, provide a paste-ready handoff containing the Play/run and
 log links, expected versus observed behavior, established findings, and remaining
 approval boundary. This can accompany a failure notification or open-in-agent

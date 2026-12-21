@@ -22,8 +22,8 @@ For a local review of an existing deck or supplied cards, go straight to step 3.
 
 ## 0. Before you start
 
-1. Load the `deepline-gtm` skill. Check `deepline auth status` and `deepline billing balance`.
-2. Find the Play to train (often the one from `/deepline-gtm set up social monitoring`). Read it: `deepline plays get <play> --source`. Note:
+1. Load the `deepline` skill. Check `deepline auth status` and `deepline billing balance`.
+2. Find the Play to train (often the one from `/deepline set up social monitoring`). Read it: `deepline plays get <play> --source`. Note:
    - the dataset **table** (`storage.<play>_<dataset>`, `-` → `_`) and its **row key**;
    - a stable **person key** (LinkedIn slug);
    - the **probability column** the qualifier writes (0..1) and its **threshold**;

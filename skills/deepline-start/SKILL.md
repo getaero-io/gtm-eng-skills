@@ -26,21 +26,21 @@ When the user invokes this skill, keep the discovery and confirmation flow.
 If the outcome, inputs, and scope are already clear, skip redundant questions
 and propose the plan for confirmation. For a specific execution request that
 did not invoke this skill or ask for discovery, use its owning skill directly.
-`deepline-gtm` is the generalist for GTM implementation. A specialist leads
+`deepline` is the generalist for GTM implementation. A specialist leads
 when its narrower job is the user's actual goal; it may route back to
-`deepline-gtm` for execution.
+`deepline` for execution.
 
-| Emerging need                                                                  | Likely owner                 | What to verify before recommending                                    |
-| ------------------------------------------------------------------------------ | ---------------------------- | --------------------------------------------------------------------- |
-| Find accounts or people, enrich a list, write outreach, or automate row work   | `deepline-gtm`               | Input identifiers, target criteria, useful output, and batch size     |
-| Build a TAM, source a portfolio, map an account, or find qualified roles       | `deepline-gtm` recipe        | Which established recipe matches the target and available identifiers |
-| Watch for new hiring, funding, or other provider events                        | `deepline-gtm` monitor route | Event definition, cadence, downstream action, and access              |
-| Discover public/private sources, current market language, or provider coverage | `deepline-research`          | Research question, evidence needed, recency, and source access        |
-| Learn ICP signals, audit won/lost evidence, or score accounts/leads            | `deepline-scoring`           | Decision, population, labels or approved rules, and evaluation goal   |
-| Answer a funnel, pipeline, or RevOps metric question                           | `deepline-analytics`         | Metric, period, grain, and governed data source                       |
-| Build or upload an ads audience                                                | `deepline-ads-audiences`     | Platform, audience, suppression, data rights, and destination         |
-| Turn a defined state machine into a durable Play                               | `deepline-engine`            | States, transitions, inputs, and outputs                              |
-| Review and improve existing Play results with a human                          | `deepline-plays-review`      | Play/run, review surface, and acceptance criteria                     |
+| Emerging need                                                                  | Likely owner             | What to verify before recommending                                    |
+| ------------------------------------------------------------------------------ | ------------------------ | --------------------------------------------------------------------- |
+| Find accounts or people, enrich a list, write outreach, or automate row work   | `deepline`               | Input identifiers, target criteria, useful output, and batch size     |
+| Build a TAM, source a portfolio, map an account, or find qualified roles       | `deepline` recipe        | Which established recipe matches the target and available identifiers |
+| Watch for new hiring, funding, or other provider events                        | `deepline` monitor route | Event definition, cadence, downstream action, and access              |
+| Discover public/private sources, current market language, or provider coverage | `deepline-research`      | Research question, evidence needed, recency, and source access        |
+| Learn ICP signals, audit won/lost evidence, or score accounts/leads            | `deepline-scoring`       | Decision, population, labels or approved rules, and evaluation goal   |
+| Answer a funnel, pipeline, or RevOps metric question                           | `deepline-analytics`     | Metric, period, grain, and governed data source                       |
+| Build or upload an ads audience                                                | `deepline-ads-audiences` | Platform, audience, suppression, data rights, and destination         |
+| Turn a defined state machine into a durable Play                               | `deepline-engine`        | States, transitions, inputs, and outputs                              |
+| Review and improve existing Play results with a human                          | `deepline-plays-review`  | Play/run, review surface, and acceptance criteria                     |
 
 These are starting points, not a complete inventory. Inspect the skills
 available in the current agent environment before naming an owner, and read
@@ -48,7 +48,7 @@ the candidate's `SKILL.md` once the job is clear. Read its guidance without
 invoking its workflow during the interview: an early handoff can replace the
 one-question interview with the specialist's intake or execution. Do not claim an uninstalled
 skill is available. If the specialist is unavailable, route through the
-installed `deepline-gtm` guidance where it covers the task; otherwise state
+installed `deepline` guidance where it covers the task; otherwise state
 the gap and give the user a usable plan.
 
 ## Interview
@@ -94,12 +94,12 @@ as the problem sharpens, and ask the next highest-impact question.
 
 Once the job is specific enough, inspect the candidate skill instructions and
 choose one primary owner and any necessary sequence of supporting skills. For
-most GTM implementation plans, the primary owner is `deepline-gtm`. Use
+most GTM implementation plans, the primary owner is `deepline`. Use
 `deepline-research` during planning when uncertainty about public/private
 sources or market language would materially change that GTM plan; carry its
 read-only findings into the proposal and defer paid probes until approved. If
 discovering or evaluating a score is the goal,
-let `deepline-scoring` lead and use `deepline-gtm` for any collection it needs.
+let `deepline-scoring` lead and use `deepline` for any collection it needs.
 Do not run a broad research pass when the input and route are already known.
 
 For a prospective Deepline operation, use read-only live catalog search to
@@ -119,7 +119,7 @@ an isolated lookup, and a custom Play when transformation, branching, joins,
 or fallbacks are needed. A specialist recipe is appropriate when its job and
 inputs match. Use the smallest coherent sequence that reaches the outcome.
 Name the owning skill even when the work needs no provider calls. For example,
-drafting outreach from already-enriched rows still uses `deepline-gtm` and its
+drafting outreach from already-enriched rows still uses `deepline` and its
 outreach guidance; a small scope does not remove that handoff.
 
 ## Confirm and hand off

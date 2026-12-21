@@ -63,7 +63,7 @@ node $S selftest                                 # Clay-semantics assertions, no
 | `migration-report.json`                          | Each column with `kind` (seed, formula, local, lookup, waterfall, action) and `status` (compiled, mapped, needs_review, unmapped). Also the mapped tool and provider, `substitute`, `sameCapability`, `resolveTool`, `reuses`, and the reason a column needs review. |
 | `keys.json`                                      | One row for each Deepline provider: `required`, `optional` or `managed`. Also whether Clay used the user's own key, and the `deepline tools connect` command.                                                                                                        |
 | `parity-cells.csv`, `parity-columns.json`        | The parity verdict for each cell and each column. Show these to the user.                                                                                                                                                                                            |
-| `billing.json`                                   | Written by `export --workspace`. Records whether the workspace is on an action-execution plan. `cost` reads it to choose the plan.                                                                                                                                               |
+| `billing.json`                                   | Written by `export --workspace`. Records whether the workspace is on an action-execution plan. `cost` reads it to choose the plan.                                                                                                                                   |
 | `workflow-cost-<id>.json`                        | Written by `workflow-cost`. Clay-metered credits for each run.                                                                                                                                                                                                       |
 | `cost-report.json`, `cost-columns.csv`           | Cost for each action column: Clay, Deepline, and the source of each number. See section 5.                                                                                                                                                                           |
 
@@ -201,7 +201,6 @@ Port each function as one reusable play:
 1. Make the play input from `SUBROUTINE_INPUTS`. If `tableSettings` is missing, use the distinct `{{f_subroutine_source}}?.["..."]` keys.
 2. Add one `withColumn` for each field that is not a source and not `write-to-cell`. Keep dependency order.
 3. Make the output from the `write-to-cell` `data` `formulaMap`. Do not build a `write-to-cell` column.
-
 
 **Triggers and routing.** A table with a webhook trigger, a CRM write, or a campaign push needs a play with triggers.
 Run `deepline plays --help`. Use the extracted config as the source.

@@ -1,6 +1,6 @@
 ---
 name: deepline-revenue-factory
-description: "Use when a person wants Deepline to own a revenue number over time: define it with them, publish it as an outcome, then report on it and move it. Triggers on 'set up my revenue factory', 'own reply rate for us', 'keep improving this play', 'check in on this every week', or any request to create an outcome or run a recurring review. Skip one-off list, enrichment or research jobs (use deepline-gtm), a single analytics question (use deepline-analytics), state machine Plays (use deepline-engine), and a failing Play with no number attached (use deepline-triage)."
+description: "Use when a person wants Deepline to own a revenue number over time: define it with them, publish it as an outcome, then report on it and move it. Triggers on 'set up my revenue factory', 'own reply rate for us', 'keep improving this play', 'check in on this every week', or any request to create an outcome or run a recurring review. Skip one-off list, enrichment or research jobs (use deepline), a single analytics question (use deepline-analytics), state machine Plays (use deepline-engine), and a failing Play with no number attached (use deepline-triage)."
 ---
 
 # Deepline Revenue Factory
@@ -70,7 +70,7 @@ Hand any request for Slack or Deepline to Deepline: `deepline outcomes post <out
 ## Propose a Play, with a yes first
 
 1. Diagnose from the rows behind the number and the outcome's Play runs.
-2. Find a Play (`deepline search`) or draft one with the deepline-gtm skill. Run `deepline plays check` and price it with `deepline run <play> --input '<json>' --dry-run`. Run nothing that costs credits yet, not even a pilot.
+2. Find a Play (`deepline search`) or draft one with the deepline skill. Run `deepline plays check` and price it with `deepline run <play> --input '<json>' --dry-run`. Run nothing that costs credits yet, not even a pilot.
 3. Post the rows as a CSV with `--table`, and ask with what the Play does, on which rows, the dry-run cost, and the command that runs it:
 
    ```bash

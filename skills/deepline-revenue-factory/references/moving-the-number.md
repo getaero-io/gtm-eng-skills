@@ -1,6 +1,6 @@
 # Moving the number
 
-How to move the number (the detail behind Bot by Deepline's [Core](core.md)). Do the work with deepline-gtm: Plays, enrichment, sequences, audiences.
+How to move the number (the detail behind Bot by Deepline's [Core](core.md)). Do the work with deepline: Plays, enrichment, sequences, audiences.
 
 ## Experiments
 
@@ -31,7 +31,7 @@ Deepline can't change landing pages, pricing or product.
 
 ## What usually works
 
-- **Copy.** One idea and one ask, under 80 words, to one person. Lead with their situation, not the product. Change one thing against the current version, on enough sends to tell. More in deepline-gtm's writing-outreach.md.
+- **Copy.** One idea and one ask, under 80 words, to one person. Lead with their situation, not the product. Change one thing against the current version, on enough sends to tell. More in deepline's writing-outreach.md.
 - **Targeting.** Low replies with decent copy usually means the wrong people, so fix the list before the words. Expand from what converted, the same titles at lookalike accounts.
 - **Sequencer.** 3 to 5 steps over 2 to 3 weeks. Stop on a reply, a bounce or a booked meeting.
 - **Channels.** Add one to accounts already being worked, so its effect shows against the rest. Judge ads audiences on meetings, not clicks.

@@ -13,7 +13,7 @@ Use this reference when comparing `/deepline-research` to `last30days` or when d
 5. Same-source dedupe plus cross-source linking.
 6. Source stats, errors, missing-source nudges, and synthesis.
 
-Deepline should preserve that shape. Pre-research itself should prioritize public-source discovery and a `last30days`-style "What I learned" synthesis for the GTM problem. Private and workflow data are identified as join targets and handed to `deepline-gtm`, `deepline-analytics`, or a play after the public map is clear.
+Deepline should preserve that shape. Pre-research itself should prioritize public-source discovery and a `last30days`-style "What I learned" synthesis for the GTM problem. Private and workflow data are identified as join targets and handed to `deepline`, `deepline-analytics`, or a play after the public map is clear.
 
 ## Deepline Fanout Contract
 

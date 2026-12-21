@@ -16,7 +16,7 @@ def main():
     parser.add_argument("--roles", help="Use with the live persona play, not this exporter")
     args=parser.parse_args()
     if args.contacts:
-        parser.error("Legacy paid orchestration retired. Use deepline-gtm to describe/run the live persona and email plays; no calls made.")
+        parser.error("Legacy paid orchestration retired. Use deepline to describe/run the live persona and email plays; no calls made.")
     if args.top is not None and args.top < 1:
         parser.error("--top must be positive")
     if Path(args.input).resolve()==Path(args.output).resolve():

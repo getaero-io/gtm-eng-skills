@@ -39,7 +39,7 @@ tool contracts, even through read-only commands: exploration cannot grant
 missing authority or define a budget, and it can start paid work. Resume
 discovery only after the user asks to proceed.
 
-To only build, run, or debug a Play, use `deepline-gtm`; for unrelated
+To only build, run, or debug a Play, use `deepline`; for unrelated
 spreadsheet manipulation, use the relevant spreadsheet workflow. This skill
 begins when a result will be reviewed, measured, or used to change the Play.
 

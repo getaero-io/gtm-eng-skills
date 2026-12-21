@@ -1,6 +1,6 @@
 ---
 name: clay-to-deepline
-description: "Migrate a customer’s tables and workflows to Deepline from a CSV, shared template, screenshots or pasted column settings. Draft Plays and identify missing logic before running anything."
+description: 'Migrate a customer’s tables and workflows to Deepline from a CSV, shared template, screenshots or pasted column settings. Draft Plays and identify missing logic before running anything.'
 ---
 
 # Clay to Deepline
@@ -33,6 +33,6 @@ For example, a populated “Work Email” next to “Domain” does not establis
 
 ## Optional validation and execution
 
-Only when the user asks to validate or run a draft, follow the `deepline-gtm` skill for workspace selection, tool verification and approval. Consult section 6 of its `recipes/clay-to-deepline.md` and its `references/clay-action-mappings.md` to check proposed mappings. If needed, use the [setup guide](https://code.deepline.com/INSTALL.md) and check `deepline -h`. Ask before sending data or starting any paid pilot. Keep external writes disabled until separately approved.
+Only when the user asks to validate or run a draft, follow the `deepline` skill for workspace selection, tool verification and approval. Consult section 6 of its `recipes/clay-to-deepline.md` and its `references/clay-action-mappings.md` to check proposed mappings. If needed, use the [setup guide](https://code.deepline.com/INSTALL.md) and check `deepline -h`. Ask before sending data or starting any paid pilot. Keep external writes disabled until separately approved.
 
-For users who already have a compatible structured export or explicitly request a command-line migration, the `deepline-gtm` recipe `recipes/clay-to-deepline.md` covers automated compilation and parity checks. Never pass a plain CSV to its JSON importer.
+For users who already have a compatible structured export or explicitly request a command-line migration, the `deepline` recipe `recipes/clay-to-deepline.md` covers automated compilation and parity checks. Never pass a plain CSV to its JSON importer.

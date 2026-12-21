@@ -49,7 +49,7 @@ Portions of the query-design, public-source fanout, and consolidation approach a
 2. For GTM use cases, also read `references/last30days-gtm-corpus.md`; it maps common GTM questions to source families and validation steps.
 3. For query design, source fanout, or `last30days` parity, also read `references/query-design.md` (including its keyword traps, checked before the first search) and `references/fanout-consolidation.md`.
 4. When the research is about a company, or returns job postings, ad creatives, or tool/vendor recommendations, also read `references/signal-judgment.md`.
-5. For GTM/prospecting/enrichment, also read `../deepline-gtm/SKILL.md` and the sub-doc it routes to.
+5. For GTM/prospecting/enrichment, also read `../deepline/SKILL.md` and the sub-doc it routes to.
 6. For existing warehouse metrics or RevOps analytics, also read `../deepline-analytics/SKILL.md`.
 7. When using `last30days` as a design reference, verify its latest upstream release: `git ls-remote --tags https://github.com/mvanhorn/last30days-skill.git | tail -20`
 
@@ -57,7 +57,7 @@ Portions of the query-design, public-source fanout, and consolidation approach a
 
 This skill owns pre-research and source planning. Once the source plan is clear, it may hand off to:
 
-- `deepline-gtm`: execute GTM sourcing, enrichment, waterfalls, personalization, contact discovery, or CRM activation, and build, wrap, fork, run, inspect, or automate the final repeatable workflow/play.
+- `deepline`: execute GTM sourcing, enrichment, waterfalls, personalization, contact discovery, or CRM activation, and build, wrap, fork, run, inspect, or automate the final repeatable workflow/play.
 - `deepline-analytics`: query warehouse/semantic-layer metrics and RevOps/customer datasets.
 
 ## Standard Flow
@@ -133,7 +133,7 @@ curl -s "$DEEPLINE_API_BASE_URL/api/v2/pre-research/test" \
 
 The plan endpoint returns the query plan, source coverage, current Deepline tool candidates, sanitized Deepline-facing pricing metadata, explicit provider gaps, and approval gate. It executes no paid provider calls. Inspect the returned `providerRequirements` before deciding whether to run probes or build a play.
 
-SDK V2 users can get the same plan by prompting the installed Deepline GTM skill: `/deepline-gtm Build a pre-research source plan for my GTM problem before running paid provider calls.`
+SDK V2 users can get the same plan by prompting the installed Deepline GTM skill: `/deepline Build a pre-research source plan for my GTM problem before running paid provider calls.`
 
 ### 4. Search For Deepline Candidate Tools
 
@@ -291,7 +291,7 @@ KEY PATTERNS from the research:
 - Unknowns: <what must be described/probed before quoting>
 ```
 
-For `--agent`-style or non-interactive use, stop after the report. For interactive use, end with a short, specific invitation based on the actual findings, mirroring `last30days`. If the user wants execution, hand off to `deepline-gtm` after this output.
+For `--agent`-style or non-interactive use, stop after the report. For interactive use, end with a short, specific invitation based on the actual findings, mirroring `last30days`. If the user wants execution, hand off to `deepline` after this output.
 
 ```markdown
 ---

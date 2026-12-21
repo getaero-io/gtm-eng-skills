@@ -1,6 +1,6 @@
 ---
 name: linkedin-url-lookup
-description: 'Retired. LinkedIn URL lookup is part of `deepline-gtm`. Kept only so installed CLIs that still list this skill keep syncing.'
+description: 'Retired. LinkedIn URL lookup is part of `deepline`. Kept only so installed CLIs that still list this skill keep syncing.'
 disable-model-invocation: false
 ---
 
@@ -14,4 +14,4 @@ deepline -h
 ```
 
 This skill holds no instructions and will be removed. Load and follow the
-`deepline-gtm` skill instead.
+`deepline` skill instead.

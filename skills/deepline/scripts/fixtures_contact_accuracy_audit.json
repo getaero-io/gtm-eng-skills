@@ -17,9 +17,7 @@
         "gold_confidence": "HIGH"
       }
     ],
-    "expected": [
-      {"action": "SEND", "email_risk": "LOW", "flags": []}
-    ]
+    "expected": [{ "action": "SEND", "email_risk": "LOW", "flags": [] }]
   },
   {
     "name": "catch-all-needs-corroboration",
@@ -41,7 +39,11 @@
       }
     ],
     "expected": [
-      {"action": "REVIEW", "email_risk": "HIGH", "flags": ["catch_all_not_corroborated"]}
+      {
+        "action": "REVIEW",
+        "email_risk": "HIGH",
+        "flags": ["catch_all_not_corroborated"]
+      }
     ]
   },
   {
@@ -63,7 +65,10 @@
       }
     ],
     "expected": [
-      {"action": "REMOVE / RE-TARGET", "flags": ["job_changed", "email_domain_mismatch"]}
+      {
+        "action": "REMOVE / RE-TARGET",
+        "flags": ["job_changed", "email_domain_mismatch"]
+      }
     ]
   },
   {
@@ -85,7 +90,10 @@
       }
     ],
     "expected": [
-      {"action": "VERIFY", "flags": ["profile_stale", "email_verification_stale"]}
+      {
+        "action": "VERIFY",
+        "flags": ["profile_stale", "email_verification_stale"]
+      }
     ]
   },
   {
@@ -107,9 +115,7 @@
         "gold_confidence": "HIGH"
       }
     ],
-    "expected": [
-      {"action": "SEND", "flags": []}
-    ]
+    "expected": [{ "action": "SEND", "flags": [] }]
   },
   {
     "name": "malformed-cell-checks",
@@ -130,7 +136,14 @@
       }
     ],
     "expected": [
-      {"action": "VERIFY", "flags": ["invalid_email_format", "invalid_linkedin_url", "title_equals_company"]}
+      {
+        "action": "VERIFY",
+        "flags": [
+          "invalid_email_format",
+          "invalid_linkedin_url",
+          "title_equals_company"
+        ]
+      }
     ]
   },
   {
@@ -166,8 +179,8 @@
       }
     ],
     "expected": [
-      {"action": "REVIEW", "flags": ["duplicate_person_conflict"]},
-      {"action": "REVIEW", "flags": ["duplicate_person_conflict"]}
+      { "action": "REVIEW", "flags": ["duplicate_person_conflict"] },
+      { "action": "REVIEW", "flags": ["duplicate_person_conflict"] }
     ]
   }
 ]

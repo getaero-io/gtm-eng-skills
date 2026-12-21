@@ -8,6 +8,6 @@ The local find_contacts_v2.py helper exports a shortlist WITHOUT buying data and
 
 The legacy paid contact chain is intentionally retired: deprecated CLI commands, eight-character company matching, guessed LinkedIn-slug names, generic role-token matches and domain-only “validated” emails were unsafe. --contacts now fails before any network call or output write, with directions to the current GTM plays.
 
-For actual contact work, follow deepline-gtm: search/describe the live persona play, verify current employer and requested full role, run the authorized scope, inspect results, and use the described email waterfall plus validation. Do not assume a play is free or hardcode its provider cascade. A provider error is not permission to query a different private workspace.
+For actual contact work, follow deepline: search/describe the live persona play, verify current employer and requested full role, run the authorized scope, inspect results, and use the described email waterfall plus validation. Do not assume a play is free or hardcode its provider cascade. A provider error is not permission to query a different private workspace.
 
 Keep work identity, deliverability status, raw output, source provenance and unknowns separate. Generic search snippets are candidates, not verified current-employment evidence. Names must come from an actual identity source, not a profile URL slug. No emails/messages are sent by this skill.

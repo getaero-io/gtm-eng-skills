@@ -17,23 +17,23 @@ Find evidence for the customer's decision. Use approved rules or a separately ev
 
 For account-fit and propensity work, always collect relevant website language, materialize account-level phrase/concept features, and show their model role and score contributions. Industry, size and geography alone are a baseline. If website evidence or approved scoring mappings are missing, disclose the gap rather than silently substituting that baseline. Follow [website account features](references/account-website-features.md); preserve an approved incumbent when auditing or replaying it.
 
-| Task                                   | Read                                                                                                               |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Find phrases and buyer language        | [Keyword catalog](references/keyword-catalog.md), [buyer-language research](references/buyer-language-research.md) |
-| Build account-level website features   | [Account website features](references/account-website-features.md)                                                 |
-| Extract typed flags, choices or scores | [Jev feature extraction](references/jev-feature-extraction.md): `scripts/jev_features.py`                          |
-| Build or audit a score                 | [Scoring delivery](references/scoring-delivery.md)                                                                 |
-| Test rules or evaluate outcomes        | [Testing and evaluation](references/testing-and-evaluation.md)                                                     |
-| Backtest or score the full population  | [Backtesting task](references/backtesting-task.md)                                                                 |
-| Create an artifact-backed scorecard    | [Scorecard creation pattern](references/scorecard-creation.md)                                                     |
-| Predict a measured outcome (revenue, volume) | [Outcome prediction](references/outcome-prediction.md): `scripts/train_outcome_model.py`                    |
-| Train a lift or propensity scorecard   | [Scorecard training](references/scorecard-training.md): `scripts/train_scorecard.py`, `scripts/scorecard/`         |
-| Pull accounts and sources              | `scripts/hubspot_accounts.py` (HubSpot labels), `scripts/collect_sources.py` (website + jobs via Deepline tools)   |
-| Debug disputed features or routing     | [Scoring diagnostics](references/scoring-diagnostics.md)                                                           |
-| Verify technology                      | [Technology evidence](references/technology-evidence.md)                                                           |
-| Estimate staffing or demand            | [Capacity evidence](references/capacity-evidence.md)                                                               |
+| Task                                         | Read                                                                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Find phrases and buyer language              | [Keyword catalog](references/keyword-catalog.md), [buyer-language research](references/buyer-language-research.md) |
+| Build account-level website features         | [Account website features](references/account-website-features.md)                                                 |
+| Extract typed flags, choices or scores       | [Jev feature extraction](references/jev-feature-extraction.md): `scripts/jev_features.py`                          |
+| Build or audit a score                       | [Scoring delivery](references/scoring-delivery.md)                                                                 |
+| Test rules or evaluate outcomes              | [Testing and evaluation](references/testing-and-evaluation.md)                                                     |
+| Backtest or score the full population        | [Backtesting task](references/backtesting-task.md)                                                                 |
+| Create an artifact-backed scorecard          | [Scorecard creation pattern](references/scorecard-creation.md)                                                     |
+| Predict a measured outcome (revenue, volume) | [Outcome prediction](references/outcome-prediction.md): `scripts/train_outcome_model.py`                           |
+| Train a lift or propensity scorecard         | [Scorecard training](references/scorecard-training.md): `scripts/train_scorecard.py`, `scripts/scorecard/`         |
+| Pull accounts and sources                    | `scripts/hubspot_accounts.py` (HubSpot labels), `scripts/collect_sources.py` (website + jobs via Deepline tools)   |
+| Debug disputed features or routing           | [Scoring diagnostics](references/scoring-diagnostics.md)                                                           |
+| Verify technology                            | [Technology evidence](references/technology-evidence.md)                                                           |
+| Estimate staffing or demand                  | [Capacity evidence](references/capacity-evidence.md)                                                               |
 
-Read `deepline-gtm` before collection and `deepline-plays` before authoring. Verify the org, current provider schema and price. Pilot one or two rows and pass the [quality gate](references/quality-gate.md) on the generated outputs before scaling within the approved budget. Keep exports and receipts in a persistent project directory. Reuse collected evidence when rescoring.
+Read `deepline` before collection and `deepline-plays` before authoring. Verify the org, current provider schema and price. Pilot one or two rows and pass the [quality gate](references/quality-gate.md) on the generated outputs before scaling within the approved budget. Keep exports and receipts in a persistent project directory. Reuse collected evidence when rescoring.
 
 ## Workflow
 

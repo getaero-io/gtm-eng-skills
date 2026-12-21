@@ -578,7 +578,7 @@ Aliases **derive from the actual Clay column name**, not from a fixed list:
 
 | Alias         | Purpose                                                       |
 | ------------- | ------------------------------------------------------------- |
-| `clay_record` | Record from the authorized table export  |
+| `clay_record` | Record from the authorized table export                       |
 | `fields`      | Flattened clay_record subfields (run_javascript flatten pass) |
 
 **All other aliases come from the Clay schema.** Look up `fields[].name` in the authorized table export and snake_case them. Do not invent aliases from any memorized list — if the Clay column is named "Tension Mapping", the alias is `tension_mapping`. If it's named "PVP Messages", it's `pvp_messages`.

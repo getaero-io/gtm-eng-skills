@@ -16,7 +16,7 @@ flowchart TD
 /* eslint-disable @typescript-eslint/no-explicit-any -- Template Play reads untyped storage rows and the Play runtime context; agents copy and adapt it per workspace. */
 import { definePlay } from 'deepline';
 
-// Social signal monitor — template from the deepline-gtm social monitoring recipe.
+// Social signal monitor — template from the deepline social monitoring recipe.
 // Finds ICP buyers on X and LinkedIn who (1) engage with your posts, (2) view your LinkedIn profile,
 // (3) mention your brand, (4) complain about a competitor, or (5) ask about a problem you solve.
 // Every signal lands in one table (storage.social_signals_monitor_signals) with an ICP judgment, and a daily
@@ -39,19 +39,26 @@ const CONFIG = {
   },
   competitors: {
     names: ['CompetitorOne', 'CompetitorTwo'],
-    xQuery: '("CompetitorOne" OR "CompetitorTwo") (expensive OR frustrated OR switching OR alternative OR "moving off" OR hate)',
-    linkedinQuery: '"CompetitorOne alternative" OR "CompetitorTwo alternative" OR "switching from CompetitorOne"',
+    xQuery:
+      '("CompetitorOne" OR "CompetitorTwo") (expensive OR frustrated OR switching OR alternative OR "moving off" OR hate)',
+    linkedinQuery:
+      '"CompetitorOne alternative" OR "CompetitorTwo alternative" OR "switching from CompetitorOne"',
   },
   problem: {
     /** One sentence: the problem you solve, used to judge whether a post is a real question about it. */
     description: 'finding and enriching B2B contact data',
-    xQuery: '("data enrichment" OR "email finder") (recommend OR "anyone use" OR "what do you use" OR "looking for")',
+    xQuery:
+      '("data enrichment" OR "email finder") (recommend OR "anyone use" OR "what do you use" OR "looking for")',
     linkedinQuery: '"enrichment tool recommendations" OR "best data provider"',
   },
   /** Who you sell to. The judge reads this first. */
   icp: 'Heads of sales, RevOps and growth leaders, and founders running outbound at B2B software companies with 10-500 employees. Not: recruiters, job seekers, students, vendors pitching their own product, our own team.',
   /** Your own people and domains: never a lead. */
-  team: { names: ['Your Name'], handles: ['your-linkedin-slug', 'yourxhandle'], domains: ['acme.com'] },
+  team: {
+    names: ['Your Name'],
+    handles: ['your-linkedin-slug', 'yourxhandle'],
+    domains: ['acme.com'],
+  },
   /** Engagement on your posts comes from Deepline monitors (deploy them first, see the skill). */
   engagement: { enabled: false },
   /** Profile views come from a lemlist Signal Agent of type linkedinProfileViews. Off if you do not use lemlist. */
@@ -62,9 +69,18 @@ const CONFIG = {
 };
 // ---------------------------------------------------------------- end CONFIG
 
-type Input = { slack_channel?: string; slack_mention?: string; lookback_hours?: number };
+type Input = {
+  slack_channel?: string;
+  slack_mention?: string;
+  lookback_hours?: number;
+};
 type Row = Record<string, any>;
-type SignalType = 'engagement' | 'profile_view' | 'brand_mention' | 'competitor_complaint' | 'problem_question';
+type SignalType =
+  | 'engagement'
+  | 'profile_view'
+  | 'brand_mention'
+  | 'competitor_complaint'
+  | 'problem_question';
 type Signal = {
   key: string;
   signal_type: SignalType;
@@ -98,24 +114,41 @@ const RELEVANCE: Record<SignalType, string> = {
 };
 const ICP_INSTRUCTIONS = `Is this person a likely buyer or champion for us? Our ICP: ${CONFIG.icp} Judge from the headline first, then the evidence. When \`examples\` is present, it holds people a teammate already labeled fit or not_fit, with their reasons: follow the pattern they show. When \`rules\` is present, it is the ICP rubric learned from those labels: apply every rule.`;
 
-const rec = (v: unknown): Row => (v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Row) : {});
-const str = (v: unknown): string => (typeof v === 'string' ? v : v === null || v === undefined ? '' : String(v));
-const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
-const clip = (v: string, n: number) => v.replace(/\s+/g, ' ').trim().slice(0, n);
-const liSlug = (u: string): string => (/linkedin\.com\/in\/([^/?#]+)/i.exec(u)?.[1] ?? '').toLowerCase();
+const rec = (v: unknown): Row =>
+  v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Row) : {};
+const str = (v: unknown): string =>
+  typeof v === 'string' ? v : v === null || v === undefined ? '' : String(v);
+const num = (v: unknown): number =>
+  typeof v === 'number' && Number.isFinite(v) ? v : 0;
+const clip = (v: string, n: number) =>
+  v.replace(/\s+/g, ' ').trim().slice(0, n);
+const liSlug = (u: string): string =>
+  (/linkedin\.com\/in\/([^/?#]+)/i.exec(u)?.[1] ?? '').toLowerCase();
 const personKey = (s: Pick<Signal, 'person_url' | 'person_name'>): string =>
-  liSlug(s.person_url) ? `li:${liSlug(s.person_url)}` : s.person_url ? s.person_url.toLowerCase() : `name:${s.person_name.toLowerCase()}`;
-const answersOf = (r: unknown): Row => rec(rec(rec(rec(r).toolResponse).rawV2).result).answers;
+  liSlug(s.person_url)
+    ? `li:${liSlug(s.person_url)}`
+    : s.person_url
+      ? s.person_url.toLowerCase()
+      : `name:${s.person_name.toLowerCase()}`;
+const answersOf = (r: unknown): Row =>
+  rec(rec(rec(rec(r).toolResponse).rawV2).result).answers;
 const TEAM_NAMES = new Set(CONFIG.team.names.map((n) => n.toLowerCase()));
 const TEAM_HANDLES = new Set(CONFIG.team.handles.map((h) => h.toLowerCase()));
 const TEAM_DOMAINS = new Set(CONFIG.team.domains.map((d) => d.toLowerCase()));
 const isTeam = (s: Signal): boolean =>
   TEAM_NAMES.has(s.person_name.toLowerCase().trim()) ||
   TEAM_DOMAINS.has(s.company_domain) ||
-  TEAM_HANDLES.has((/(?:linkedin\.com\/in|x\.com)\/([^/?#]+)/i.exec(s.person_url)?.[1] ?? '').toLowerCase());
+  TEAM_HANDLES.has(
+    (
+      /(?:linkedin\.com\/in|x\.com)\/([^/?#]+)/i.exec(s.person_url)?.[1] ?? ''
+    ).toLowerCase(),
+  );
 
 async function exists(ctx: any, name: string): Promise<boolean> {
-  const rows = await ctx.customerDb.query(`select to_regclass('${name}') is not null as ok`, { id: 'table-exists' });
+  const rows = await ctx.customerDb.query(
+    `select to_regclass('${name}') is not null as ok`,
+    { id: 'table-exists' },
+  );
   return Boolean(rows[0]?.ok);
 }
 
@@ -123,8 +156,14 @@ async function readEngagement(ctx: any, since: string): Promise<Signal[]> {
   if (!CONFIG.engagement.enabled) return [];
   const out: Signal[] = [];
   const tables = [
-    ['deepline_native.deepline_native_contact_social_engagements', 'our team’s post'],
-    ['deepline_native.deepline_native_company_social_engagements', 'our company post'],
+    [
+      'deepline_native.deepline_native_contact_social_engagements',
+      'our team’s post',
+    ],
+    [
+      'deepline_native.deepline_native_company_social_engagements',
+      'our company post',
+    ],
   ];
   for (const [table, whose] of tables) {
     if (!(await exists(ctx, table))) continue;
@@ -136,18 +175,26 @@ async function readEngagement(ctx: any, since: string): Promise<Signal[]> {
       { id: 'engagements', maxRows: 5000 },
     );
     for (const r of rows) {
-      const commented = str(r.engagement_type).toLowerCase().includes('comment');
+      const commented = str(r.engagement_type)
+        .toLowerCase()
+        .includes('comment');
       out.push({
         key: `engagement:${r.event_id}`,
         signal_type: 'engagement',
         signal_detail: `${commented ? 'Commented on' : 'Reacted to'} ${whose}`,
-        person_name: clip(`${str(r.author_first_name)} ${str(r.author_last_name)}`, 120),
+        person_name: clip(
+          `${str(r.author_first_name)} ${str(r.author_last_name)}`,
+          120,
+        ),
         headline: clip(str(r.author_title), 240),
         person_url: str(r.author_profile_url),
         company: str(r.author_company_name),
         company_domain: str(r.author_company_domain),
         platform: 'linkedin',
-        evidence_text: clip(commented ? str(r.engagement_content) : str(r.post_content), 600),
+        evidence_text: clip(
+          commented ? str(r.engagement_content) : str(r.post_content),
+          600,
+        ),
         evidence_url: str(r.post_url),
         signal_at: str(r.discovered_at),
         source: 'deepline engagement monitor',
@@ -168,8 +215,16 @@ async function readProfileViews(ctx: any, cutoffMs: number): Promise<Signal[]> {
       description: 'Read recent LinkedIn profile views from lemlist.',
       staleAfterSeconds: 0,
     });
-    const list: Row[] = Array.isArray(rec(rec(rec(res).toolResponse).rawV2).data) ? rec(rec(rec(res).toolResponse).rawV2).data : [];
-    const fresh = list.filter((s) => s.type === 'linkedinProfileViews' && Date.parse(str(s.receivedAt)) >= cutoffMs);
+    const list: Row[] = Array.isArray(
+      rec(rec(rec(res).toolResponse).rawV2).data,
+    )
+      ? rec(rec(rec(res).toolResponse).rawV2).data
+      : [];
+    const fresh = list.filter(
+      (s) =>
+        s.type === 'linkedinProfileViews' &&
+        Date.parse(str(s.receivedAt)) >= cutoffMs,
+    );
     raw.push(...fresh);
     if (list.length < 100 || fresh.length < list.length) break;
   }
@@ -177,7 +232,10 @@ async function readProfileViews(ctx: any, cutoffMs: number): Promise<Signal[]> {
     const c = rec(s.contact);
     const co = rec(s.company);
     const sd = rec(s.signalData);
-    const viewed = CONFIG.profileViews.memberNames[str(sd.linkedinProfileViewsUserId) || str(sd.userId)];
+    const viewed =
+      CONFIG.profileViews.memberNames[
+        str(sd.linkedinProfileViewsUserId) || str(sd.userId)
+      ];
     return {
       key: `profile_view:${s._id}`,
       signal_type: 'profile_view' as const,
@@ -197,7 +255,14 @@ async function readProfileViews(ctx: any, cutoffMs: number): Promise<Signal[]> {
 }
 
 /** One X search + one LinkedIn search, normalized. */
-async function searchBoth(ctx: any, type: SignalType, xQuery: string, linkedinQuery: string, detail: string, xCutoffMs: number): Promise<Signal[]> {
+async function searchBoth(
+  ctx: any,
+  type: SignalType,
+  xQuery: string,
+  linkedinQuery: string,
+  detail: string,
+  xCutoffMs: number,
+): Promise<Signal[]> {
   const [xRes, liRes] = await Promise.all([
     xQuery
       ? ctx.tools.execute({
@@ -221,26 +286,28 @@ async function searchBoth(ctx: any, type: SignalType, xQuery: string, linkedinQu
   const tweets: Row[] = rec(rec(rec(xRes).toolResponse).rawV2).posts ?? [];
   const posts: Row[] = rec(rec(rec(liRes).toolResponse).rawV2).elements ?? [];
   // X search returns posts Google indexed, some of them old: keep the last 24h, like the LinkedIn search.
-  const fromX: Signal[] = tweets.filter((t) => Date.parse(str(rec(t.legacy).created_at)) >= xCutoffMs).map((t) => {
-    const post = rec(t.legacy);
-    // Search results carry no author object; the handle is in the post URL.
-    const handle = str(t.url).match(/x\.com\/([^/]+)\/status\//)?.[1] ?? '';
-    return {
-      key: `${type}:x:${str(t.rest_id)}`,
-      signal_type: type,
-      signal_detail: `${detail} on X`,
-      person_name: handle ? `@${handle}` : '',
-      headline: '',
-      person_url: handle ? `https://x.com/${handle}` : '',
-      company: '',
-      company_domain: '',
-      platform: 'x',
-      evidence_text: clip(str(post.full_text), 600),
-      evidence_url: str(t.url),
-      signal_at: str(post.created_at),
-      source: 'X search',
-    };
-  });
+  const fromX: Signal[] = tweets
+    .filter((t) => Date.parse(str(rec(t.legacy).created_at)) >= xCutoffMs)
+    .map((t) => {
+      const post = rec(t.legacy);
+      // Search results carry no author object; the handle is in the post URL.
+      const handle = str(t.url).match(/x\.com\/([^/]+)\/status\//)?.[1] ?? '';
+      return {
+        key: `${type}:x:${str(t.rest_id)}`,
+        signal_type: type,
+        signal_detail: `${detail} on X`,
+        person_name: handle ? `@${handle}` : '',
+        headline: '',
+        person_url: handle ? `https://x.com/${handle}` : '',
+        company: '',
+        company_domain: '',
+        platform: 'x',
+        evidence_text: clip(str(post.full_text), 600),
+        evidence_url: str(t.url),
+        signal_at: str(post.created_at),
+        source: 'X search',
+      };
+    });
   const fromLinkedIn: Signal[] = posts
     .filter((p) => !rec(p.author).type || str(rec(p.author).type) === 'profile')
     .map((p) => {
@@ -251,7 +318,9 @@ async function searchBoth(ctx: any, type: SignalType, xQuery: string, linkedinQu
         signal_detail: `${detail} on LinkedIn`,
         person_name: str(a.name),
         headline: clip(str(a.info), 240),
-        person_url: a.publicIdentifier ? `https://www.linkedin.com/in/${str(a.publicIdentifier)}` : '',
+        person_url: a.publicIdentifier
+          ? `https://www.linkedin.com/in/${str(a.publicIdentifier)}`
+          : '',
         company: '',
         company_domain: '',
         platform: 'linkedin',
@@ -261,7 +330,9 @@ async function searchBoth(ctx: any, type: SignalType, xQuery: string, linkedinQu
         source: 'LinkedIn search',
       };
     });
-  return [...fromX, ...fromLinkedIn].filter((s) => s.evidence_url && s.person_name);
+  return [...fromX, ...fromLinkedIn].filter(
+    (s) => s.evidence_url && s.person_name,
+  );
 }
 
 async function readSwipeLabels(ctx: any): Promise<Row[]> {
@@ -272,7 +343,18 @@ async function readSwipeLabels(ctx: any): Promise<Row[]> {
     { id: 'label-columns' },
   );
   const has = new Set(cols.map((c) => String(c.column_name)));
-  const pick = ['person_name', 'headline', 'evidence_text', 'verdict', 'reason', 'title', 'company', 'what_they_do'].filter((c) => has.has(c)).join(', ');
+  const pick = [
+    'person_name',
+    'headline',
+    'evidence_text',
+    'verdict',
+    'reason',
+    'title',
+    'company',
+    'what_they_do',
+  ]
+    .filter((c) => has.has(c))
+    .join(', ');
   const rows: Row[] = await ctx.customerDb.query(
     `select * from (
         (select ${pick} from storage.icp_labels where verdict = 'fit' order by labeled_at desc limit ${half})
@@ -282,8 +364,13 @@ async function readSwipeLabels(ctx: any): Promise<Row[]> {
     { id: 'labels', maxRows: MAX_LABEL_EXAMPLES },
   );
   return rows.map((l) => ({
-    person: str(l.person_name), headline: clip(str(l.headline), 160), title: str(l.title), company: str(l.company),
-    company_does: clip(str(l.what_they_do), 160), label: str(l.verdict), reason: clip(str(l.reason), 200),
+    person: str(l.person_name),
+    headline: clip(str(l.headline), 160),
+    title: str(l.title),
+    company: str(l.company),
+    company_does: clip(str(l.what_they_do), 160),
+    label: str(l.verdict),
+    reason: clip(str(l.reason), 200),
   }));
 }
 
@@ -298,21 +385,36 @@ async function readIcpRules(ctx: any): Promise<string[]> {
 }
 
 function digestText(rows: Row[], hours: number, mention: string): string {
-  const fits = rows.filter((r) => r.is_icp).sort((a, b) => b.icp_probability - a.icp_probability);
-  const lines = [`${mention ? `<@${mention}> ` : ''}*Daily social signals* · ${fits.length} ICP-fit of ${rows.length} new (last ${hours}h)`];
+  const fits = rows
+    .filter((r) => r.is_icp)
+    .sort((a, b) => b.icp_probability - a.icp_probability);
+  const lines = [
+    `${mention ? `<@${mention}> ` : ''}*Daily social signals* · ${fits.length} ICP-fit of ${rows.length} new (last ${hours}h)`,
+  ];
   for (const t of Object.keys(LABEL) as SignalType[]) {
     const all = rows.filter((r) => r.signal_type === t);
-    lines.push(`${LABEL[t]}: *${all.filter((r) => r.is_icp).length}* fit / ${all.length} new`);
+    lines.push(
+      `${LABEL[t]}: *${all.filter((r) => r.is_icp).length}* fit / ${all.length} new`,
+    );
   }
   const top = fits.slice(0, 12);
   if (top.length) lines.push('', '*Top ICP signals*');
   for (const r of top) {
-    const who = r.person_url ? `<${r.person_url}|${clip(r.person_name, 60)}>` : clip(r.person_name, 60);
-    const head = r.headline ? ` · ${clip(r.headline, 70).replace(/[<>&|]/g, ' ')}` : '';
+    const who = r.person_url
+      ? `<${r.person_url}|${clip(r.person_name, 60)}>`
+      : clip(r.person_name, 60);
+    const head = r.headline
+      ? ` · ${clip(r.headline, 70).replace(/[<>&|]/g, ' ')}`
+      : '';
     const ev = r.evidence_url ? ` · <${r.evidence_url}|evidence>` : '';
-    lines.push(`• ${who}${head} — ${r.signal_detail} (ICP ${Math.round(r.icp_probability * 100)}%)${ev}`);
+    lines.push(
+      `• ${who}${head} — ${r.signal_detail} (ICP ${Math.round(r.icp_probability * 100)}%)${ev}`,
+    );
   }
-  if (fits.length > top.length) lines.push(`…and ${fits.length - top.length} more in storage.social_signals_monitor_signals`);
+  if (fits.length > top.length)
+    lines.push(
+      `…and ${fits.length - top.length} more in storage.social_signals_monitor_signals`,
+    );
   return lines.join('\n');
 }
 
@@ -322,28 +424,66 @@ export default definePlay(
     const input = rawInput ?? {};
     const channel = input.slack_channel ?? CONFIG.slack.channel;
     const mention = input.slack_mention ?? CONFIG.slack.mentionUserId;
-    const hours = Math.max(1, Math.min(24 * 14, Math.floor(input.lookback_hours ?? 26)));
+    const hours = Math.max(
+      1,
+      Math.min(24 * 14, Math.floor(input.lookback_hours ?? 26)),
+    );
     const since = `now() - interval '${hours} hours'`;
-    const nowMs = await ctx.step('clock', () => Date.now(), { staleAfterSeconds: 0 });
+    const nowMs = await ctx.step('clock', () => Date.now(), {
+      staleAfterSeconds: 0,
+    });
 
     // @mermaid-node engaged in:"since" out:"engagement"
     const engagement = await readEngagement(ctx, since);
     // @mermaid-node viewed in:"nowMs,hours" out:"profileViews"
     const profileViews = await readProfileViews(ctx, nowMs - hours * 3_600_000);
     // @mermaid-node mentioned in:"nowMs" out:"mentions"
-    const mentions = (await searchBoth(ctx, 'brand_mention', CONFIG.brand.xQuery, CONFIG.brand.linkedinQuery, `Mentioned ${CONFIG.brand.name}`, nowMs - 24 * 3_600_000)).filter(
-      (s) => CONFIG.brand.match.test(s.evidence_text),
-    );
+    const mentions = (
+      await searchBoth(
+        ctx,
+        'brand_mention',
+        CONFIG.brand.xQuery,
+        CONFIG.brand.linkedinQuery,
+        `Mentioned ${CONFIG.brand.name}`,
+        nowMs - 24 * 3_600_000,
+      )
+    ).filter((s) => CONFIG.brand.match.test(s.evidence_text));
     // @mermaid-node complained in:"nowMs" out:"complaints"
-    const complaints = await searchBoth(ctx, 'competitor_complaint', CONFIG.competitors.xQuery, CONFIG.competitors.linkedinQuery, 'Talked about a competitor', nowMs - 24 * 3_600_000);
+    const complaints = await searchBoth(
+      ctx,
+      'competitor_complaint',
+      CONFIG.competitors.xQuery,
+      CONFIG.competitors.linkedinQuery,
+      'Talked about a competitor',
+      nowMs - 24 * 3_600_000,
+    );
     // @mermaid-node asked in:"nowMs" out:"questions"
-    const questions = await searchBoth(ctx, 'problem_question', CONFIG.problem.xQuery, CONFIG.problem.linkedinQuery, 'Asked about a problem we solve', nowMs - 24 * 3_600_000);
+    const questions = await searchBoth(
+      ctx,
+      'problem_question',
+      CONFIG.problem.xQuery,
+      CONFIG.problem.linkedinQuery,
+      'Asked about a problem we solve',
+      nowMs - 24 * 3_600_000,
+    );
 
     const examples = await readSwipeLabels(ctx);
     const rules = await readIcpRules(ctx);
-    const collected = [...engagement, ...profileViews, ...mentions, ...complaints, ...questions].filter((s) => s.person_name && !isTeam(s));
-    const unique = [...new Map(collected.map((s) => [s.key, { ...s, person_key: personKey(s) }])).values()];
-    ctx.log(`collected ${unique.length} candidate signals in the last ${hours}h; ${examples.length} swipe labels loaded`);
+    const collected = [
+      ...engagement,
+      ...profileViews,
+      ...mentions,
+      ...complaints,
+      ...questions,
+    ].filter((s) => s.person_name && !isTeam(s));
+    const unique = [
+      ...new Map(
+        collected.map((s) => [s.key, { ...s, person_key: personKey(s) }]),
+      ).values(),
+    ];
+    ctx.log(
+      `collected ${unique.length} candidate signals in the last ${hours}h; ${examples.length} swipe labels loaded`,
+    );
 
     // @mermaid-node pool type:"dataset" in:"unique" out:"signals"
     const signals = await ctx
@@ -356,7 +496,10 @@ export default definePlay(
           input: {
             questions: {
               is_icp: { type: 'boolean', instructions: ICP_INSTRUCTIONS },
-              is_relevant: { type: 'boolean', instructions: RELEVANCE[row.signal_type as SignalType] },
+              is_relevant: {
+                type: 'boolean',
+                instructions: RELEVANCE[row.signal_type as SignalType],
+              },
             },
             state: {
               signal: row.signal_detail,
@@ -372,20 +515,52 @@ export default definePlay(
           staleAfterSeconds: 0,
         }),
       )
-      .withColumn('icp_probability', (row) => Math.round(num(rec(answersOf(row.judgment).is_icp).probability) * 100) / 100)
-      .withColumn('real_question', (row) => num(rec(answersOf(row.judgment).is_relevant).probability) >= 0.6)
+      .withColumn(
+        'icp_probability',
+        (row) =>
+          Math.round(
+            num(rec(answersOf(row.judgment).is_icp).probability) * 100,
+          ) / 100,
+      )
+      .withColumn(
+        'real_question',
+        (row) =>
+          num(rec(answersOf(row.judgment).is_relevant).probability) >= 0.6,
+      )
       // @mermaid-node fit type:"decision" in:"row.icp_probability" out:"is_icp"
-      .withColumn('is_icp', (row) => row.real_question && row.icp_probability >= CONFIG.icpThreshold)
+      .withColumn(
+        'is_icp',
+        (row) =>
+          row.real_question && row.icp_probability >= CONFIG.icpThreshold,
+      )
       // @mermaid-node keep arm:"run" out:"fit"
-      .withColumn('fit', { run: () => 'Fits our ICP', runIf: (row) => row.is_icp })
+      .withColumn('fit', {
+        run: () => 'Fits our ICP',
+        runIf: (row) => row.is_icp,
+      })
       // @mermaid-node skip arm:"else" out:"not_fit"
-      .withColumn('not_fit', { run: () => 'Not a fit', runIf: (row) => !row.is_icp })
-      .withColumn('status', (row) => (row.is_icp ? 'Fits our ICP' : row.real_question ? 'Not a fit' : 'Not relevant'))
-      .run({ key: 'key', mode: 'net_new', description: 'Judge each new social signal.', undrawnColumns: ['icp_probability', 'real_question', 'status'] });
+      .withColumn('not_fit', {
+        run: () => 'Not a fit',
+        runIf: (row) => !row.is_icp,
+      })
+      .withColumn('status', (row) =>
+        row.is_icp
+          ? 'Fits our ICP'
+          : row.real_question
+            ? 'Not a fit'
+            : 'Not relevant',
+      )
+      .run({
+        key: 'key',
+        mode: 'net_new',
+        description: 'Judge each new social signal.',
+        undrawnColumns: ['icp_probability', 'real_question', 'status'],
+      });
 
     const rows: Row[] = [];
     for await (const r of signals) rows.push(r as Row);
-    const fitCount = (t: SignalType) => rows.filter((r) => r.is_icp && r.signal_type === t).length;
+    const fitCount = (t: SignalType) =>
+      rows.filter((r) => r.is_icp && r.signal_type === t).length;
 
     // @mermaid-node digest in:"rows" out:"digest"
     const digest =
@@ -395,7 +570,12 @@ export default definePlay(
             .execute({
               id: 'slack_digest',
               tool: 'slack_post_message',
-              input: { channel, text: digestText(rows, hours, mention), unfurl_links: false, unfurl_media: false },
+              input: {
+                channel,
+                text: digestText(rows, hours, mention),
+                unfurl_links: false,
+                unfurl_media: false,
+              },
               description: 'Post the daily social signal digest to Slack.',
               staleAfterSeconds: 0,
             })
