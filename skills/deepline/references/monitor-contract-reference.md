@@ -1,4 +1,4 @@
-<!-- GENERATED FROM ProviderMonitorCapabilityDefinition; content-sha256: d929e062f8ed4c8ab9af20cf6406d12d04a3fb5132f9064f0f5d03385077dafc; run bun run docs:monitor-contract -->
+<!-- GENERATED FROM ProviderMonitorCapabilityDefinition; content-sha256: 45d00b7cd51a7b0d8bc6413601eefcb9ef907d9a8f0103e0dd6b4e22794e77ba; run bun run docs:monitor-contract -->
 
 # Monitor Contract Reference
 
@@ -259,6 +259,49 @@ Ingest RB2B identified-visitor webhook events after you add the Deepline endpoin
 | Stream   | Customer DB table     | Meaning                                                                                                                                                |
 | -------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `events` | `rb2b.visitor_events` | RB2B visitor webhook events delivered to Deepline. profile_type is person or company; company rows carry company_linkedin_url and null person columns. |
+
+#### Pricing, identity, and updates
+
+- Pricing: Use the Deepline pricing returned by describe, check, or deploy --dry-run. Provider spend is not exposed.
+- Identity: This monitor uses the provider capability identity declared by Deepline.
+- Update: Use monitors update for a patch or deploy for a complete desired definition.
+- Backfill: Existing Customer DB rows are retained; this capability does not promise provider backfill unless its provider documentation says otherwise.
+
+#### Troubleshooting
+
+- **Validation failed:** Correct the reported payload path, then run monitors check again.
+
+## `rb2b_oem.visitors`
+
+Identify the people and companies visiting your websites through the Website visitor deanonymization snippet.
+
+### Executable examples
+
+#### Website visitors, company and person
+
+```json
+{
+  "key": "rb2b-managed",
+  "tool": "rb2b_oem.visitors",
+  "payload": {
+    "domains": ["www.example.com"],
+    "customer_id": "dlv1_example"
+  }
+}
+```
+
+### Outputs
+
+| Stream   | Customer DB table     | Meaning                                                                                                                                              |
+| -------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `events` | `rb2b.visitor_events` | Visitors identified on your websites, in the RB2B visitor table. profile_type is person or company; managed rows have \_dl_source_provider rb2b_oem. |
+
+#### Fields
+
+| Field         | Semantics                                                                           |
+| ------------- | ----------------------------------------------------------------------------------- |
+| `domains`     | Provider-specific domains monitor filter.                                           |
+| `customer_id` | The workspace's Website visitor deanonymization marker, as the setup page shows it. |
 
 #### Pricing, identity, and updates
 
