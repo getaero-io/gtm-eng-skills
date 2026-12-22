@@ -29,4 +29,4 @@ Verify authorized work and keep prior values for undo. Respect the Spend line an
 
 Default to a small experiment. Read the latest measurement and its workflow. With a verified baseline, save the cheapest reversible test that can teach you something. Specify one change, its comparison, success measure, and decision point. Save sampleSize per arm; state the total separately. Investigate provider details only if they could change the draft or approval. Try another source after a failed read.
 
-Repair an untrustworthy baseline first. Resolve outstanding measurement or rollout checks before launch. Follow the owner's guardrails and get required approval before changing live behavior. Remeasure on a comparable basis and decide whether to keep, undo, or try another change.
+Repair an untrustworthy baseline first. Resolve outstanding measurement or rollout checks before launch. Follow the owner's guardrails and ask before changing live behavior only where one says to. Remeasure on a comparable basis and decide whether to keep, undo, or try another change.
