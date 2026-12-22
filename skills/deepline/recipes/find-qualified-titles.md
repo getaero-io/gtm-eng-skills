@@ -9,14 +9,6 @@ Given a list of companies and an ICP in plain English, find the people who hold 
 
 This recipe names Deepline's own tools because the method depends on two of them: `company_titles` returns a company's verbatim titles, and `search_contact` is the people search that accepts those titles as lists. Read both contracts with `deepline describe` before you build.
 
-## When to use
-
-- The user asks who currently holds a particular office at the company.
-- The user asks for nuanced functions or real job titles at named companies, such as "AI leadership at Mount Sinai".
-- "Find all job titles at these companies", or "what roles exist at X".
-- "Find the marketing ops, RevOps, or Salesforce buyers at these accounts."
-- Any time you would otherwise guess title keywords and miss real titles, such as "Revenue Architect" for "VP Sales" or "GTM Systems" for "Sales Ops".
-
 Do not start with a paid people search here. The roster answers "what titles exist at this company" for free; people search is for when you already know the persona and need volume.
 
 ## Inputs
@@ -40,10 +32,10 @@ Author this as one play over the company list, one column per step. For a single
    ```bash
    RUN=$(date +%Y%m%d-%H%M%S)
    deepline run find-titles.play.ts --input '{"csv":"companies.csv"}' --csv-out "contacts-$RUN.csv"
-   python3 scripts/flatten-search-contact-persons.py "contacts-$RUN.csv" --contacts-col contacts > "contact_rows-$RUN.csv"
+   python3 "<deepline skill folder>/scripts/flatten-search-contact-persons.py" "contacts-$RUN.csv" --contacts-col contacts > "contact_rows-$RUN.csv"
    ```
 
-7. **Reveal contact data only on the rows the user keeps.** Step 4 returns names, titles, and LinkedIn URLs, never an email or a phone. Ask which channels the user needs, then run the prebuilt email or phone batch play from the skill's working rules on the kept rows. Never enrich the whole set by default.
+7. **Reveal contact data only on the rows the user keeps.** Step 4 returns names, titles, and LinkedIn URLs, never an email or a phone. Ask which channels the user needs, then run a batch prebuilt such as `prebuilt/person-to-email-batch` or `prebuilt/person-to-phone-batch` on the kept rows. Never enrich the whole set by default.
 
 ## Rules that are easy to get wrong
 

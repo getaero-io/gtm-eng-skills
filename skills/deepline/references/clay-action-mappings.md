@@ -27,24 +27,14 @@ replacement is claimed here. Retain their payload knowledge, but use
 retrieval. Campaign writes require explicit authority; a provider miss does not
 authorize adding the fallback routes listed here.
 
-## ⚠️ Tool Discovery Protocol — Read First
+## Tool discovery
 
-**This mapping is a starting-point reference, not a guarantee.** Deepline adds new tools, native plays, and provider integrations continuously. The right mental model:
-
-**For every Clay action, the selection order is:**
+This mapping is a starting point: Deepline adds tools, native plays, and provider integrations continuously. **For every Clay action, the selection order is:**
 
 1. **Native play first** — check if a native Deepline play covers the action (they're stable, multi-provider, and cost-optimized). Current native plays: `name-and-domain-to-email-waterfall`, `company-to-contact`, and `person-to-phone`.
 2. **Search for a dedicated tool** — `deepline search "<input you have -> result you need>"` before hardcoding any individual provider tool. New tools are added regularly. Examples: `deepline search "person profile -> ICP qualification"`, `deepline search "email -> validation status"`, `deepline search "lead list -> leads added to a campaign"`.
 3. **Verify the tool exists** - `deepline describe <tool_id>`. If it errors, the tool doesn't exist yet - use the `deeplineagent` fallback from this doc.
 4. **Use the mapping below as a fallback** — when no native play or dedicated tool exists.
-
-```bash
-# Standard discovery pattern before writing any play column
-deepline search "<input you have -> result you need>"     # find current options
-deepline describe <candidate_tool_id> # verify it exists + see payload schema
-```
-
-**Why this matters:** Deepline may add a native tool for a Clay action at any time. Searching first means your script gets the better tool automatically — instead of being locked into a `deeplineagent` approximation.
 
 ---
 
@@ -153,14 +143,7 @@ The entire Clay waterfall group collapses to one native play. The play owns its 
 
 ```
 
-**Have name + company only**:
-
-```ts
-.withColumn('work_email', 'name-and-domain-to-email-waterfall', { first_name: "{{first_name}}", last_name: "{{last_name}}", domain: "{{company_domain}}" })
-
-```
-
-**Have first + last + domain only** (cost-efficient — tries pattern validation first):
+**Have name + domain only** (cost-efficient — tries pattern validation first):
 
 ```ts
 .withColumn('work_email', 'name-and-domain-to-email-waterfall', { first_name: "{{first_name}}", last_name: "{{last_name}}", domain: "{{domain}}" })
@@ -170,7 +153,6 @@ The entire Clay waterfall group collapses to one native play. The play owns its 
 **Alternative individual providers** (use `deepline search "name and company domain -> work email"` to see current list):
 
 - `icypeas_email_search` — 700M+ profiles, strong LinkedIn coverage; useful as a step if native play misses
-- Run `deepline describe icypeas_email_search` to verify tool exists before using
 
 **Final validation gate** (replaces all per-step Clay `validate-email` calls):
 
@@ -180,7 +162,7 @@ Default — `leadmagic_email_validation`:
 .withColumn('email_valid', 'leadmagic_email_validation', { email: "{{work_email}}" })
 ```
 
-LeadMagic returns four relevant statuses (as `.output.body.email_status`):
+LeadMagic returns five relevant statuses (as `.output.body.email_status`):
 
 | Status            | Meaning                                            | Bounce rate | Charge   |
 | ----------------- | -------------------------------------------------- | ----------- | -------- |
@@ -199,8 +181,6 @@ Alternative — `zerobounce_validate` (more detailed sub_status, better for catc
 ```
 
 Check `.status` and `.sub_status`. Use `zerobounce_validate` for each email; Deepline disables ZeroBounce batch validation because the upstream batch endpoint currently returns 403 Access denied from Deepline egress.
-
-Run `deepline search "email -> validation status"` to see all current options.
 
 ---
 
@@ -392,7 +372,7 @@ Reference structured output fields in downstream passes as `{{col_name.field}}`.
 **Alternative research via exa_search** (deterministic, auditable):
 
 ```ts
-.withColumn('exa_search', 'exa_search', { query: "{{company_name}} {{company_domain}} strategic initiatives GTM 2024 2025", num_results: 5, contents: { text: true, highlights: true } })
+.withColumn('exa_search', 'exa_search', { query: "{{company_name}} {{company_domain}} strategic initiatives GTM", num_results: 5, contents: { text: true, highlights: true } })
 
 ```
 
@@ -407,14 +387,12 @@ Reference structured output fields in downstream passes as `{{col_name.field}}`.
 
 ## Octave Actions (proprietary — search for native equivalent first)
 
-Octave `ca_*` agents are proprietary Clay integrations. Before defaulting to `deeplineagent`, check whether Deepline has added a native equivalent:
+Octave `ca_*` agents are proprietary Clay integrations. Use the patterns below only when search finds no native tool:
 
 ```bash
 deepline search "person profile -> ICP qualification"
 deepline search "prospect and messaging -> generated email sequence"
 ```
-
-If search finds a native tool for the action, use it directly — it will be faster and more accurate than the `deeplineagent` fallbacks below. The patterns below are **fallbacks for when no native tool is available**.
 
 ### `octave-qualify-person`
 

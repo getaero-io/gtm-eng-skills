@@ -139,7 +139,7 @@ After the table, give the total for the columns priced on both sides, the number
 
 ## 6. Clay semantics that the compiler reproduces
 
-Each rule below was a parity failure on a real workspace. `parity` now covers each one.
+`parity` checks each rule below.
 
 - A Clay formula is a JavaScript expression. It is not a template. A raw newline inside a string literal is legal in Clay. The compiler escapes it.
 - `{{column}}` on an action or source column reads its structured `fields`. Its `value` is only a display string, for example "No Record Found". A column with no `fields` reads as empty.

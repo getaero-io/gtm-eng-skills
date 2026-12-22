@@ -1,20 +1,4 @@
-# Writing Outreach Skill
-
-Use this skill when the task involves cold emails, personalization, lead scoring, qualification, sequence design, campaign copy, or inspection of enrichment results.
-
-## What This Skill Does
-
-- Loads ICP/criteria context from a local file (for example `./icp.md`) using the agent’s local file reader.
-- Produces strict, structured qualification output:
-  - numeric score (`0-10`)
-  - fit label (for example `Strong fit: 8/10`)
-  - rationale summary
-  - question-by-question yes/no/unknown answers with confidence and rationale
-- Produces strict, structured 4-step outbound email sequence:
-  - subject
-  - core value prop
-  - message body
-  - sequence-level rationale
+# Writing outreach
 
 ## Required Inputs
 
@@ -23,61 +7,15 @@ Use this skill when the task involves cold emails, personalization, lead scoring
 
 ## General Setup (Recommended)
 
-Create a small context pack in your working directory before running this flow:
+Create a small context pack in `./context/` before running this flow:
 
 - `icp.md`: Ideal customer profile and disqualifiers
 - `qualification_questions.md`: The exact questions you want scored
 - `product_context.md`: Value props, proof points, and constraints
 - `copy_rules.md`: Tone, banned claims, length limits, CTA style
 
-Minimal folder layout:
-
-```text
-./context/
-  icp.md
-  qualification_questions.md
-  product_context.md
-  copy_rules.md
-```
-
-Example `icp.md` starter:
-
-```markdown
-# ICP
-
-## Best-fit companies
-
-- B2B SaaS, 200-5000 employees, multi-product GTM team
-- Uses modern data stack and CRM-based workflows
-
-## Best-fit personas
-
-- VP/Head/Director in Marketing, RevOps, Sales Ops, GTM Ops
-- Owns pipeline quality, segmentation, scoring, or campaign orchestration
-
-## Core pains
-
-- Slow GTM iteration due to analyst/engineering dependency
-- Low trust in black-box scoring
-- Weak signal-to-action workflow for reps
-
-## Disqualifiers
-
-- <20 employees
-- Pure B2C motion
-- No clear sales/marketing operations function
-```
-
-## Best Practices
-
-- Keep `icp.md` specific and opinionated. Broad ICPs create generic copy.
-- Separate facts vs assumptions in your context docs.
-- Put proof points in `product_context.md` so emails can reference them cleanly.
-- Define hard copy constraints in `copy_rules.md`:
-  tone, max words, banned phrases, allowed CTA types.
-- Use `Unknown` for missing evidence in qualification instead of guessing.
-- Run the QA prompt template before finalizing sequence copy.
-- Version your context docs with the campaign (`context-q1-enterprise.md`, etc.).
+Mark an answer `Unknown` when evidence is missing instead of guessing. Run the QA
+prompt template before finalizing sequence copy.
 
 ## Copy Review Checklist
 
@@ -144,7 +82,7 @@ Check every email, and every copy change you test, against this list before it s
 
 When you already have contact + company context in CSV columns, use a native Play callback for email generation when a deterministic template is enough. Use `deeplineagent` when you want AI help with reasoning, scoring, copy quality, or research.
 
-**Critical: avoid mail-merge output.** If every email has the same structure with only `{{first_name}}` and `{{company_name}}` swapped, it's a template — not personalized outreach. Each email must reference something specific to the company (product, use case, industry, recent news). Use `company_description`, `one_liner`, `company_research`, or other enrichment columns in your JS template or `deeplineagent` prompt so each email is substantively different.
+**Avoid mail-merge output.** If every email has the same structure with only `{{first_name}}` and `{{company_name}}` swapped, it's a template — not personalized outreach. Each email must reference something specific to the company (product, use case, industry, recent news). Use `company_description`, `one_liner`, `company_research`, or other enrichment columns in your JS template or `deeplineagent` prompt so each email is substantively different.
 
 Author the generation column(s) as a custom play over your enriched CSV
 (see `deepline plays --help`) with
@@ -156,11 +94,9 @@ one `withColumn` per output:
 - Research-first path: a research `deeplineagent` column, then the generation
   column consuming it.
 
-Notes:
-
-- `{{company_research}}` is the safe form for AI prompts when the prior column came from `deeplineagent`.
-- If you need a single field from prior research for deterministic template logic, extract it into its own scalar column with a native callback first, then reference that scalar column in later steps.
-- Inside a callback, use `row["company_research"]` or `row.company_research`. Read typed row values directly instead of brace interpolation.
+If deterministic template logic needs a single field from prior research, extract
+it into its own scalar column first. In a callback, read typed row values
+(`row.company_research`), not `{{company_research}}`.
 
 ## Recommended Workflow
 
@@ -168,9 +104,9 @@ Write the two columns as a play, `qualify.play.ts`. A play reads only its
 input, so the ICP and product context arrive as input fields:
 
 ```ts
-import { definePlay } from 'deepline';
+import { defineWorkflow } from 'deepline';
 
-// The output contracts above, as JSON Schemas.
+// JSON Schemas for the core contract fields; add others, such as `qualification`, when you ask for them.
 const strictObject = (properties: Record<string, object>) => ({
   type: 'object',
   properties,
@@ -200,7 +136,7 @@ const SEQUENCE_SCHEMA = strictObject({
   }),
 });
 
-export default definePlay(
+export default defineWorkflow(
   'qualify-and-sequence',
   async (ctx, input: { csv: string; icp: string; product: string }) => {
     const prospects = await ctx
@@ -320,60 +256,15 @@ Use these as `prompt` values in `deeplineagent` input. Pair each prompt with a `
 }
 ```
 
-## Guardrails
+## Inspect the results
 
-- Keep qualification deterministic and evidence-based from provided context.
-- Prefer high recall unless strict matching is explicitly requested.
-- Keep outputs strict JSON (no markdown wrappers).
-- Keep email copy concise, specific to role/company context, and grounded in qualification rationale.
+`deepline csv show <file.csv>` reads local files and runs nothing;
+`deepline csv show --help` lists its column, row and summary options, and
+`deepline csv render --csv <file.csv> --open` opens a viewer. Keep the complete
+export, including intermediate evidence, and select columns for display. In a
+summary, presence is not verification or a miss reason. `deepline runs
+export <run-id> --format json --out <file.json>` keeps nested values.
 
-## CSV Inspection
-
-Use these commands to interact with `deepline csv` directly for inspecting and debugging enrichment results.
-
-### Open an existing CSV
-
-```bash
-deepline csv render --csv leads.csv --open
-```
-
-- Use `--open` to launch the CSV viewer.
-
-### Inspect rows (`deepline csv show`)
-
-Keep the complete export, including intermediate evidence; select columns for
-display with `csv show` instead of changing the exported file. See
-`deepline csv show -h` for options.
-
-- `--format json|table|csv` applies to both row display and summary; JSON is default.
-- `--columns a,b` includes named columns; `--exclude-columns c` omits them.
-  Exclusions win. Unknown names or an empty selection fail; the file is unchanged.
-- `--verbose` shows full cell values in table output, not additional columns.
-- `--summary` returns one row per selected column with present/missing counts,
-  present percentage, unique count, top repeated values and other count. It
-  analyzes all file rows by default; presence is not verification or a miss reason.
-- `--rows start:end` is inclusive. Normal display defaults to `0:19`; an
-  explicit range also limits the summary.
-
-```bash
-deepline csv show leads.csv
-deepline csv show leads.csv --columns first_name,email --format table --rows 0:10
-deepline csv show leads.csv --summary
-```
-
-Use actual column names from the file. CSV JSON display still contains string
-cells. For native nested objects and arrays, use `runs export --format json`
-as described in `deepline runs export --help`.
-
-### Re-run a column
-
-`deepline csv` is local inspection only. Inspect the existing export and run
-before proposing recomputation. A new run or forced refresh needs execution
-authority and may spend again; completed receipt reuse is not a free-rerun
-guarantee. See `deepline run --help` and `deepline runs rerun --help`.
-
-### CLI-only debug posture
-
-- These commands inspect local files; they run nothing. Deterministic
-  processing is allowed; preserve the original and label derived outputs.
-- To add columns or providers, use a prebuilt play from `deepline search` or a custom play.
+Inspect the existing export and run before proposing recomputation. A new run or
+forced refresh needs execution authority and may spend again; completed receipt
+reuse is not a free-rerun guarantee.

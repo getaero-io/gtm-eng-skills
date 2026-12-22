@@ -7,22 +7,6 @@ description: 'Build an interactive account org chart, leadership map, buying com
 
 Build an interactive HTML org chart for account mapping: find decision makers, map reporting structures, identify the buying committee, and surface warm intro paths.
 
-## Contents
-
-- [Inputs and deal context](#inputs)
-- [Mapping modes and reporting evidence](#two-modes---pick-before-you-start)
-- [Discovery pipeline](#pipeline)
-- [HTML chart and data contract](#4-generate-html-org-chart)
-- [Priority scoring](#priority-scoring)
-- [Manager prediction](#manager-prediction-scoring)
-
-## When to use
-
-- User asks to "map an account" or "build an org chart"
-- User wants to find "who reports to X" or "decision makers at Y"
-- User wants to map the **buying committee / buying group / decision-making unit** (economic buyer, champion, technical evaluator, blocker)
-- User has a warm connection and wants to find paths through the org
-
 ## Inputs
 
 One of:
@@ -49,15 +33,6 @@ Target 2-3 committee members for SMB, 4-6 for mid-market, and 6-12 for enterpris
 People search usually establishes employment and titles, not reporting chains. Treat title/team/location-based edges as hypotheses. A dated official announcement, explicit manager field with provenance, or user-supplied org chart can support a sourced edge; record that evidence instead of claiming all edges are necessarily inferred.
 
 Label every edge as `inferred`, `sourced`, or `manual`, with its basis and qualitative confidence. Confidence describes evidence strength, not a calibrated probability. Keep ambiguous people in **Needs review** with `parent_id: null`; never attach them to the CEO just to make a connected tree. Manual corrections are user assertions, not independently verified facts.
-
-## Quick reference
-
-| Step | What             | Source                                                              |
-| ---- | ---------------- | ------------------------------------------------------------------- |
-| 1    | Resolve target   | A profile lookup tool, found with `deepline search`                 |
-| 2    | Find employees   | `prebuilt/company-to-contact`, then people-search tools from search |
-| 3    | Classify + infer | Title-based seniority + tenure + recency signals + Claude reasoning |
-| 4    | Generate output  | HTML org chart file                                                 |
 
 Report Deepline charges or estimates in US dollars and cite the live tool catalog as the pricing source.
 
@@ -125,7 +100,7 @@ Use this instead of the company-wide search when the request centers on one indi
 
    **Resolving a candidate's LinkedIn URL from a name:** a profile lookup tool goes the other way (URL to profile). For name to URL, search for a LinkedIn URL lookup and check that the name on the returned profile matches before using it.
 
-3. **Rank the inferred edges, don't assert them.** For each candidate, rank the manager/report candidates using the Manager prediction scoring table below (seniority gap + team match + geo + experience delta + tenure overlap). Surface the top 1-2 per tier _with the ranking score separate from evidence confidence_. When several same-title managers tie (common at big enterprises), show them as parallel candidates rather than picking one. The rep can disambiguate.
+3. **Rank the inferred edges, don't assert them.** For each candidate, rank the manager/report candidates using the Manager prediction scoring table below. Surface the top 1-2 per tier _with the ranking score separate from evidence confidence_. When several same-title managers tie (common at big enterprises), show them as parallel candidates rather than picking one. The rep can disambiguate.
 
 4. **Enrich the neighborhood when requested.** Run emails/phones only on the approved final shortlist via the `prebuilt/person-linkedin-to-email` play. Watch for non-obvious corporate domains (e.g. a company named "Acme Corporation" may use `@acme.io`, not `@acmecorporation.com`); take the domain from the enrichment result, don't assume it.
 
@@ -226,7 +201,7 @@ When news is requested, use a stated date window (default three months), verify 
 
 ### 3c. Map the buying committee (what makes the chart actually sell)
 
-A static org chart of titles ages out quickly and rarely tells a rep who to call. What closes deals is a **buying-committee map**: the cluster of people involved in a purchase, each tagged with their _role in the deal_, not just their title. After classifying seniority, assign committee roles using the deal context from the intake section.
+Show who is involved in the purchase, each tagged with their _role in the deal_, not just their title. After classifying seniority, assign committee roles using the deal context from the intake section.
 
 **Title to committee-role mapping.** Titles are a starting signal, not proof. Assign a role to each relevant contact, then verify behavior where you can. A "champion" is defined by behavior, not title.
 
@@ -245,30 +220,7 @@ Example: a security sale where the **CISO champions**, the **CFO is economic buy
 
 **Signals that reveal who's actually on the committee** beyond title: open **job postings** (who owns the function + current tooling pain), **recent exec hires/promotions** (new budget + mandate to switch), **technographics ownership** (who lists the tool on LinkedIn can be the real technical evaluator), **content/intent engagement**, prior CRM conversations, and discovery-call mentions ("who else is involved, who signs, who could quietly stop this"). Note in the output where the rep should confirm the committee by asking.
 
-**Hidden influencer and champion-potential signals:**
-
-| Signal                                                                            | Why it matters                                                      |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Staff, Principal, Lead, Architect, Admin, or EA title                             | May control technical consensus, executive access, or calendar flow |
-| Recently joined or promoted in the owning function                                | Likely to have a mandate and lower attachment to incumbent tools    |
-| Former user, former customer employee, or prior company used the product category | Higher odds they understand the pain and can coach the process      |
-| Long-tenured IC in the buying function                                            | Often trusted informally even without a manager title               |
-| Mutual investor, customer, partner, alumni, or coworker path                      | Raises access quality and reply probability                         |
-| Public content about the problem area                                             | Indicates personal stake or active evaluation                       |
-
-Classify each committee member with these output fields:
-
-| Field             | Allowed values or shape                                                                                                                  |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `committee_role`  | `economic_buyer`, `champion`, `coach`, `technical_evaluator`, `procurement_legal`, `blocker`, `end_user`, `executive_sponsor`, `unknown` |
-| `disposition`     | `champion`, `supportive`, `neutral`, `skeptical`, `detractor`, `unknown`                                                                 |
-| `access_level`    | `direct`, `warm_path`, `crm_relationship`, `indirect`, `none`                                                                            |
-| `influence_level` | `high`, `medium`, `low`, `unknown`                                                                                                       |
-| `key_concern`     | One short phrase tied to title, team, job post, CRM note, or public signal                                                               |
-| `how_to_win`      | One recommended engagement angle                                                                                                         |
-| `risk_if_ignored` | One concrete risk if this person is not engaged                                                                                          |
-| `next_action`     | `contact_now`, `warm_intro`, `monitor`, `ask_champion`, `do_not_contact_yet`                                                             |
-| `evidence`        | Source names and short reason, never a bare assertion                                                                                    |
+Classify each committee member with the fields in the chart's data contract (§4). `key_concern` is one short phrase tied to title, team, job post, CRM note, or public signal; `how_to_win` is one engagement angle; `risk_if_ignored` is one concrete risk; `role_evidence` holds source names and a short reason, never a bare assertion.
 
 ### 3d. Multi-threading sequence
 
@@ -282,7 +234,7 @@ Do not tell the rep to "contact everyone." Pick a sequencing strategy based on d
 | Small account               | Thin committee    | 2-3 people max                                                                | Avoid over-threading and creating internal noise               |
 | Enterprise account          | Layered committee | 6-12 people across owning function, technical, finance, and legal/procurement | Sequence over time, do not blast all contacts at once          |
 
-Reflect this in the chart (§4): show `committee_role`, `disposition`, `access_level`, `influence_level`, and `next_action` on every relevant contact. Prioritize 3-5 immediate contacts for a normal mid-market account, then list additional people as monitor or ask-champion targets.
+Prioritize 3-5 immediate contacts for a normal mid-market account, then list additional people as monitor or ask-champion targets.
 
 ### 4. Generate HTML org chart
 
@@ -464,8 +416,3 @@ score = seniority_gap + team_match + geo + experience_delta
 | Experience    | 3+ more years         | +2    |
 
 Use this score only to order candidates, never as a probability or automatic edge threshold. Require compatible employer scope, plausible seniority, and affirmative team evidence before selecting an inferred parent. Ties, missing team evidence, or conflicting sources stay in Needs review with the candidates visible. Neither a matching city nor a title tier alone establishes a manager. Reject self-links and cycles before saving any inferred or manually edited edge.
-
-## When NOT to use
-
-- User already has a CSV and wants enrichment -> run the matching prebuilt play from `deepline search`
-- User needs email/phone for outreach -> this recipe maps orgs, use enrichment recipes for contact info after
