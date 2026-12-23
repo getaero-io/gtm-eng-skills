@@ -39,6 +39,9 @@ or report the missing trace separately. Never refactor to fit the drawing.
    which errors stop work, which allow it to continue and what returns.
 3. Start a separate `/** @mermaid` block above the imports. Place each
    `// @mermaid-node` directly above the statement it describes.
+   For a state or transformation, optionally add one supported icon, e.g.
+   `// @mermaid-node waiting match:"outcome.state=waiting" lucide-icon:"clock-3"`.
+   Keep provider logos automatic. Check support with `plays check`.
    Use exact variable or column names for `in:` and the finished `out:` it
    produces. Bind each return with `out:"$output"`. For an object, select two
    to four useful fields with `show:`. Use `%% @input show:` for the start.
