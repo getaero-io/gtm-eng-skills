@@ -72,7 +72,7 @@ flowchart TD
 */
 import { defineWorkflow } from 'deepline';
 
-const TERRITORY_REPS: Record<string, string> = { US: 'Christian', GB: 'Saf' };
+const TERRITORY_REPS: Record<string, string> = { US: 'Alex', GB: 'Sam' };
 
 export default defineWorkflow(
   'route-inbound-lead',

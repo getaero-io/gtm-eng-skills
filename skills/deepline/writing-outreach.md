@@ -157,7 +157,7 @@ ${row.prospect_payload}`,
           description: 'Score this prospect against the ICP.',
           staleAfterSeconds: 0,
         });
-        return result.toolResponse.rawV2.result.object;
+        return result.fields.object.value;
       })
       .withColumn('email_sequence_output', async (row, rowCtx) => {
         const result = await rowCtx.tools.execute({
@@ -177,7 +177,7 @@ ${row.prospect_payload}`,
           description: 'Write a 4-step email sequence for this prospect.',
           staleAfterSeconds: 0,
         });
-        return result.toolResponse.rawV2.result.object;
+        return result.fields.object.value;
       })
       .run({ key: 'id' });
     return { prospects };

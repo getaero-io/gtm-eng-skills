@@ -20,5 +20,5 @@ How every post reads, in Slack and on the board. This is the whole of it; Bot by
 
 If any answer is no, rewrite before posting.
 
-<example>@Karl For the customer merch: Port Authority's soft shell fits 12 of our top 20 customers best (scores per account in the file). 23 people have no LinkedIn photo; they're named there too. I'll order samples Monday.</example>
-<example>@Christian Priya Raman (Northwind Software) belongs at the top of your queue: she invited 24 teammates in her first hour. I moved her up; I'll check tomorrow she got a call.</example>
+<example>@Sam For the customer merch: Port Authority's soft shell fits 12 of our top 20 customers best (scores per account in the file). 23 people have no LinkedIn photo; they're named there too. I'll order samples Monday.</example>
+<example>@Alex Priya Raman (Northwind Software) belongs at the top of your queue: she invited 24 teammates in her first hour. I moved her up; I'll check tomorrow she got a call.</example>
