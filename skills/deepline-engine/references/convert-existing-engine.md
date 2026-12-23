@@ -11,6 +11,14 @@ deepline plays list --json
 deepline plays get <name> --source --live
 ```
 
+When it records its moves in a table, this shows the machine read from that history:
+
+```bash
+deepline plays engine <name> --infer
+```
+
+It is a starting point only. It leaves out moves nobody has made yet and any state change that wrote no row, so do not copy it as the declaration.
+
 Treat a match as a candidate. Confirm with the user that it is an engine and which Play is its orchestrator before changing anything. Work from the live source: a local copy may be older.
 
 ## 2. List every move from the code
