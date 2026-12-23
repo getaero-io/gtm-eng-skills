@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Deepline Agents'
+  short_description: 'Set up an agent that owns a number or area of work'
+  default_prompt: 'Use $deepline-agents to set up a Deepline agent with me. Look at what my workspace already has, then ask me one short question at a time.'

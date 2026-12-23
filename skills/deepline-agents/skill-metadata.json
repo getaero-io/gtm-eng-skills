@@ -1,0 +1,11 @@
+{
+  "title": "Deepline Agents",
+  "documents": {
+    "SKILL.md": {
+      "kind": "entrypoint",
+      "title": "Deepline Agents",
+      "tags": ["agents", "outcomes", "onboarding", "check-in"],
+      "providers": []
+    }
+  }
+}

@@ -24,9 +24,17 @@ or report the missing trace separately. Never refactor to fit the drawing.
    Give each outcome a short title in the reader’s language. Aim for six
    words, at most 48 characters. Put supporting values in `show:`.
    Group related calculations under the statement that produces their
-   result. Show a helper, batch or parallel fetch once at its call site.
-   Leave its internal mechanics out of the overview. Keep distinct actions,
-   early exits and reasons to skip visible.
+   result. Follow imported helpers to each distinct call site. Give each database
+   read, write, provider action and child Play its own bound step. Use a
+   verb and object like “Load accounts” or “Save replies”. Name the provider
+   and action when known. Keep separate calls to the same tool distinct.
+   A loop revisits one call site. Never invent one node per row.
+   Trace actual control flow. File order alone cannot establish a dependency.
+   An entry has no predecessor. Never point a step to itself by default.
+   Leave unconditional edges unlabeled. Replace “If needed” with the actual
+   condition or omit it when unknown. Preserve early exits and skips.
+   A run visit proves the statement ran. Only a scoped ledger or an explicit
+   table query can establish which records are currently in a state.
    Use a decision only when the code takes different paths. Ask a short
    question and label the exits with distinct answers. Keep the decision
    and its arms together. A calculation that always runs is one step,
