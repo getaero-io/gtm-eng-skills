@@ -36,6 +36,13 @@ Each state's output table needs enough information to audit the transition:
 - transition Play reference and version
 - transition idempotency key
 
+One ledger table holds every transition. State output tables can be its partitions. It must have `entity`, `entity_id`, `from_state`, `to_state`, `status` and `processed_at`. A record's current state is the `to_state` of its latest `completed` row, so:
+
+- write a `completed` row when a record is created, from `start` or from the state that produced it
+- write failed and invalid attempts with their own status; they never move a record
+- give every row a `processed_at` later than the record's previous one: two moves in one transaction share `now()`, so use `clock_timestamp()`
+- use only the edges the `engine` declaration lists
+
 When a transition is nonterminal, its output supplies the next state's input. Use the same stable business key and a deterministic handoff key so replay repairs a missing handoff without creating another one.
 
 ## Resolve transition Plays

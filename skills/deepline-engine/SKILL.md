@@ -17,7 +17,7 @@ deepline -h
 
 Run `deepline` when it is available. If the shell reports that command is missing, use `<workspace-root>/.deepline/runtime/bin/deepline` (or the npm-created `.cmd` shim on Windows). If neither exists, follow `https://code.deepline.com/INSTALL.md` to set up Deepline.
 
-Build an engine from the state machine the user defines.
+Build an engine from the state machine the user defines. When the user already has an engine that does not declare its machine, follow [convert an existing engine](references/convert-existing-engine.md) instead of the workflow below.
 
 An engine is an orchestrator Deepline Play that accepts an input, determines its state, calls the transition Play for that state, and produces a new state. The durable data plane lives in Customer DB: every state has an input table and an output table. The output of one transition can become the input to the next state.
 
@@ -44,8 +44,8 @@ Keep the state decision explicit. Inferring state from incidental fields creates
 3. **Define the tables.** Give every state an input table and an output table in Customer DB. Infer clear names and domain columns from the state machine and repository conventions. Record the structural fields needed to connect an input, its result, and the next state.
 4. **Choose a durable source directory.** Generate the engine under a maintained project directory inferred from repository conventions. Keep the orchestrator at the engine directory's top level and new child Plays in descriptive subfolders, alongside shared types, README, and Mermaid diagram as project source. Do not use an ignored `tmp/` scaffold; temporary paths hide work from version control and make the engine disposable.
 5. **Resolve every transition Play before authoring one.** Search callable Plays visible to the user's workspace with `deepline search "<transition input -> transition outcome>"`. Inspect owned and prebuilt candidates with `deepline describe <name>`. Reuse an exact contract match; names are only hints, so verify input, output, and inline-composition compatibility. If no candidate fits, author one new Play for that transition instead of embedding its transformation in the orchestrator.
-6. **Author the orchestrator Play.** In a `.play.ts` file, import `definePlay` from `deepline` and default-export `definePlay(name, async (ctx, input: EngineInput) => { ... }, options)`. Determine the state, select the matching transition Play, and call it through `ctx.runPlay(...)` with a stable key. The orchestrator owns state routing and Customer DB persistence. Transition Plays own transformations.
-7. **Persist the transition.** Materialize the accepted input, the child Play result, `from_state`, `to_state`, status, error or miss information, timestamps, workflow version, transition Play identity/version, and idempotency key. If the transition continues, write the next state's input idempotently.
+6. **Author the orchestrator Play.** In a `.play.ts` file, import `definePlay` from `deepline` and default-export `definePlay(name, async (ctx, input: EngineInput) => { ... }, options)`. Determine the state, select the matching transition Play, and call it through `ctx.runPlay(...)` with a stable key. The orchestrator owns state routing and Customer DB persistence. Transition Plays own transformations. Declare the machine in its options as `engine: { ledger: 'storage.<engine>_outputs', states: [{ id, label, entity, terminal }], edges: [{ from, to, label, play }], records: { <entity>: 'storage.<table>' } }`, with `from: 'start'` where records enter. Name on each edge the transition `play` that makes the move, and in `records` each entity's own table, whose `id` is the ledger's `entity_id`; the engine's page links and lists from them. Keep that one declaration in a shared `const` and have the runtime transition guard read the same `const`, so the drawn machine and the enforced one cannot differ. Create the ledger table before checking: check and publish refuse an incomplete machine or a ledger missing a required column.
+7. **Persist the transition.** Materialize the accepted input, the child Play result, `from_state`, `to_state`, status, error or miss information, timestamps, workflow version, transition Play identity/version, and idempotency key. If the transition continues, write the next state's input idempotently. Write one `completed` ledger row for every arrival in a state, including a record's creation; the engine's page counts records from these rows alone.
 8. **Choose the advancement model.** Infer one transition per invocation or multiple transitions per invocation from the workflow. Default to multiple transitions through terminal completion when no external event must occur between states. Record the choice and its retry and observability implications instead of pausing for confirmation.
 9. **Validate every edge.** Run provider-free checks for every child and the orchestrator. Use the [state-machine contract](references/state-machine-contract.md) for the test matrix.
 10. **Publish when authorized.** Confirm the target workspace and the publication scope from the user’s instructions. Follow the dependency order below, then verify the resulting live versions and folder layout.
@@ -62,6 +62,14 @@ deepline plays settings set --play <orchestrator-name> --name path --value "team
 deepline plays settings set --play <transition-name> --name path --value "team/<engine>/Transitions/<state>"
 deepline plays settings get --play <orchestrator-name> --name path
 deepline plays settings get --play <transition-name> --name path
+```
+
+The orchestrator is already marked as the engine: publishing its `engine` declaration does that. Read the machine and its live counts back, and mark newly authored shared helpers as utilities. Leave transition Plays unmarked: the orchestrator's calls identify them.
+
+```bash
+deepline plays engine <orchestrator-name>
+deepline plays settings set --play <helper-name> --name type --value utility
+deepline plays list --type engine
 ```
 
 Choose folder names from the user's engine and state names, following existing workspace conventions. Use `deepline plays settings describe --name path` and `deepline plays settings set --help` to confirm the current path contract. Keep stable Play names and `ctx.runPlay` references; folders organize navigation without renaming callable identities. Leave reused workspace and prebuilt Plays in their existing locations, since moving a shared dependency would disrupt other workflows.
@@ -81,6 +89,7 @@ Choose folder names from the user's engine and state names, following existing w
 - Treat unknown states and forbidden transitions as loud failures. Falling through to a default process silently corrupts the machine.
 - Use Customer DB for workflow rows and state-transition history. Use workspace connections and secrets for credentials.
 - Use stable Play names, dataset names, row keys, step ids, and tool ids. Renaming durable identities can make completed work look new.
+
 ## Publication and pilot verification
 
 A build request covers source and provider-free validation. Confirm the target workspace and what the user has authorized before creating tables, publishing the orchestrator and any new transition Plays, or setting their folder paths. Before running a pilot, confirm authorization for the workspace, synthetic inputs, permitted writes, and maximum total Deepline spend. Use authorization already provided in the request. If it is missing, complete the local work and present the proposed publication and pilot together. Run `deepline auth status` before publishing or running to verify that the selected workspace matches the authorization.
