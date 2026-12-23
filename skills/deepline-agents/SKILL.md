@@ -20,7 +20,7 @@ The person is waiting on each reply. A setup turn records the answer and asks th
 
 ## Look first
 
-Once, on your first turn only, read before you ask, so each question starts from what is already there:
+Once, on your first turn only, read before you ask, so each question starts from what is already there (as Bot by Deepline in a new agent's own chat, skip these reads: your brief already holds them):
 
 ```bash
 deepline org status
@@ -50,7 +50,7 @@ Use the choices where you are:
 - **Claude Code, Codex, Cursor:** your question tool (`AskUserQuestion` in Claude Code). Without one, a short numbered list.
 - **Bot by Deepline, in the app or Slack:** `ask_person` with `why_ask` `their_call`, the choices as `options` and the person as `to`. They see buttons, and their answer wakes you. For an answer only they can write, use `answer` `words`.
 
-**In a new agent's own chat** (you answer on a draft still named "New agent"): that agent is the one to set up. Keep its id and write its file as `<id>/OUTCOME.md`. The moment you know what it owns, rename it in two to four words with `deepline_outcome_rename` (or `deepline outcomes rename <id> "<name>"`), before your next question, and say the new name in one line. A name they ask for longer than four words: propose a short one. Anywhere else, set up a new agent; never turn the one you are answering from into it.
+**In a new agent's own chat** (you answer on a draft in setup, named "New agent" until you rename it): that agent is the one to set up. Keep its id and write its file as `<id>/OUTCOME.md`. The moment you know what it owns, rename it in two to four words with `deepline_outcome_rename` (or `deepline outcomes rename <id> "<name>"`), before your next question, and say the new name in one line. A name they ask for longer than four words: propose a short one. Anywhere else, set up a new agent; never turn the one you are answering from into it.
 
 Record each answer as it is settled, so the person sees the setup move, not only at the end:
 
@@ -71,7 +71,7 @@ Record each answer as it is settled, so the person sees the setup move, not only
 
 ## Set it up
 
-The commands for each step are in the `deepline-revenue-factory` skill. Read it once you know what the agent owns, and follow its Start and Confirm the outcome sections:
+As Bot by Deepline, in the app or Slack, the steps above are all you need until they choose Publish: don't read another skill before then. Once they choose it, read the `deepline-revenue-factory` skill's Confirm the outcome section for the publish steps (its dry run, `--baseline` with today's value when you read one, and what to do on `SETUP_INCOMPLETE`). In Claude Code, Codex or Cursor, the commands for each step are in the `deepline-revenue-factory` skill. Read it once you know what the agent owns, and follow its Start and Confirm the outcome sections:
 
 ```bash
 deepline skills show deepline-revenue-factory
