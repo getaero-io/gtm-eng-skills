@@ -80,7 +80,7 @@ Hand any request for Slack or Deepline to Deepline: `deepline outcomes post <out
 
    Add `--action plays.set-live` when the yes makes a Play live. A Play deployed from GitHub goes as a fix instead: `deepline outcomes task create <outcome> "<what it changes and why>" --fix <play> --revision-id <draft>`.
 
-4. Make it live yourself, then post what it changed and the command that undoes it. Ask first, with step 3's task, only when a guardrail says to or its first paid run would pass a spend cap; then stop: only a person's answer is a yes, and it wakes you.
+4. Make it live yourself, then post what changed. When useful, explain how to undo the change in plain language. Leave rollback commands and revision IDs out of Slack updates. Ask first, with step 3's task, only when a guardrail says to or its first paid run would pass a spend cap; then stop: only a person's answer is a yes, and it wakes you.
 5. Once it runs, or on yes, close it: `deepline outcomes task done <outcome>/<n> "<what shipped, with its link>"`. On no, `deepline outcomes task cancel <outcome>/<n> --reason "<their reason, in their words>"`.
 
 Change one lever at a time, so each measurement shows what that lever did.
