@@ -55,8 +55,9 @@ A cost estimate or vendor comparison with nothing run has no run, view or CSV
 to report. Follow [Estimate costs](recipes/estimate-costs.md).
 
 When someone asks you to produce records, a view, or a file, use the parts of
-this handoff that help them use it. For an existing result, answer in the
-team's voice.
+this handoff that help them use it. For an existing result, and in a team chat
+such as Slack, answer in the team's voice instead: a line or two with the link,
+no heading or bold lines.
 
 ```markdown
 ## Deepline Results
@@ -81,10 +82,11 @@ team's voice.
    that changes what the user should do. Leave out how you worked and why a
    lookup failed.
 3. Links start with the action. The run link comes first, in bold: **View the
-   run in your browser**, the play page with `?runId=<URL-encoded run ID>`
-   (`runUrl`). If the printed page or `dashboardUrl` lacks `?runId=`, add it.
-   Then the files: "Get the CSV". With several runs, say what each did: "View
-   the email lookup run in your browser." Link only files and pages that
+   run in your browser**, the run's `runUrl` copied exactly as the command
+   printed it. Never build or retype a link: a host or path you write
+   yourself can point at another app or nowhere. Then the files: "Get the
+   CSV". With several runs, say what each did: "View the email lookup run in
+   your browser." Link only files and pages that
    exist, never a file in a temp directory such as `/tmp`, which gets cleaned
    up. When you created, reused or refreshed a view, its link goes above the
    run link: the `url` that `deepline views create` or `views get` printed,
