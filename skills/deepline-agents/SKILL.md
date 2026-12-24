@@ -55,9 +55,9 @@ Use the choices where you are:
 Record each answer as it is settled, so the person sees the setup move, not only at the end:
 
 - Where the number lives, the moment they name it: `deepline outcomes setup <id> --system <provider>` (one `--system` per system). Never `--key-result` or `--owner` before they publish: those publish the draft.
-- How often it checks in: `deepline_outcome_set_checkin` (or `--checkin bot --at "<days> <HH:MM> <their time zone>"`). Ask the day and the time, and show times in their zone.
+- How often it checks in: `deepline_outcome_set_checkin` (or `--checkin bot --at "<days> <HH:MM> <their time zone>"`). Unless they choose otherwise it checks in every day at 9:00 in their time zone; show times in their zone.
 - Slack left for later: `--skip slack_install --reason "<their words>"`; no baseline yet: `--skip baseline --reason "<their words>"`.
-- A spend limit they name: a draft cannot hold one yet, so say it will be set when they publish. Right after they publish, set it with `deepline_outcome_set_spend_cap`, and say it is set only once that succeeds.
+- A spend limit they name: an agent has no spend limit of its own. Say spending is bounded by the workspace's and each person's monthly limits, which an admin sets in Settings → Agent.
 
 ## What to settle, in order
 

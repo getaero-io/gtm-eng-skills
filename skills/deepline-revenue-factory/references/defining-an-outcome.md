@@ -39,7 +39,7 @@ Under about 30 events in the numerator, say the number is too noisy to steer by 
 
 A key result is `<target> of <population> by <date>`, with the query in `measure`. A number whose source is not connected yet is a task, not a key result.
 
-Guardrails are only the ones the person names, in their words; propose none. Autonomy defaults to `ship`. Every `ask:` gate, and `draft` or `propose`, makes the bot stop and ask before it acts, so warn them once, in one line, that it will be frustrating to use, then write what they choose.
+Guardrails are only the ones the person names, in their words; propose none. Every `ask:` gate makes the bot stop and ask before it acts, so warn them once, in one line, that it will be frustrating to use, then write what they choose.
 
 ## 6. Levers
 
