@@ -42,7 +42,7 @@ Otherwise, if they haven't said what it should own (a bare `/deepline-agents`, "
 - Name real things: their connected systems, their numbers, their channels. Never offer a system as connected unless you saw that it is.
 - When what you read settles a question, don't ask it. Say what you took from it in one line, so they can correct you.
 - "Not sure" is an answer: recommend one, say why, and move on.
-- Keep each question to two short lines. Show no ids (`agent-k3x9p2/6`), file names, commands or links in your words: to the person it is "your agent".
+- Keep each question to 12 words or fewer, with at most one short sentence of what you found under it (`detail` in `ask_person`). Show no ids (`agent-k3x9p2/6`), file names, commands or links in your words: to the person it is "your agent".
 - Offer only what works where you are: in the app or Slack, Bot by Deepline does the work, so never offer a terminal or coding-agent option there, and never recommend a step you just said can't be done here.
 
 Use the choices where you are:
