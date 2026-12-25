@@ -360,6 +360,11 @@ the monitor keeps watch; a matching event enters the shared signal feed; its
 action Play then notifies Slack, updates a CRM, creates a task, or enriches
 the company. Do not render a diagram or a setup summary before doing the work.
 
+When the monitor serves an outcome, its action Play can post matches on the
+board: `ctx.outcomes.post({ id: 'post-matches', target: '<outcome>', text })`.
+It wakes no agent unless the text @mentions one. Its Slack posts are filed on
+the board already, so post each match once.
+
 The important boundary is that a monitor does not itself send Slack messages,
 and it does not create a private channel for one workflow. Several monitors can
 write to the same feed; each Play decides which new rows deserve action. That
