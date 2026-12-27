@@ -1,6 +1,6 @@
 ---
 name: deepline-analytics
-description: "Use this skill when answering business analytics, RevOps, GTM metric, pipeline, revenue, funnel, customer, or warehouse questions with Deepline. Triggers on phrases like 'query Snowflake', 'analyze pipeline', 'total ACV', 'break down by quarter', 'use the semantic layer', 'run a semantic query', or any use of snowflake_get_semantic_layer / snowflake_run_semantic_query. Skip prospecting, enrichment, contact finding, outbound, or personalization workflows; use the `deepline` skill for those."
+description: "Use this skill for business metrics and RevOps analysis in a connected Snowflake warehouse or its semantic layer. Triggers on phrases like 'query Snowflake', 'analyze pipeline', 'total ACV', 'break down by quarter', 'use the semantic layer', 'run a semantic query', or any use of snowflake_get_semantic_layer / snowflake_run_semantic_query. Use the `deepline` skill for Deepline workspace tables, Play results, prospecting, enrichment and outbound."
 disable-model-invocation: false
 ---
 
@@ -23,7 +23,9 @@ Use this skill to answer customer analytics questions through Deepline's warehou
 
 Use `deepline` instead for prospecting, enrichment, contact finding, outbound sequencing, personalization, or row-by-row lead/account research. Analytics questions ask about existing customer data: revenue, pipeline, funnel, conversion, retention, usage, calls, accounts, opportunities, or warehouse tables.
 
-If Snowflake credentials or a semantic layer are missing, stop and report the setup blocker. Do not guess table names or fall straight to raw SQL; both usually produce incorrect business definitions.
+For a question about a Deepline workspace table or Play result, use the workspace data source in `deepline`. Those records do not require a warehouse connection.
+
+If a warehouse question requires missing Snowflake credentials or a semantic layer, stop and report the setup blocker. Do not guess table names or fall straight to raw SQL; both usually produce incorrect business definitions.
 
 ## Decision Matrix
 

@@ -23,7 +23,7 @@ Break the number one level deep into steps that multiply or add back to it, each
 
 Billing, product analytics and support data usually arrive through the warehouse: ask where usage and invoices land.
 
-Keep the provider ids from setup for the file's `feedbackLoop`. Only systems on the person's own account or key belong there (a provider Deepline also offers, such as a warehouse, counts once they connected it with their own key or account), or `deepline` for this workspace's Play runs (a number like Play reliability); a provider this workspace reaches only through Deepline's account is refused. A CSV has no provider id: record its source and export date so the baseline can be repeated.
+Keep the provider ids from setup for the file's `feedbackLoop`. Only systems on the person's own account or key belong there (a provider Deepline also offers, such as a warehouse, counts once they connected it with their own key or account), or `customer_db` for this workspace's tables or `deepline` for this workspace's Play runs (a number like Play reliability); a provider this workspace reaches only through Deepline's account is refused. A CSV has no provider id: record its source and export date so the baseline can be repeated.
 
 ## 4. Read
 
@@ -37,7 +37,7 @@ State the number, the period, both counts and the query, then the gap both as a 
 
 Under about 30 events in the numerator, say the number is too noisy to steer by and lengthen the period.
 
-A key result is `<target> of <population> by <date>`, with the query in `measure`. A number whose source is not connected yet is a task, not a key result.
+For a fixed goal, write `<target> of <population> by <date>`. For ongoing improvement, state the direction, measured starting value and review cadence. For automated readings, set `measure` to the published measurement Play and cadence (`play` and `every`). For manual readings, omit it and keep the query with the baseline. A number whose source is not connected yet is a task, not a key result.
 
 Guardrails are only the ones the person names, in their words; propose none. Every `ask:` gate makes the bot stop and ask before it acts, so warn them once, in one line, that it will be frustrating to use, then write what they choose.
 
