@@ -1,9 +1,9 @@
 ---
 name: play-diagram-quality
-description: "Draw or repair a Play diagram, trace decisions and child calls, or resolve diagram issues in plays check. For a source review, work from the supplied files."
+description: "Use when drawing, reviewing or repairing a Play diagram or resolving diagram warnings. For source-only reviews, skip execution."
 ---
 
-# Draw a Play diagram people can inspect
+# Draw a Play diagram
 
 ## Quick Start
 

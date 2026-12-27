@@ -2,7 +2,7 @@
   "documents": {
     "SKILL.md": {
       "kind": "entrypoint",
-      "title": "Draw a Play diagram people can inspect",
+      "title": "Draw a Play diagram",
       "tags": [
         "recipe"
       ],
