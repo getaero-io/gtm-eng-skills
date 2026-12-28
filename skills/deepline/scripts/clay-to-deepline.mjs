@@ -771,6 +771,10 @@ const ACTIONS = {
       fields: "['mobile']",
     }),
   },
+  'meer-screen-phone-number': {
+    tool: 'meerapi_check_phone_number',
+    input: (b) => ({ phone_number: b.pick('phone_number', 'phone', 'number') }),
+  },
   // Substitutes: Clay vendor not in Deepline. `alts` is an ordered pool: compile takes the first tool this table does
   // not already call with the same input, so a waterfall of N missing vendors still tries N different providers.
   'enrichley-verify-email': {
