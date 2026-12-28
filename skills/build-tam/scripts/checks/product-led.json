@@ -1,0 +1,51 @@
+{
+  "id": "product-led",
+  "label": "Product-led",
+  "funnel_label": "Product-led (estimated)",
+  "source": "The company's homepage and /pricing page (contextdev_get_web_scrape_markdown), judged by ai_evaluate (typesafe-ai/jev)",
+  "description": "Product-led: self-serve signup or free trial/free plan with public pricing.",
+  "requires": ["domain"],
+  "fetch": [
+    {
+      "as": "home",
+      "tool": "contextdev_get_web_scrape_markdown",
+      "input": {
+        "url": "https://{domain}"
+      },
+      "chars": 3000
+    },
+    {
+      "as": "pricing",
+      "tool": "contextdev_get_web_scrape_markdown",
+      "input": {
+        "url": "https://{domain}/pricing"
+      },
+      "chars": 3000,
+      "optional": true
+    }
+  ],
+  "tool": "ai_evaluate",
+  "price_per_row_usd": 0.0016,
+  "input": {
+    "questions": {
+      "product_led": {
+        "type": "boolean",
+        "instructions": "Is this company product-led? Yes if a new customer can get started on their own, without talking to sales: a self-serve sign-up, a free trial or a free plan, with prices shown publicly (plan prices or a free tier). A 'Start free trial', 'Sign up' or 'Get started free' button that leads to a sign-up page counts. The pricing page text may be missing ('(no page)') because it didn't load: then judge from the homepage. No if the only ways in are 'book a demo', 'contact sales' or 'request a quote', if prices are custom only, or if it isn't a software product people sign up for (a services firm, agency, law or consulting firm, hardware). Links are shown as [text](path)."
+      }
+    },
+    "state": {
+      "company": "{name}",
+      "domain": "{domain}",
+      "homepage": "{home}",
+      "pricing_page": "{pricing}"
+    }
+  },
+  "result": "result.answers.product_led",
+  "match": {
+    "field": "probability",
+    "op": ">=",
+    "value": 0.5
+  },
+  "no_result": "fail",
+  "notes": "Two page reads (homepage and /pricing, contextdev, about $0.0007 each; $0 when the site doesn't load) and one ai_evaluate yes/no call (about $0.0001-0.0002), about $0.0016 per row in all; the single-call contextdev_post_brand_ai_query alternative is about $0.007. A site whose homepage doesn't load or has no text fails without a judge call; a /pricing page that doesn't load or renders no text (JavaScript-only pages) is passed on as '(no page)' and the judge decides from the homepage. Rows without a domain fail without a call. Pricing at another path (/plans, a subdomain) is only seen through homepage links, so a few product-led companies fail: treat the share as a slight floor."
+}

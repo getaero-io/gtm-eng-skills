@@ -1,0 +1,82 @@
+{
+  "id": "venture-backed",
+  "label": "Venture-backed",
+  "funnel_label": "Venture-backed (estimated)",
+  "funding_label": "Venture-backed (estimated)",
+  "source": "AI Ark company data (ai_ark_company_search, Crunchbase-style funding rounds)",
+  "description": "The company has raised at least one venture equity round, seed or later (seed, Series A–J, an unlabelled venture round or a corporate round), per AI Ark's funding-round data.",
+  "tool": "ai_ark_company_search",
+  "price_per_row_usd": 0.0014,
+  "requires": ["domain"],
+  "input": {
+    "account": {
+      "domain": {
+        "any": {
+          "include": ["{domain}"]
+        }
+      }
+    },
+    "size": 1
+  },
+  "result": "content.0",
+  "identity": {
+    "name": "summary.name",
+    "website": "link.domain",
+    "min_name_overlap": 0.5
+  },
+  "match": {
+    "field": "financial.funding.rounds.*.type",
+    "op": "any_in",
+    "value": [
+      "SEED_ROUND",
+      "SERIES_A",
+      "SERIES_B",
+      "SERIES_C",
+      "SERIES_D",
+      "SERIES_E",
+      "SERIES_F",
+      "SERIES_G",
+      "SERIES_H",
+      "SERIES_I",
+      "SERIES_J",
+      "SERIES_UNKNOWN",
+      "VENTURE_ROUND",
+      "CORPORATE_ROUND"
+    ]
+  },
+  "no_result": "fail",
+  "notes": "Source: AI Ark (ai_ark_company_search), one domain lookup per company, $0.0014 each (vs about $0.08 for Crustdata funding). Passes if any funding round is seed or later equity; pre-seed, angel, grants, debt, secondary sales, private equity and post-IPO rounds alone don't count. A company AI Ark doesn't know, or one with no rounds on file, fails, so this is a floor. Funding data is Crunchbase-style and inherits its errors (e.g. Mailchimp shows a 2018 Techstars 'seed' round). Rows without a domain can't be looked up and fail.",
+  "search": {
+    "tool": "ai_ark_company_search",
+    "price_per_result_usd": 0.0014,
+    "match_rate": 0.95,
+    "page_size": 100,
+    "input": {
+      "account": {
+        "funding": {
+          "type": "{funding_types}"
+        },
+        "location": {
+          "any": {
+            "include": "{countries}"
+          }
+        },
+        "industries": {
+          "any": {
+            "include": {
+              "mode": "SMART",
+              "content": "{industries}"
+            }
+          }
+        }
+      },
+      "size": "{size}",
+      "page": "{page}"
+    },
+    "list": "content",
+    "domain": "link.domain",
+    "notes": "Starter pulls and the quote can search AI Ark for funded companies instead of checking random rows. Sent: funding.type = the match values, the plan's countries and a broad SMART industry list (broad_industries), never size or founded (AI Ark's firmographics disagree with the free table and drop real matches); the results are joined to the free table on domain for the exact filters. Pages are drawn spread across totalPages (results are sorted by headcount). match_rate: share of results that pass the check on their own data. join_rate: share of those in the exact funnel, plan-specific (31% on a US 11-200-employee SaaS plan): measure it with `search-coverage PLAN --check-id venture-backed --apply`, which also measures coverage (share of known passing accounts the search finds). Quirks: location.any.include is a plain string array; industries.any.include is {mode: SMART, content: [...]}; funding.type is a string array; results past the 10,000th are refused, so starter pulls stop there.",
+    "join_rate": 0.3,
+    "total": "totalElements"
+  }
+}

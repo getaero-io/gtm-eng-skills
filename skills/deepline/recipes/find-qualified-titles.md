@@ -43,4 +43,4 @@ Author this as one play over the company list, one column per step. For a single
 - **`title_lists` exists on `search_contact` only.** `prospector` rejects it with a 422. `prospector` returns the contact and an email in one call from boolean title filters, so consider it only when broad matching is acceptable and the user wants emails on most contacts up front.
 - **Supplemental coverage comes after the roster pass.** Other people-search and public-profile tools, found with `deepline search`, can add people the contact search misses. Check the current employer and title before counting one as a match: keyword filters miss real roster titles such as "Director, Mount Sinai AI Assurance Lab".
 - **The AI filter is only as good as the ICP prompt.** Be specific about what is in and out.
-- For sizing a market instead of qualifying titles at named companies, follow `build-tam.md`.
+- For sizing a market instead of qualifying titles at named companies, use the `build-tam` skill.

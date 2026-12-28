@@ -1,12 +1,17 @@
 {
+  "title": "Build a TAM",
   "documents": {
     "SKILL.md": {
       "kind": "entrypoint",
-      "title": "Build a TAM List",
-      "tags": [
-        "recipe"
-      ],
+      "title": "Build a TAM",
+      "tags": ["tam", "market-sizing", "icp", "qualification"],
       "providers": []
     }
+  },
+  "default_document": {
+    "kind": "reference",
+    "title": "Build a TAM",
+    "tags": ["tam", "market-sizing"],
+    "providers": []
   }
 }

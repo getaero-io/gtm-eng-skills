@@ -1,0 +1,82 @@
+{
+  "id": "founder-active",
+  "label": "Founder active on LinkedIn",
+  "funnel_label": "Founder active on LinkedIn (estimated)",
+  "source": "Icypeas people search by the company's website (icypeas_find_people), then LinkedIn post search by those profiles over the last month (harvestapi_search_posts)",
+  "description": "A founder, co-founder or CEO who works at this company now (their current company's website is this domain, or its name is exactly this company's) posted or reposted on LinkedIn in the last 30 days.",
+  "requires": ["domain"],
+  "candidates": {
+    "as": "founders",
+    "tool": "icypeas_find_people",
+    "input": {
+      "query": {
+        "currentCompanyWebsite": {
+          "include": ["{domain}"]
+        },
+        "currentJobTitle": {
+          "include": [
+            "founder",
+            "co-founder",
+            "cofounder",
+            "ceo",
+            "chief executive officer"
+          ]
+        }
+      },
+      "pagination": {
+        "size": 5
+      }
+    },
+    "fallback_input": {
+      "query": {
+        "currentCompanyName": {
+          "include": ["{name}"]
+        },
+        "currentJobTitle": {
+          "include": [
+            "founder",
+            "co-founder",
+            "cofounder",
+            "ceo",
+            "chief executive officer"
+          ]
+        }
+      },
+      "pagination": {
+        "size": 5
+      }
+    },
+    "list": "leads",
+    "value": "profileUrl",
+    "name_fields": ["firstname", "lastname"],
+    "title": {
+      "field": "lastJobTitle",
+      "include": "\\b(co-?founder|cofounder|founder|ceo|chief executive officer)\\b",
+      "exclude": "\\b(assistant|office of|to the|chief of staff|communications|advocate|advisor|adviser|former|ex|associate|in residence|relations|program|country|regional|region|uk|us|usa|emea|apac|latam|europe|india|africa|asia|australia|ireland|germany|france|japan|canada|brazil|mexico)\\b|^(?!.*founder).*\\b(ceo|chief executive officer)\\b.*(\\s[-–@]\\s|\\s@)"
+    },
+    "identity": {
+      "website": "lastCompanyWebsite",
+      "name": "lastCompanyName"
+    },
+    "max": 3,
+    "join": ",",
+    "none": "no founder or CEO found",
+    "prefer": "\\b(co-?founder|cofounder|founder)\\b"
+  },
+  "tool": "harvestapi_search_posts",
+  "price_per_row_usd": 0.0045,
+  "input": {
+    "profile": "{founders}",
+    "postedLimit": "month",
+    "sortBy": "date"
+  },
+  "result": "",
+  "match": {
+    "field": "elements.*.postedAt.date",
+    "op": "within_days",
+    "value": 30,
+    "what": "founder's LinkedIn posts"
+  },
+  "no_result": "fail",
+  "notes": "Two calls: an Icypeas people search on the company's website for founder / co-founder / CEO titles (about $0.001-0.002 for up to 5 people), then one HarvestAPI post search over up to 3 verified profiles together, last month only ($0.003; skipped when no founder is verified). About $0.0045 per row. Identity is checked, not guessed from a name: a person counts only if their current company's website is this domain's root (a page on it, such as a cal.com booking link or a tally.so form, doesn't count) or their current company's name is exactly this company's name. Assistants, chiefs of staff, 'Office of the CEO', advisors and 'Founder Advocate' titles don't count. Posts and reposts both count. A founder Icypeas doesn't know, or a company whose LinkedIn page lists another website, fails, so the share is a floor."
+}

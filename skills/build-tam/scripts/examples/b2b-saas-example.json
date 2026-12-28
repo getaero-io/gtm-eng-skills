@@ -1,0 +1,398 @@
+{
+  "_about": "Second worked example, unrelated to coffee: a fictional payroll software vendor ('Paywise') selling to US and Canadian companies of 11-500 people in professional services, healthcare and construction.",
+  "company": {
+    "name": "Paywise",
+    "domain": "paywise.example",
+    "summary": "Payroll and HR software for growing employers in professional services, healthcare and construction."
+  },
+  "step": 1,
+  "filters": [
+    {
+      "id": "f-location",
+      "field": "location",
+      "mode": "include",
+      "values": ["united states", "canada"],
+      "label": "US & Canada",
+      "inferred": false,
+      "evidence": "Pricing page: 'US and Canadian payroll'."
+    },
+    {
+      "id": "f-industry",
+      "field": "industry",
+      "mode": "include",
+      "values": [
+        "accounting",
+        "law practice",
+        "legal services",
+        "management consulting",
+        "architecture & planning",
+        "medical practice",
+        "hospital & health care",
+        "mental health care",
+        "construction",
+        "civil engineering"
+      ],
+      "label": "Professional services, healthcare & construction",
+      "inferred": false,
+      "evidence": "Customer stories are law firms, clinics and contractors."
+    },
+    {
+      "id": "f-size",
+      "field": "size",
+      "mode": "include",
+      "values": ["11-50", "51-200", "201-500"],
+      "inferred": true,
+      "evidence": "Plans start at 10 employees; enterprise tier is 'contact us' above 500."
+    },
+    {
+      "id": "f-founded",
+      "field": "founded",
+      "mode": "exclude",
+      "values": [2024, null],
+      "label": "Founded 2024 or later",
+      "inferred": true,
+      "evidence": "Brand-new companies often aren't running payroll for 11+ people yet."
+    },
+    {
+      "id": "f-competitors",
+      "field": "category",
+      "mode": "exclude",
+      "values": ["competitors"],
+      "label": "Competitors",
+      "inferred": true,
+      "evidence": "Payroll providers and PEOs sell what Paywise sells."
+    },
+    {
+      "id": "f-customers",
+      "field": "domains",
+      "mode": "exclude",
+      "values": ["examplecustomer-one.com", "examplecustomer-two.com"],
+      "label": "Your customers",
+      "inferred": false,
+      "evidence": "Placeholder list; replace with the real customer domains."
+    }
+  ],
+  "categories": [
+    {
+      "id": "competitors",
+      "label": "Competitors",
+      "kind": "competitor",
+      "description": "Payroll providers, PEOs and HR outsourcing firms.",
+      "keywords": [
+        "payroll",
+        "professional employer",
+        "hr outsourcing",
+        "human capital management",
+        "paychex"
+      ],
+      "domains": [
+        "adp.com",
+        "paychex.com",
+        "gusto.com",
+        "rippling.com",
+        "paylocity.com",
+        "paycom.com",
+        "ceridian.com"
+      ],
+      "flag_reason": "Its name or website says it runs payroll or HR outsourcing for other companies, so it's a competitor or reseller.",
+      "inferred": true,
+      "accuracy": "approximate",
+      "keep_domains": ["payrollstrategies.com"],
+      "status": "confirmed",
+      "expected_industries": [
+        "human resources",
+        "staffing and recruiting",
+        "computer software",
+        "financial services",
+        "outsourcing/offshoring"
+      ],
+      "ambiguity": "Accounting firms often say 'payroll' in their name because they run it for clients, but they're also employers who could buy.",
+      "confirmed_note": "Example of a confirmed category: the user said yes to 'Exclude all competitors?' and kept payrollstrategies.com as an exception.",
+      "site_keywords": [
+        "payroll processing",
+        "payroll services",
+        "payroll service",
+        "run payroll",
+        "payroll software",
+        "peo",
+        "professional employer organization",
+        "payroll tax filing",
+        "hr outsourcing"
+      ]
+    },
+    {
+      "id": "chains",
+      "label": "Chains & franchise locations",
+      "kind": "chain",
+      "description": "Locations of national clinic, dental or tax chains that run payroll centrally.",
+      "keywords": [
+        "aspen dental",
+        "heartland dental",
+        "pacific dental",
+        "davita",
+        "concentra",
+        "h&r block",
+        "jackson hewitt",
+        "liberty tax",
+        "athletico",
+        "ati physical therapy"
+      ],
+      "flag_reason": "One location of a national chain. Payroll is almost always run by head office.",
+      "inferred": true,
+      "accuracy": "approximate",
+      "keep_domains": [],
+      "status": "proposed",
+      "expected_industries": [
+        "medical practice",
+        "hospital & health care",
+        "accounting"
+      ],
+      "ambiguity": "A brand word can also appear in an unrelated practice's name (e.g. 'Vista Pacific Dental').",
+      "plural": "chain locations",
+      "site_keywords": [
+        "independently owned and operated",
+        "franchise",
+        "find a location",
+        "locations nationwide"
+      ]
+    },
+    {
+      "id": "not_buyer",
+      "label": "Associations & networks",
+      "kind": "not_buyer",
+      "description": "Professional associations, societies and referral networks rather than employers.",
+      "keywords": [
+        "association",
+        "society of",
+        "referral network",
+        "chamber of"
+      ],
+      "flag_reason": "Looks like an association or network, not an employer that runs its own payroll at this size.",
+      "inferred": true,
+      "accuracy": "approximate",
+      "keep_domains": [],
+      "status": "proposed",
+      "ambiguity": "Big associations do run payroll for their own staff.",
+      "plural": "associations and networks",
+      "site_keywords": [
+        "membership",
+        "become a member",
+        "join the association",
+        "annual conference",
+        "member benefits"
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "name": "Professional services",
+      "by": "industry",
+      "values": [
+        "accounting",
+        "law practice",
+        "legal services",
+        "management consulting",
+        "architecture & planning"
+      ]
+    },
+    {
+      "name": "Healthcare",
+      "by": "industry",
+      "values": [
+        "medical practice",
+        "hospital & health care",
+        "mental health care"
+      ]
+    },
+    {
+      "name": "Construction",
+      "by": "industry",
+      "values": ["construction", "civil engineering"]
+    }
+  ],
+  "other_segment_name": "Other",
+  "hunts": {
+    "staffing": false
+  },
+  "assumptions": [
+    {
+      "text": "Staffing agencies aren't flagged: they run a lot of payroll, so they may be good buyers.",
+      "evidence": "Payroll is their core cost.",
+      "inferred": true
+    }
+  ],
+  "lookalike_domains": {
+    "seller": "gusto.com",
+    "source": "contextdev + hunter",
+    "domains": [
+      "adp.com",
+      "bamboohr.com",
+      "justworks.com",
+      "onpay.com",
+      "patriotsoftware.com",
+      "paychex.com",
+      "paylocity.com",
+      "rippling.com",
+      "squareup.com",
+      "quickbooks.intuit.com",
+      "anchorpays.com",
+      "assethcm.com",
+      "benefitproviders.com",
+      "cpaindiana.com",
+      "deel.com",
+      "hrally.net",
+      "insperity.com",
+      "klingerandassociates.com",
+      "l2biz.com",
+      "minutemenhr.com",
+      "namely.com",
+      "paycom.com",
+      "payplusbenefits.com",
+      "priorityonepayroll.com",
+      "remote.com",
+      "surepayroll.com",
+      "tagpay.com",
+      "tri.net",
+      "ukg.com",
+      "workday.com",
+      "zenefits.com"
+    ],
+    "details": {
+      "adp.com": {
+        "name": "ADP RUN",
+        "sources": ["contextdev", "hunter"],
+        "description": "Small-business payroll, tax filing, HR, and compliance platform for employers that need payroll plus optional HR tools."
+      },
+      "bamboohr.com": {
+        "name": "BambooHR",
+        "sources": ["contextdev", "hunter"],
+        "description": "HR software for small and growing businesses with payroll, onboarding, benefits, and employee records."
+      },
+      "justworks.com": {
+        "name": "Justworks",
+        "sources": ["contextdev", "hunter"],
+        "description": "Payroll and PEO platform offering payroll, benefits, HR, and compliance support for small businesses."
+      },
+      "onpay.com": {
+        "name": "OnPay",
+        "sources": ["contextdev", "hunter"],
+        "description": "Payroll software for small businesses with HR tools and tax filing."
+      },
+      "patriotsoftware.com": {
+        "name": "Patriot Payroll",
+        "sources": ["contextdev", "hunter"],
+        "description": "Small-business payroll software with full-service tax filing and payroll processing."
+      },
+      "paychex.com": {
+        "name": "Paychex Flex",
+        "sources": ["contextdev", "hunter"],
+        "description": "Payroll and HR platform for small businesses with tax filing, benefits, time, and HR administration."
+      },
+      "paylocity.com": {
+        "name": "Paylocity",
+        "sources": ["contextdev", "hunter"],
+        "description": "Cloud HR and payroll platform with payroll, HR, time, benefits, and workforce management tools."
+      },
+      "rippling.com": {
+        "name": "Rippling",
+        "sources": ["contextdev", "hunter"],
+        "description": "All-in-one workforce platform combining payroll, HR, IT, and compliance automation."
+      },
+      "squareup.com": {
+        "name": "Square Payroll",
+        "sources": ["contextdev", "hunter"],
+        "description": "Payroll and contractor payments for small businesses, including tax filing and direct deposit."
+      },
+      "quickbooks.intuit.com": {
+        "name": "QuickBooks Payroll",
+        "sources": ["contextdev"],
+        "description": "Online payroll software with automatic payroll, tax filing, time tracking, and benefits integrations for small businesses."
+      },
+      "anchorpays.com": {
+        "name": "Anchor Payroll & Benefit Solutions",
+        "sources": ["hunter"]
+      },
+      "assethcm.com": {
+        "name": "Asset Business Services",
+        "sources": ["hunter"]
+      },
+      "benefitproviders.com": {
+        "name": "Benefit Providers",
+        "sources": ["hunter"]
+      },
+      "cpaindiana.com": {
+        "name": "Certified Payroll Associates",
+        "sources": ["hunter"]
+      },
+      "deel.com": {
+        "name": "Deel",
+        "sources": ["hunter"]
+      },
+      "hrally.net": {
+        "name": "HR Ally, LLC",
+        "sources": ["hunter"]
+      },
+      "insperity.com": {
+        "name": "Insperity",
+        "sources": ["hunter"]
+      },
+      "klingerandassociates.com": {
+        "name": "Klinger & Associates, Inc.",
+        "sources": ["hunter"]
+      },
+      "l2biz.com": {
+        "name": "L2 Total Business Solutions",
+        "sources": ["hunter"]
+      },
+      "minutemenhr.com": {
+        "name": "Minutemen HR",
+        "sources": ["hunter"]
+      },
+      "namely.com": {
+        "name": "Namely",
+        "sources": ["hunter"]
+      },
+      "paycom.com": {
+        "name": "Paycom",
+        "sources": ["hunter"]
+      },
+      "payplusbenefits.com": {
+        "name": "Pay Plus Benefits",
+        "sources": ["hunter"]
+      },
+      "priorityonepayroll.com": {
+        "name": "Priority One Payroll",
+        "sources": ["hunter"]
+      },
+      "remote.com": {
+        "name": "Remote",
+        "sources": ["hunter"]
+      },
+      "surepayroll.com": {
+        "name": "SurePayroll",
+        "sources": ["hunter"]
+      },
+      "tagpay.com": {
+        "name": "TAG Employer Services",
+        "sources": ["hunter"]
+      },
+      "tri.net": {
+        "name": "Tri-Rivers Internet",
+        "sources": ["hunter"]
+      },
+      "ukg.com": {
+        "name": "UKG",
+        "sources": ["hunter"]
+      },
+      "workday.com": {
+        "name": "Workday",
+        "sources": ["hunter"]
+      },
+      "zenefits.com": {
+        "name": "Zenefits",
+        "sources": ["hunter"]
+      }
+    },
+    "_about": "Seeded from a real seller of the same thing (gusto.com), because the example company is fictional. For a real seller: tam.py competitors PLAN (uses company.domain)."
+  }
+}

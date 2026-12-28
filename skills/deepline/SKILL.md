@@ -212,7 +212,6 @@ Open one when the task matches:
 [account org chart](recipes/account-orgchart.md),
 [Play diagrams](recipes/play-diagram-quality.md),
 [views: share results and recurring reports](recipes/build-view.md),
-[build TAM](recipes/build-tam.md),
 [Clay conversion](recipes/clay-to-deepline.md),
 [cost estimates and vendor comparisons](recipes/estimate-costs.md),
 [developer signals](recipes/developer-signals.md),
@@ -221,6 +220,10 @@ Open one when the task matches:
 [qualified titles](recipes/find-qualified-titles.md),
 [portfolio prospecting](recipes/portfolio-prospecting.md),
 [small-business prospecting](recipes/small-business-prospecting.md).
+
+For "TAM", "build TAM", "size my TAM", or any request to size a market or pull a
+starter account list from it, read `../build-tam/SKILL.md` and follow it from
+its first step. It replaces the steps in this file for that request.
 
 ## 2. Run it
 

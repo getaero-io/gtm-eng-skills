@@ -1,0 +1,17 @@
+{
+  "id": "google-reviews-20",
+  "label": "20+ Google reviews",
+  "description": "The company's Google Maps listing has at least 20 reviews: a sign of a real, staffed local business.",
+  "tool": "openwebninja_localbusiness_search",
+  "price_per_row_usd": 0.006,
+  "input": {
+    "query": "{name} {city} {state}",
+    "limit": 1,
+    "region": "{country_code}"
+  },
+  "result": "data.data.0",
+  "identity": { "name": "name", "website": "website", "min_name_overlap": 0.5 },
+  "match": { "field": "review_count", "op": ">=", "value": 20 },
+  "no_result": "fail",
+  "notes": "One Google Maps search per company (name + city + state), first result only. A result whose name or website doesn't match the company counts as 'not found' (fails the check)."
+}

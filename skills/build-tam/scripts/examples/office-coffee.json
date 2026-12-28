@@ -1,0 +1,359 @@
+{
+  "_about": "Worked example. CoffeeBrew (fictional) sells office coffee and pantry service to office-based teams of about 11-200 people in the US. Copy this file for a new seller and change everything. All three categories start as 'proposed': none is applied to the funnel until the user confirms it (then set status 'confirmed' and add an Exclude filter).",
+  "company": {
+    "name": "CoffeeBrew",
+    "domain": "coffeebrew-demo.vercel.app",
+    "summary": "Office coffee and pantry service for teams that work from a shared office."
+  },
+  "step": 1,
+  "filters": [
+    {
+      "id": "f-location",
+      "field": "location",
+      "mode": "include",
+      "values": ["united states"],
+      "label": "United States",
+      "inferred": false,
+      "evidence": "FAQ: 'Anywhere in the United States'."
+    },
+    {
+      "id": "f-industry",
+      "field": "industry",
+      "mode": "include",
+      "values": [
+        "computer software",
+        "information technology and services",
+        "internet",
+        "marketing and advertising",
+        "design",
+        "architecture & planning",
+        "accounting",
+        "law practice",
+        "legal services",
+        "management consulting",
+        "financial services",
+        "insurance",
+        "banking",
+        "real estate"
+      ],
+      "label": "Office-based industries",
+      "inferred": true,
+      "evidence": "The site names no sectors; these industries mostly work from shared offices."
+    },
+    {
+      "id": "f-size",
+      "field": "size",
+      "mode": "include",
+      "values": ["11-50", "51-200"],
+      "inferred": false,
+      "evidence": "Plans for about 10-25 and 25-100 people, plus multi-office."
+    }
+  ],
+  "categories": [
+    {
+      "id": "competitors",
+      "label": "Competitors",
+      "kind": "competitor",
+      "description": "Companies that sell office coffee, vending, micro-market or pantry service.",
+      "keywords": [
+        "office coffee",
+        "coffee service",
+        "vending",
+        "micro market",
+        "micromarket",
+        "pantry service",
+        "breakroom",
+        "break room",
+        "refreshment service*",
+        "coffee distribut*"
+      ],
+      "flag_reason": "Its name says it sells coffee, vending or pantry service to businesses, so it's probably a competitor, not a buyer.",
+      "inferred": true,
+      "status": "proposed",
+      "accuracy": "approximate",
+      "keep_domains": [],
+      "expected_industries": [
+        "food & beverages",
+        "food production",
+        "facilities services",
+        "wholesale",
+        "consumer services",
+        "retail"
+      ],
+      "ambiguity": "'vending' alone can also mean a vending-machine maker, a vending-truck builder or a software firm with 'vending' in its name.",
+      "plural": "competitors",
+      "site_keywords": [
+        "office coffee service",
+        "office coffee",
+        "vending machines",
+        "vending services",
+        "micro market",
+        "micro markets",
+        "break room",
+        "breakroom",
+        "pantry service",
+        "coffee delivery",
+        "water and coffee service"
+      ]
+    },
+    {
+      "id": "chains",
+      "label": "Chains & franchise offices",
+      "kind": "chain",
+      "description": "Local offices of national franchise brands.",
+      "keywords": [
+        "re/max",
+        "remax",
+        "coldwell banker",
+        "keller williams",
+        "century 21",
+        "berkshire hathaway homeservices",
+        "allstate",
+        "state farm",
+        "farmers insurance",
+        "edward jones",
+        "h&r block",
+        "jackson hewitt",
+        "liberty tax",
+        "sotheby's international realty",
+        "exp realty"
+      ],
+      "flag_reason": "One office of a national franchise. Those usually buy supplies through the brand.",
+      "inferred": true,
+      "status": "proposed",
+      "accuracy": "approximate",
+      "keep_domains": [],
+      "expected_industries": [
+        "real estate",
+        "insurance",
+        "financial services",
+        "accounting"
+      ],
+      "ambiguity": "A brand word can also appear in an unrelated company's name.",
+      "plural": "chain and franchise offices",
+      "site_keywords": [
+        "independently owned and operated",
+        "franchise",
+        "each office is independently owned"
+      ]
+    },
+    {
+      "id": "not_buyer",
+      "label": "Staffing agencies & recruiters",
+      "kind": "not_buyer",
+      "description": "Staffing agencies and freelancer networks: their headcount mostly works elsewhere.",
+      "keywords": [
+        "staffing",
+        "recruiting",
+        "recruitment",
+        "freelance",
+        "virtual assistant"
+      ],
+      "industries": ["staffing and recruiting"],
+      "flag_reason": "Its people mostly work at clients' sites or remotely, so there's no shared office to supply.",
+      "note": "Remote-only teams can't be detected in this table: it has no office or remote-work field. Ask the user, or check sites one by one.",
+      "inferred": true,
+      "status": "proposed",
+      "accuracy": "approximate",
+      "keep_domains": [],
+      "ambiguity": "Recruiting firms and agencies with an office can still be buyers.",
+      "plural": "staffing agencies and freelancer networks",
+      "site_keywords": [
+        "staffing agency",
+        "staffing solutions",
+        "job seekers",
+        "submit your resume",
+        "placements",
+        "freelancers",
+        "virtual assistants"
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "name": "Tech",
+      "by": "industry",
+      "values": [
+        "computer software",
+        "information technology and services",
+        "internet"
+      ]
+    },
+    {
+      "name": "Professional services",
+      "by": "industry",
+      "values": [
+        "accounting",
+        "law practice",
+        "legal services",
+        "management consulting"
+      ]
+    },
+    {
+      "name": "Marketing & design",
+      "by": "industry",
+      "values": [
+        "marketing and advertising",
+        "design",
+        "architecture & planning"
+      ]
+    },
+    {
+      "name": "Finance & insurance",
+      "by": "industry",
+      "values": ["financial services", "insurance", "banking"]
+    }
+  ],
+  "other_segment_name": "Real estate & other",
+  "hunts": {
+    "staffing": false,
+    "freelance": false
+  },
+  "assumptions": [
+    {
+      "text": "You sell to companies with a shared office, not remote-only teams.",
+      "evidence": "FAQ: not a fit without a shared office.",
+      "inferred": true
+    },
+    {
+      "text": "Companies that sell coffee or vending service are competitors.",
+      "evidence": "Inferred from what CoffeeBrew sells.",
+      "inferred": true
+    }
+  ],
+  "crosscheck": {
+    "discolike": {
+      "country": ["US"],
+      "employee_range": "11,200",
+      "category": [
+        "SOFTWARE",
+        "IT_SERVICES",
+        "ADVERTISING_AND_MARKETING",
+        "ACCOUNTING",
+        "LEGAL",
+        "FINANCIAL_SERVICES",
+        "INSURANCE",
+        "REAL_ESTATE"
+      ]
+    }
+  },
+  "lookalike_domains": {
+    "seller": "royalcupcoffee.com",
+    "source": "contextdev + hunter",
+    "domains": [
+      "business.communitycoffee.com",
+      "diplomatcoffee.com",
+      "elliscoffee.com",
+      "equatorcoffees.com",
+      "farmerbros.com",
+      "joffreys.com",
+      "mother-parkers.com",
+      "ronnoco.com",
+      "westrockcoffee.com",
+      "whitecoffee.com",
+      "blackriflecoffee.com",
+      "cariboucoffee.com",
+      "communitycoffee.com",
+      "counterculturecoffee.com",
+      "deathwishcoffee.com",
+      "greenmountaincoffee.com",
+      "intelligentsia.com",
+      "peets.com",
+      "starbucks.com",
+      "stumptowncoffee.com"
+    ],
+    "details": {
+      "business.communitycoffee.com": {
+        "name": "Community Coffee Business",
+        "sources": ["contextdev"],
+        "description": "Business coffee and tea programs for offices, restaurants, hotels, and other foodservice settings, including equipment and service."
+      },
+      "diplomatcoffee.com": {
+        "name": "Diplomat Coffee",
+        "sources": ["contextdev"],
+        "description": "Coffee roaster and foodservice supplier providing hospitality coffee programs, private label, and complete beverage solutions."
+      },
+      "elliscoffee.com": {
+        "name": "Ellis for Business",
+        "sources": ["contextdev"],
+        "description": "Wholesale coffee supplier offering sourcing, roasting, distribution, equipment, and service for foodservice and hospitality operators."
+      },
+      "equatorcoffees.com": {
+        "name": "Equator Coffees Wholesale",
+        "sources": ["contextdev"],
+        "description": "Wholesale coffee roaster and distributor providing coffees and teas nationwide for business coffee programs."
+      },
+      "farmerbros.com": {
+        "name": "Farmer Brothers",
+        "sources": ["contextdev"],
+        "description": "National coffee, tea, and culinary goods supplier serving foodservice, hospitality, and workplace customers with distribution and beverage programs."
+      },
+      "joffreys.com": {
+        "name": "Joffrey’s Coffee & Tea Company",
+        "sources": ["contextdev"],
+        "description": "Coffee and tea company serving wholesale foodservice accounts with coffee, tea, cold brew, and equipment-related offerings."
+      },
+      "mother-parkers.com": {
+        "name": "Mother Parkers Tea & Coffee",
+        "sources": ["contextdev"],
+        "description": "Tea and coffee company offering turn-key beverage solutions for foodservice and other commercial channels."
+      },
+      "ronnoco.com": {
+        "name": "Ronnoco",
+        "sources": ["contextdev"],
+        "description": "Commercial beverage supplier offering specialty coffees, premium teas, and custom beverage solutions for businesses."
+      },
+      "westrockcoffee.com": {
+        "name": "Westrock Coffee Company",
+        "sources": ["contextdev"],
+        "description": "Coffee, tea, and extract supplier providing private label, foodservice, and beverage solutions for commercial customers."
+      },
+      "whitecoffee.com": {
+        "name": "White Coffee Corporation",
+        "sources": ["contextdev"],
+        "description": "Wholesale coffee supplier serving foodservice businesses with customized coffee blends and service."
+      },
+      "blackriflecoffee.com": {
+        "name": "Black Rifle Coffee",
+        "sources": ["hunter"]
+      },
+      "cariboucoffee.com": {
+        "name": "Caribou Coffee",
+        "sources": ["hunter"]
+      },
+      "communitycoffee.com": {
+        "name": "Community Coffee",
+        "sources": ["hunter"]
+      },
+      "counterculturecoffee.com": {
+        "name": "Counter Culture Coffee",
+        "sources": ["hunter"]
+      },
+      "deathwishcoffee.com": {
+        "name": "Death Wish Coffee",
+        "sources": ["hunter"]
+      },
+      "greenmountaincoffee.com": {
+        "name": "Keurig Green Mountain",
+        "sources": ["hunter"]
+      },
+      "intelligentsia.com": {
+        "name": "Intelligentsia",
+        "sources": ["hunter"]
+      },
+      "peets.com": {
+        "name": "Peet's Coffee",
+        "sources": ["hunter"]
+      },
+      "starbucks.com": {
+        "name": "Starbucks",
+        "sources": ["hunter"]
+      },
+      "stumptowncoffee.com": {
+        "name": "Stumptown Coffee Roasters",
+        "sources": ["hunter"]
+      }
+    },
+    "_about": "Seeded from a real seller of the same thing (royalcupcoffee.com), because the example company is fictional. For a real seller: tam.py competitors PLAN (uses company.domain)."
+  }
+}
