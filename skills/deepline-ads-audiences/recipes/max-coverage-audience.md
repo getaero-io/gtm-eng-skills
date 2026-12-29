@@ -105,7 +105,7 @@ Run the identifier waterfall before broader fallback. Each layer runs only on ro
 | 3     | Aviato `aviato_pull_email_hash`, per row                                                   | profiles in `unmatched`       | per request, hit or miss     |
 | 4     | ContactOut `contactout_linkedin_contact_info`, `email_type: 'none'`, `include_phone: true` | Aviato misses with a LinkedIn | only when a phone comes back |
 
-On a 100-profile customer sample this order covered 95 profiles for about 36 Deepline credits per 100: LimaData 67, ContactOut hashes 12 more, then Aviato and ContactOut phones for most of the rest. Quote prices from `deepline describe <tool_id>` when asking for budget.
+On a 100-profile customer sample this order covered 95 profiles for about \$3.60 per 100: LimaData 67, ContactOut hashes 12 more, then Aviato and ContactOut phones for most of the rest. Quote prices from `deepline describe <tool_id>` when asking for budget.
 
 Use provider hashes as-is when they are valid SHA-256. Extract hashes only from explicit hash fields such as `hashed_emails[].normalized_hash` (LimaData), `hashedEmails[]` (Aviato) and `matches.emails[]` (ContactOut). Never upload a JSON object string as a hash value.
 

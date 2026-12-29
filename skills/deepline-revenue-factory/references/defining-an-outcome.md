@@ -27,7 +27,7 @@ Keep the provider ids from setup for the file's `feedbackLoop`. Only systems on 
 
 ## 4. Read
 
-A source counts when one query returns a real row count for its step. Run `deepline describe <tool>` before `deepline run <tool> --input '<json>'`; reads on the person's own connection cost no credits. For SQL, list the tables first (`deepline db query --sql "select table_schema, table_name from information_schema.tables"`): a table with zero rows is not readable yet. A step with no readable source is dropped from the tree (say what is then unknown) or waits for its connection.
+A source counts when one query returns a real row count for its step. Run `deepline describe <tool>` before `deepline run <tool> --input '<json>'`; Deepline charges no provider fee for reads on the person's own connection, though that provider may bill them and compute fees can still apply. For SQL, list the tables first (`deepline db query --sql "select table_schema, table_name from information_schema.tables"`): a table with zero rows is not readable yet. A step with no readable source is dropped from the tree (say what is then unknown) or waits for its connection.
 
 ## 5. Baseline and gap
 
@@ -52,7 +52,7 @@ Guardrails are only the ones the person names, in their words; propose none. Eve
    | Evidence | The counts that show the loss, and the query                                                                  |
    | Change   | What would be done differently, and to which rows                                                             |
    | Effect   | Estimated movement in the key result, labelled as an estimate, with the arithmetic and its basis              |
-   | Cost     | Credits (`deepline plays cost <play>`, or `deepline run <play> --input '<json>' --dry-run`) and people's time |
+   | Cost     | Dollars (`deepline plays cost <play>`, or `deepline run <play> --input '<json>' --dry-run`) and people's time |
    | Noticed  | What a customer or prospect would see                                                                         |
    | Check    | The count that shows within one check-in whether it worked                                                    |
    | Play     | The Play that carries it: one found with `deepline search`, or "to draft"                                     |
@@ -71,7 +71,7 @@ Written as in [Writing updates](writing-updates.md). An attached table shows the
 Proposal: <what it does, for which rows>.
 Play: <play name> (page: <url from deepline describe <play> --web-url>)
 Rows: <which rows, from which entry>, saved as <file>.csv.
-Cost: about <credits> for <rows> (from the dry run).
+Cost: about $<amount> for <rows> (from the dry run).
 Expect: <effect> (estimate; basis in task <n>).
 Run it: deepline run <play name> --input '{"csv":"<file>.csv"}'
 ```

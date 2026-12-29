@@ -38,7 +38,7 @@ Map each row to the cards Play input: `key`, `person_key`, `person_url`, `person
 
 ## 2. Build the cards (paid: say the cost first)
 
-`templates/icp-deck-cards.play.ts` does, per person: LinkedIn profile → company LinkedIn page → company website (or its LinkedIn text when there is no site) → a plain one-sentence "what they actually do" → funding. Roughly 0.03–0.08 credits a person; quote it for the batch before running.
+`templates/icp-deck-cards.play.ts` does, per person: LinkedIn profile → company LinkedIn page → company website (or its LinkedIn text when there is no site) → a plain one-sentence "what they actually do" → funding. Roughly \$0.003–\$0.008 a person; quote it for the batch before running.
 
 ```bash
 deepline plays check icp-deck-cards.play.ts
@@ -95,7 +95,7 @@ For live sync, run
 python3 scripts/serve_deck.py ./icp-deck --save-play <workspace>/icp-swipe-save --reviewer "<their name>"
 ```
 
-This mode writes `swipes.json`, sends labels to Deepline in batches, retries failed syncs and removes labels on Undo. Chrome provides speech recognition. Interpreting spoken answers with Deepline's `ai_inference` costs about 0.07 credits per answer.
+This mode writes `swipes.json`, sends labels to Deepline in batches, retries failed syncs and removes labels on Undo. Chrome provides speech recognition. Interpreting spoken answers with Deepline's `ai_inference` costs about \$0.007 per answer.
 
 ### Tell the person, briefly
 
