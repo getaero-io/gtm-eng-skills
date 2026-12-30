@@ -166,13 +166,17 @@ Then choose what to run:
   ```
 
   A call's `id` is a fixed name for that call site. Deepline keys repeated
-  calls by input, so a loop keeps one id. Return an object
+  calls by input, so a sequential loop keeps one id. Calls that run at the
+  same time (`Promise.all` over `.map`) need their own id each, such as one
+  that includes the record key, or a resumed run can fail with
+  `DURABLE_REPLAY_INPUT_MISMATCH`. Return an object
   (`return { rows }`). Users see a table's columns in the order you declare
   them: put the most important first and ids last.
 
   `staleAfterSeconds` sets how old, in seconds, a finished answer to the same
   request may be and still be reused, at no provider charge. `0`, the default,
-  calls again in every new run; `null` accepts any age. A resumed run returns
+  calls again in every new run; `null` accepts any age, so avoid it on a
+  write: a record deleted outside the Play keeps its old answer. A resumed run returns
   its own finished calls whatever the value. Use `0` when a write, send or
   purchase should repeat, and to re-read after a write. Overlapping calls both
   run, so give a send that must happen once a provider idempotency key.
