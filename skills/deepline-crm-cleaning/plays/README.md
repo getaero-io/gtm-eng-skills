@@ -12,7 +12,7 @@ Follow the safety rule in SKILL.md. Local file input is uploaded for cloud execu
 4. Inspect the returned artifact hash and validation result.
 
 ```sh
-deepline plays check ./audit-crm-snapshot.play.ts --json
+deepline plays check ./audit-crm-snapshot.play.ts
 ```
 
 Keep this folder intact. The bundle needs its helpers, schemas, and frozen data. It needs no Python process or local credential file at execution time.
