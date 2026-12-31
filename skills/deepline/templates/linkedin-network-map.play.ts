@@ -20,13 +20,13 @@ flowchart TD
   subgraph contact ["For each two-way contact"]
     look[Check whether they work there]
   end
-  look --> done[Return leaders, colleagues and two-way ties]
+  look --> done[Return leaders, colleagues and their ties]
 */
 /* eslint-disable @typescript-eslint/no-explicit-any -- LinkedIn responses are untyped; every field is read defensively. */
 import deepline from 'deepline';
 
 // Finds a company's decision makers in one function, reads who engages with whom
-// on LinkedIn, and returns the two-way ties. scripts/linkedin_network_map.py turns the
+// on LinkedIn, and returns the two-way and one-way ties. scripts/linkedin_network_map.py turns the
 // result into the two-screen page: decision makers, then the paths up to each one.
 
 export const config = {
@@ -711,6 +711,17 @@ export default async function (input: Input) {
           b.ties - a.ties ||
           b.points - a.points,
       );
+    // One-way ties show on the network, never on a path. Keep only those between people who can be on the map.
+    const onMap = new Set([
+      ...rows.map((r) => String(r.id)),
+      ...candidates.slice(0, maxMissed).map((c) => c.pid),
+    ]);
+    const oneWayTies: { from: string; to: string; points: number }[] = [];
+    for (const [key, value] of points) {
+      const [from, to] = key.split('>') as [string, string];
+      if (onMap.has(from) && onMap.has(to) && !points.has(`${to}>${from}`))
+        oneWayTies.push({ from, to, points: value });
+    }
     return {
       people: rows.map((r) => ({
         id: r.id as string,
@@ -720,6 +731,7 @@ export default async function (input: Input) {
       })),
       pairs,
       oneWay,
+      oneWayTies,
       interactions: counted.size,
       candidates: candidates.slice(0, maxMissed),
       candidatesFound: candidates.length,
@@ -789,9 +801,17 @@ export default async function (input: Input) {
         strength: p.aToB + p.bToA + TWO_WAY_BONUS,
       }))
       .sort((x, y) => y.strength - x.strength);
+    const oneWay = graph.oneWayTies
+      .filter((t) => idOf.has(t.from) && idOf.has(t.to))
+      .map((t) => ({
+        from: idOf.get(t.from)!,
+        to: idOf.get(t.to)!,
+        points: t.points,
+      }))
+      .sort((x, y) => y.points - x.points);
     const leaders = working.filter((p) => p.leader).length;
     return {
-      status: `${leaders} decision makers and ${working.length - leaders} colleagues at ${input.company}, with ${pairs.length} two-way ties`,
+      status: `${leaders} decision makers and ${working.length - leaders} colleagues at ${input.company}, with ${pairs.length} two-way and ${oneWay.length} one-way ties`,
       company: input.company,
       domain: input.domain,
       function: input.function,
@@ -823,6 +843,7 @@ export default async function (input: Input) {
         };
       }),
       pairs,
+      oneWay,
     };
   });
 }

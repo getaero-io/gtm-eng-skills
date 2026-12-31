@@ -134,6 +134,9 @@ def company(result):
         p["reach"] = len(paths[p["id"]])
     ties = [{"a": p["a"], "b": p["b"], "ab": p["aToB"], "ba": p["bToA"], "w": p["strength"]} for p in result["pairs"]
             if p["a"] in people and p["b"] in people and p["aToB"] and p["bToA"]]
+    # One-way ties are drawn on the network only. climbs() never sees them, so they can't make a path.
+    ties += [{"a": t["from"], "b": t["to"], "ab": t["points"], "ba": 0, "w": t["points"]} for t in result.get("oneWay", [])
+             if t["from"] in people and t["to"] in people]
     shown = {p["id"] for p in leaders} | {line["id"] for lines in paths.values() for line in lines} | {t[k] for t in ties for k in "ab"}
     return {"name": result["company"], "fn": result["function"], "checked": result["checkedAt"], "days": result["lookbackDays"],
             "leaders": [p["id"] for p in leaders], "people": {i: people[i] for i in people if i in shown}, "paths": paths, "ties": ties}

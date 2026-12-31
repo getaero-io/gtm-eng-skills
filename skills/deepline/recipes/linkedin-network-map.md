@@ -140,14 +140,14 @@ The page shows real people's names, photos and activity. Never publish it to a p
 For a company map, then tell the user, in two or three lines:
 
 - who has the strongest path, written as names: "Start with Ana, then Ben, then Carla, the CISO";
-- that clicking a decision maker shows their paths, clicking anyone on the paths shows only their route, and the Network tab shows everyone's two-way ties;
+- that clicking a decision maker shows their paths, clicking anyone on the paths shows only their route, and the Network tab shows everyone who engages with a colleague, one way or both, with a switch for two-way only;
 - anything thin, such as a red line the page says is mostly one way.
 
 ## What the page claims
 
 Both maps:
 
-- **A line means engagement.** On a person map each arrow is one direction, with its count. On a company map a line means both people engaged with each other's posts. It does not mean they are friends, or that one reports to the other. Say "engages with", never "knows" or "reports to".
+- **A line means engagement.** On a person map each arrow is one direction, with its count. On a company map's paths, a line means both people engaged with each other's posts. Its Network tab also shows one-way engagement, with an arrow for each direction. It does not mean they are friends, or that one reports to the other. Say "engages with", never "knows" or "reports to".
 - **Missing people:** someone who rarely uses LinkedIn won't appear. No line is not proof of no relationship.
 - **Points** rank the ties: comment or mention 3, repost 2, like 1, plus 3 for being mutual.
 

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Warm paths</title>
-<meta name="claude:search" content="A two-screen LinkedIn relationship map. The first screen shows profile cards of a company's decision makers. The second draws the paths up to one of them, from junior people through leads and directors, using two-way engagement only. Also called an account map or warm path finder.">
+<meta name="claude:search" content="A three-screen LinkedIn relationship map. The first screen shows profile cards of a company's decision makers. The second draws who engages with whom, one way or both. The third draws the paths up to one decision maker, from junior people through leads and directors, using two-way engagement only. Also called an account map or warm path finder.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light;--bg:#f7f7f5;--surface:#fff;--fg:#1d1c19;--muted:#66655f;--rule:#dfded8;--hover:#efeee9;--accent:#1f6fd1;--tint:#e4eefb;--red:#e80000;--mid:#eab000;--midt:#866200;--low:#3f7fd6;--atl:#1f6fd1;--btl:#14866d}
@@ -52,6 +52,7 @@ h1{font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balan
 .hop a{color:inherit;text-decoration:none}.hop a:hover{text-decoration:underline}
 .tie{color:var(--low);font-weight:600;font-size:13px;text-align:center;line-height:1.1;flex:none}.tie.t1{color:var(--midt)}.tie.t2{color:var(--red)}.tie i{display:block;font-style:normal;font-size:18px}
 .note{color:var(--muted);font-size:13.5px;margin:14px 0 0;max-width:85ch}
+.ways{width:fit-content;margin-bottom:12px}
 .strip{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:3px;margin-bottom:12px}
 .strip button{display:grid;border:0;padding:0;background:none;border-radius:50%;opacity:.55}.strip button:hover,.strip [aria-pressed=true]{opacity:1}
 .strip .av{border:2px solid var(--btl)}.strip .lead .av{border-color:var(--atl)}.strip .every{border:1px solid var(--rule);border-radius:99px;padding:5px 14px;font-weight:500}
@@ -75,7 +76,7 @@ Object.values(D.co).forEach(c => Object.values(c.people).forEach(p => { p.name =
 const $ = id => document.getElementById(id), main = $('main');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const first = n => n.split(' ')[0];
-let co = D.order[0], view = 'cards', target = null, picked = null, center = null;
+let co = D.order[0], view = 'cards', target = null, picked = null, center = null, twoWay = false;
 const C = () => D.co[co], P = id => C().people[id];
 const letters = p => esc(p.name.split(' ').slice(0, 2).map(w => w[0]).join(''));
 const av = (p, s) => p.photo ? `<img class="av" src="${esc(p.photo)}" alt="" data-l="${letters(p)}" style="width:${s}px;height:${s}px;font-size:${Math.round(s / 2.8)}px">`
@@ -144,24 +145,25 @@ function rows(list, next) {
   if (picked) $('all').onclick = () => { picked = null; paths(); };
 }
 
-// Everyone at once, or one person in the center. Both use two-way ties only.
+// Everyone at once, or one person in the center. One-way ties count here, unless the reader turns them off. Paths never use them.
 function network() {
-  const ties = C().ties, total = {};
+  const mutual = C().ties.filter(t => t.ab && t.ba), single = C().ties.length - mutual.length, ties = twoWay ? mutual : C().ties, total = {};
   ties.forEach(t => [t.a, t.b].forEach(i => total[i] = (total[i] || 0) + t.w));
   const all = Object.keys(total).map(P).sort((a, b) => total[b.id] - total[a.id]);
   if (!total[center]) center = null;
-  main.innerHTML = `<h1>Who listens to whom in ${esc(C().name)} ${esc(C().fn)}</h1><p class="sub">${center ? 'Closer and thicker means a stronger tie. Click anyone to put them in the center.' : `${ties.length} two-way ties between ${all.length} people. Click anyone to see just their ties.`}</p>
+  main.innerHTML = `<h1>Who listens to whom in ${esc(C().name)} ${esc(C().fn)}</h1><p class="sub">${center ? 'Closer and thicker means a stronger tie. Click anyone to put them in the center.' : `${mutual.length} two-way ${mutual.length === 1 ? 'tie' : 'ties'}${twoWay || !single ? '' : ` and ${single} one-way`} between ${all.length} people. Click anyone to see just their ties.`}</p>
+    ${single ? `<div class="seg ways" role="group" aria-label="Which ties to show"><button data-w="" aria-pressed="${!twoWay}">All engagement</button><button data-w="1" aria-pressed="${twoWay}">Two-way only</button></div>` : ''}
     ${all.length ? `<div class="strip" role="group" aria-label="Who to show"><button class="every" data-c1="" aria-pressed="${!center}">Everyone</button>${all.map(p => `<button data-c1="${esc(p.id)}"${p.leader ? ' class="lead"' : ''} aria-pressed="${p.id === center}" title="${esc(p.name)}" aria-label="${esc(p.name)}">${av(p, 34)}</button>`).join('')}</div>
     <div class="key"><span><i class="gr" style="height:2px"></i>Weak</span><span><i class="gr" style="height:7px"></i>Strong</span>${center ? '' : '<span>→ Direction of engagement</span>'}<span><i class="r1"></i>Decision maker</span><span><i class="r2"></i>Everyone else</span></div>
-    <div class="net"><div class="panel scroll" id="net"></div><div class="panel ties" id="ties"></div></div>` : '<div class="panel">Nobody on this team engages with a colleague both ways on LinkedIn yet.</div>'}
-    <p class="note">Lines show LinkedIn engagement, not friendship. Numbers are points: comment or mention 3, repost 2, like 1.</p>`;
+    <div class="net"><div class="panel scroll" id="net"></div><div class="panel ties" id="ties"></div></div>` : `<div class="panel">No LinkedIn engagement between colleagues found${single ? ' that goes both ways' : ''}.</div>`}
+    <p class="note">Lines show LinkedIn engagement, not friendship. One way means we saw none coming back. Numbers are points: comment or mention 3, repost 2, like 1, plus 3 for a pair that engages both ways. Paths use two-way ties only.</p>`;
   if (all.length) center ? star(P(center), ties) : web(all, ties, total);
 }
 const face = (p, x, y, r, name = first(p.name)) => `<g class="who1${p.leader ? ' lead' : ''}" data-n="${esc(p.id)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(p.name + ', ' + p.title)}</title><circle class="ring" r="${r + 2.5}"/>
   <text class="lbl" dy="4" style="font-weight:600">${letters(p)}</text>${p.photo ? `<image href="${esc(p.photo)}" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" clip-path="url(#circ)" preserveAspectRatio="xMidYMid slice"/>` : ''}
   <text class="lbl" y="${r + 15}"${r > 36 ? ' style="font-size:13px;font-weight:600"' : ''}>${esc(name)}</text></g>`;
 const clip = '<clipPath id="circ" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>';
-const side = (title, list) => `<h2>${esc(title)}</h2>` + list.map(([p, name, n, q]) => `<div>${av(p, 24)}${q ? av(q, 24) : ''}<span>${esc(name)}</span><b>${n}</b></div>`).join('');
+const side = (title, list) => list.length ? `<h2>${esc(title)}</h2>` + list.map(([p, name, n, q]) => `<div>${av(p, 24)}${q ? av(q, 24) : ''}<span>${esc(name)}</span><b>${n}</b></div>`).join('') : '';
 function canvas(W, H, inside) {
   const box = $('net'); box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Network map. The list beside it has the same numbers."><defs>${clip}<marker id="to" viewBox="0 -5 10 10" refX="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,-5L10,0L0,5" fill="var(--fg)" fill-opacity=".55"/></marker></defs>${inside}</svg>`;
   box.scrollLeft = (W - box.clientWidth) / 2 + 16;
@@ -171,7 +173,7 @@ function canvas(W, H, inside) {
 function star(me, ties) {
   const W = Math.max($('net').clientWidth - 32, 600), H = 620, cx = W / 2, cy = H / 2, far = Math.min(W, H) / 2 - 46, near = 150, placed = [];
   const mine = ties.filter(t => t.a === me.id || t.b === me.id).map(t => t.a === me.id ? { p: P(t.b), out: t.ab, in: t.ba } : { p: P(t.a), out: t.ba, in: t.ab });
-  const by = k => mine.slice().sort((x, y) => y[k] - x[k]), most = Math.max(...mine.map(t => Math.max(t.out, t.in)));
+  const by = k => mine.filter(t => t[k]).sort((x, y) => y[k] - x[k]), most = Math.max(...mine.map(t => Math.max(t.out, t.in)));
   // What they give is on the right, what they get is on the left. The strongest 10 on each side are drawn.
   [['out', -Math.PI / 2 + .25], ['in', Math.PI / 2 + .25]].forEach(([k, from]) => by(k).slice(0, 10).forEach((t, i, l) => {
     const angle = from + (Math.PI - .5) * (l.length === 1 ? .5 : i / (l.length - 1)), r = far - t[k] / most * (far - near) - (i % 2) * 34;
@@ -206,12 +208,12 @@ function web(all, ties, total) {
     dots.forEach(a => { a[k] = Math.min(size - a.r - below, Math.max(a.r, size / 2 + (a[k] - mid) * grow)); }); });
   const arrow = (from, to, w) => { const a = n[from], b = n[to], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, s = (R(from) + 4) / d, e = (R(to) + 6) / d, x1 = a.x + dx * s, y1 = a.y + dy * s, x2 = b.x - dx * e, y2 = b.y - dy * e;
     return `<path data-a="${esc(from)}" data-b="${esc(to)}" d="M${x1.toFixed(1)},${y1.toFixed(1)}Q${((x1 + x2) / 2 - dy * .18).toFixed(1)},${((y1 + y2) / 2 + dx * .18).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="var(--fg)" stroke-opacity=".42" stroke-linecap="round" stroke-width="${Math.min(12, 1 + Math.sqrt(w) * 1.6).toFixed(1)}" marker-end="url(#to)"/>`; };
-  const box = canvas(W, H, ties.map(t => arrow(t.a, t.b, t.ab) + arrow(t.b, t.a, t.ba)).join('') + dots.map(a => face(a.p, a.x, a.y, R(a.p.id))).join(''));
+  const box = canvas(W, H, ties.map(t => arrow(t.a, t.b, t.ab) + (t.ba ? arrow(t.b, t.a, t.ba) : '')).join('') + dots.map(a => face(a.p, a.x, a.y, R(a.p.id))).join(''));
   const lines = [...box.querySelectorAll('path[data-a]')], faces = [...box.querySelectorAll('.who1')];
   faces.forEach(g => { const id = g.dataset.n, on = new Set([id, ...ties.filter(t => t.a === id || t.b === id).flatMap(t => [t.a, t.b])]);
     g.onmouseenter = () => { faces.forEach(f => f.classList.toggle('dim', !on.has(f.dataset.n))); lines.forEach(l => l.classList.toggle('dim', l.dataset.a !== id && l.dataset.b !== id)); };
     g.onmouseleave = () => [...faces, ...lines].forEach(x => x.classList.remove('dim')); });
-  $('ties').innerHTML = side('Strongest pairs', ties.slice().sort((a, b) => b.w - a.w).slice(0, 25).map(t => [P(t.a), first(P(t.a).name) + ' ↔ ' + first(P(t.b).name), t.w, P(t.b)]));
+  $('ties').innerHTML = side('Strongest ties', ties.slice().sort((a, b) => b.w - a.w).slice(0, 25).map(t => [P(t.a), first(P(t.a).name) + (t.ba ? ' ↔ ' : ' → ') + first(P(t.b).name), t.w, P(t.b)]));
 }
 function render(push = true) {
   if (view === 'paths' && !C().paths[target]) target = strongest();
@@ -229,7 +231,7 @@ function fromHash() {
 }
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { view = b.dataset.v; picked = null; render(); } };
 $('cos').onclick = e => { const b = e.target.closest('button'); if (b) { co = b.dataset.c; picked = center = null; render(); } };
-main.addEventListener('click', e => { const c = e.target.closest('[data-c1]'); if (c) { center = c.dataset.c1 || null; return render(); } const b = e.target.closest('[data-t]'); if (b) { target = b.dataset.t; view = 'paths'; picked = null; render(); if (b.closest('.go')) scrollTo(0, 0); } });
+main.addEventListener('click', e => { const w = e.target.closest('[data-w]'); if (w) { twoWay = !!w.dataset.w; return render(); } const c = e.target.closest('[data-c1]'); if (c) { center = c.dataset.c1 || null; return render(); } const b = e.target.closest('[data-t]'); if (b) { target = b.dataset.t; view = 'paths'; picked = null; render(); if (b.closest('.go')) scrollTo(0, 0); } });
 let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; if (view === 'paths') paths(); if (view === 'network') network(); } });
 addEventListener('hashchange', fromHash);
 render(false); fromHash();
