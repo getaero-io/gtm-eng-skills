@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warm paths</title>
+<meta name="claude:search" content="A two-screen LinkedIn relationship map. The first screen shows profile cards of a company's decision makers. The second draws the paths up to one of them, from junior people through leads and directors, using two-way engagement only. Also called an account map or warm path finder.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f7f7f5;--surface:#fff;--fg:#1d1c19;--muted:#66655f;--rule:#dfded8;--hover:#efeee9;--accent:#1f6fd1;--tint:#e4eefb;--red:#e80000;--mid:#eab000;--midt:#866200;--low:#3f7fd6;--atl:#1f6fd1;--btl:#14866d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111110;--surface:#1b1b19;--fg:#ecebe7;--muted:#aaa9a2;--rule:#33322e;--hover:#262623;--accent:#6ba6f5;--tint:#1c2c42;--red:#ff3030;--mid:#f5c518;--midt:#f5c518;--low:#5b93e0;--atl:#5b9bf0;--btl:#3cc29e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111110;--surface:#1b1b19;--fg:#ecebe7;--muted:#aaa9a2;--rule:#33322e;--hover:#262623;--accent:#6ba6f5;--tint:#1c2c42;--red:#ff3030;--mid:#f5c518;--midt:#f5c518;--low:#5b93e0;--atl:#5b9bf0;--btl:#3cc29e}
+*{box-sizing:border-box;min-width:0}
+html{overflow-y:scroll}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Instrument Sans",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:20px 20px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+[hidden]{display:none!important}.seg{display:flex;gap:4px;background:var(--hover);border-radius:10px;padding:4px}
+.seg button{border:0;background:none;border-radius:7px;padding:8px 14px;color:var(--muted);font-weight:500}
+.seg [aria-pressed=true],.seg [aria-current=page]{background:var(--surface);color:var(--fg);font-weight:600}
+h1{font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:8px 0 20px;max-width:70ch}
+.av{border-radius:50%;object-fit:cover;flex:none;background:var(--hover);display:inline-flex;align-items:center;justify-content:center;font-weight:600;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ban{height:76px;background:var(--tint) center/cover}
+.in{padding:0 16px 16px;display:flex;flex-direction:column;flex:1}
+.in .av{margin-top:-40px;border:3px solid var(--surface)}
+.card h2{font-size:18px;margin:8px 0 0;line-height:1.25}.card h2 a{color:inherit;text-decoration:none}.card h2 a:hover{text-decoration:underline}
+.role{font-weight:500;line-height:1.35;margin:2px 0 0}
+.meta{color:var(--muted);font-size:13.5px;margin:6px 0 0;line-height:1.4}
+.about{font-size:13.5px;margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.go{margin-top:auto;padding-top:14px}.go button{width:100%;min-height:42px;border:0;border-radius:9px;background:var(--accent);color:#fff;font-weight:600}
+:root[data-theme=dark] .go button{color:#0c1a2c}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .go button{color:#0c1a2c}}
+.go button:disabled{background:var(--hover);color:var(--muted)!important;cursor:default}
+.who{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:12px}
+.who button{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--rule);background:var(--surface);border-radius:99px;padding:4px 14px 4px 4px;font-weight:500}
+.who [aria-pressed=true]{border-color:var(--accent);background:var(--tint)}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:16px}
+.scroll{overflow-x:auto}.scroll,.who{scrollbar-width:thin}.map{position:relative}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map path{fill:none;stroke:var(--low);stroke-width:2;stroke-linecap:round;opacity:.6}.map path.t1{stroke:var(--mid);stroke-width:3;opacity:.85}.map path.t2{stroke:var(--red);stroke-width:7;opacity:1}.node.r{border-color:var(--red)}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13.5px;margin:0 0 10px}.key span{display:inline-flex;align-items:center;gap:8px}.key i{width:24px;border-radius:9px;background:var(--low);height:3px}.key .t1{background:var(--mid);height:4px}.key .t2{background:var(--red);height:7px}
+.col{position:absolute;top:0;font-size:13px;color:var(--muted);line-height:1.2;font-weight:500}
+.node{position:absolute;height:52px;display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--rule);background:var(--surface);border-radius:14px;padding:3px 8px 3px 6px;line-height:1.15}
+.node:hover{border-color:var(--accent)}.node.t{border:2px solid var(--fg);background:var(--hover)}
+.node span:last-child,.hop span:last-child{overflow:hidden}
+.node b,.node small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.node b{font-size:13px;font-weight:600;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.node small{font-size:12px;color:var(--muted)}
+.map.on .node:not(.hot),.map.on path:not(.hot){opacity:.16}.map path.hot{opacity:1}
+.list{margin-top:16px}.list h2{font-size:18px;margin:0 0 4px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.list h2 button{border:1px solid var(--rule);background:none;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:500}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 0;border-top:1px solid var(--rule)}.row:first-of-type{border-top:0}
+.hop{display:flex;align-items:center;gap:8px;line-height:1.25;max-width:230px}.hop b{font-weight:600;display:block}.hop small{color:var(--muted);font-size:13px;display:block}
+.hop a{color:inherit;text-decoration:none}.hop a:hover{text-decoration:underline}
+.tie{color:var(--low);font-weight:600;font-size:13px;text-align:center;line-height:1.1;flex:none}.tie.t1{color:var(--midt)}.tie.t2{color:var(--red)}.tie i{display:block;font-style:normal;font-size:18px}
+.note{color:var(--muted);font-size:13.5px;margin:14px 0 0;max-width:85ch}
+.strip{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:3px;margin-bottom:12px}
+.strip button{display:grid;border:0;padding:0;background:none;border-radius:50%;opacity:.55}.strip button:hover,.strip [aria-pressed=true]{opacity:1}
+.strip .av{border:2px solid var(--btl)}.strip .lead .av{border-color:var(--atl)}.strip .every{border:1px solid var(--rule);border-radius:99px;padding:5px 14px;font-weight:500}
+.strip [aria-pressed=true]{outline:3px solid var(--fg);outline-offset:1px}
+.net{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}@media(max-width:900px){.net{grid-template-columns:minmax(0,1fr)}}
+.net svg{display:block}.net .lbl{font-size:11px;fill:var(--fg);paint-order:stroke;stroke:var(--surface);stroke-width:3px;text-anchor:middle;pointer-events:none}
+.net .who1{cursor:pointer}.net .dim{opacity:.1}.net .ring{fill:var(--surface);stroke:var(--btl);stroke-width:3}.net .lead .ring{stroke:var(--atl)}
+.key .r1,.key .r2{width:13px;height:13px;border-radius:50%;background:none;border:3px solid var(--atl)}.key .r2{border-color:var(--btl)}.key .gr{background:var(--muted)}
+.ties{max-height:600px;overflow:auto;font-size:13.5px}.ties h2{font-size:14px;font-weight:600;color:var(--muted);margin:14px 0 4px}.ties h2:first-child{margin-top:0}
+.ties div{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--rule);line-height:1.2}.ties b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+</style></head><body><div class="page">
+<header><nav class="seg" id="tabs" aria-label="Screens"><button data-v="cards">1. Decision makers</button><button data-v="network">2. Network</button><button data-v="paths">3. Paths</button></nav>
+<div class="seg" id="cos" role="group" aria-label="Company"></div></header>
+<main id="main"></main></div>
+<script type="application/json" id="d">/*DATA*/</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('d').textContent);
+// Some people put emoji in their name.
+Object.values(D.co).forEach(c => Object.values(c.people).forEach(p => { p.name = p.name.replace(/\p{Extended_Pictographic}|[\uFE0F\u200D]/gu,'').replace(/\s+/g,' ').trim() || 'Unnamed'; }));
+const $ = id => document.getElementById(id), main = $('main');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const first = n => n.split(' ')[0];
+let co = D.order[0], view = 'cards', target = null, picked = null, center = null;
+const C = () => D.co[co], P = id => C().people[id];
+const letters = p => esc(p.name.split(' ').slice(0, 2).map(w => w[0]).join(''));
+const av = (p, s) => p.photo ? `<img class="av" src="${esc(p.photo)}" alt="" data-l="${letters(p)}" style="width:${s}px;height:${s}px;font-size:${Math.round(s / 2.8)}px">`
+  : `<span class="av" style="width:${s}px;height:${s}px;font-size:${Math.round(s / 2.8)}px">${letters(p)}</span>`;
+// A photo that doesn't load shows the person's initials.
+addEventListener('error', e => { const i = e.target;
+  if (i.tagName === 'image') i.remove();
+  else if (i.tagName === 'IMG') { const s = document.createElement('span'); s.className = 'av'; s.style.cssText = i.style.cssText; s.textContent = i.dataset.l; i.replaceWith(s); } }, true);
+const link = p => p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>` : esc(p.name);
+const strongest = () => C().leaders.slice().sort((a, b) => P(b).reach - P(a).reach)[0];
+
+function cards() {
+  main.innerHTML = `<h1>Who decides at ${esc(C().name)}</h1><p class="sub">${C().leaders.length} ${esc(C().fn)} decision makers. Pick one to see who can lead you to them.</p>
+    <div class="cards">${C().leaders.map(id => { const p = P(id); return `<article class="card"><div class="ban"${p.banner ? ` style="background-image:url('${esc(p.banner)}')"` : ''}></div><div class="in">${av(p, 80)}
+      <h2>${link(p)}</h2><p class="role">${esc(p.title)}</p>
+      <p class="meta">${[p.location, p.since && 'In role since ' + p.since, p.previous && 'Before: ' + p.previous].filter(Boolean).map(esc).join('<br>')}</p>
+      ${p.about ? `<p class="about">${esc(p.about)}</p>` : ''}
+      <div class="go"><button data-t="${esc(id)}" ${p.reach ? '' : 'disabled'}>${p.reach ? `See paths from ${p.reach} ${p.reach === 1 ? 'person' : 'people'}` : 'No two-way path found'}</button></div></div></article>`; }).join('')}</div>`;
+}
+const chainOf = (id, next) => { const c = [id]; while (next[c[c.length - 1]]) c.push(next[c[c.length - 1]].to); return c; };
+function paths() {
+  const T = P(target), list = C().paths[target], next = Object.fromEntries(list.map(n => [n.id, n]));
+  main.innerHTML = `<h1>Paths to ${esc(T.name)}</h1><p class="sub">${esc(T.title)}. The more junior the title, the further out the person sits. Only two-way LinkedIn engagement counts.</p>
+    <div class="who" role="group" aria-label="Decision maker">${C().leaders.map(id => `<button data-t="${esc(id)}" aria-pressed="${id === target}">${av(P(id), 32)}${esc(P(id).name)}</button>`).join('')}</div>
+    ${list.length ? `<div class="key"><span><i class="t2"></i><b>Strongest in the layer</b></span><span><i class="t1"></i>Next strongest</span><span><i></i>Weakest</span></div>${list.some(l => l.c === 2 && l.sure < 2) ? `<p class="note" style="margin:0 0 10px">Not every red line here is a sure thing: ${list.filter(l => l.c === 2 && l.sure < 2).map(l => esc(first(P(l.id).name) + ' and ' + first(P(l.to).name))).join('; ')} only engage a little, or mostly one way.</p>` : ''}` + '<div class="panel scroll"><div class="map" id="map"></div></div><div class="panel list" id="list"></div>' : `<div class="panel">Nobody below ${esc(first(T.name))} has a two-way path to them on LinkedIn yet.</div>`}
+    <p class="note">A path only climbs: each step is a higher title. It takes the route whose weakest step is strongest, preferring steps that don’t skip levels and people in the same specialty. Only one red line crosses each layer, even when a line passes through it. Numbers are two-way engagement points (comment or mention 3, repost 2, like 1, plus 3 for being mutual), over the ${C().days} days before ${esc(C().checked)}. Jobs were checked on LinkedIn that day.</p>`;
+  main.querySelector('.who [aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (list.length) { draw(list, next); rows(list, next); }
+}
+const ways = l => `${first(P(l.id).name)} to ${first(P(l.to).name)}: ${l.up} points. ${first(P(l.to).name)} back: ${l.down} points.`;
+function draw(list, next) {
+  const map = $('map'), bands = [...new Set(list.map(n => P(n.id).band))].sort((a, b) => b - a), n = bands.length + 1;
+  const W = Math.max(map.parentElement.clientWidth - 32, n * 146), narrow = map.parentElement.clientWidth < 620, tight = W / n < 190, gap = tight ? 20 : 34, w = Math.min(220, (W - gap * (n - 1)) / n), step = (W - w) / (n - 1), rowH = 60, top = 40;
+  const links = list.slice().sort((a, b) => a.c - b.c), inRed = new Set(list.filter(l => l.c === 2).flatMap(l => [l.id, l.to]));
+  // A line that skips a level gets its own gap in the columns it crosses, so it never runs behind someone it doesn't connect.
+  const colOf = id => id === target ? -1 : bands.indexOf(P(id).band), colX = i => W - w - (i + 1) * step, lane = new Map(links.map(l => [l, {}])), GAP = 16;
+  const cols = bands.map((b, i) => list.filter(x => P(x.id).band === b).map(x => ({ x, l: links.find(l => l.id === x.id), h: rowH }))
+    .concat(links.filter(l => colOf(l.to) < i && colOf(l.id) > i).map(l => ({ l, h: GAP }))));
+  const tall = c => c.reduce((s, o) => s + o.h, 0), H = Math.max(...cols.map(tall), 2 * rowH);
+  map.style.width = W + 'px'; map.style.height = top + H + 'px';
+  const pos = { [target]: { x: W - w, y: narrow ? top + 30 : top + H / 2 } };
+  cols.forEach((c, i) => {
+    const goal = o => colOf(o.l.to) === i - 1 ? pos[o.l.to].y : lane.get(o.l)[i - 1];
+    c.sort((a, b) => goal(a) - goal(b) || (a.x ? 1 : 0) - (b.x ? 1 : 0) || b.l.c - a.l.c || b.l.w - a.l.w);
+    let y = narrow ? top : top + (H - tall(c)) / 2;
+    c.forEach(o => { if (o.x) pos[o.x.id] = { x: colX(i), y: y + o.h / 2 }; else lane.get(o.l)[i] = y + o.h / 2; y += o.h; });
+  });
+  const line = l => { let x = pos[l.id].x + w - 2, y = pos[l.id].y, d = `M${x},${y}`;
+    const to = (x2, y2) => { const m = (x + x2) / 2; d += `C${m},${y} ${m},${y2} ${x2},${y2}`; x = x2; y = y2; };
+    for (let i = colOf(l.id) - 1; i > colOf(l.to); i--) { to(colX(i), lane.get(l)[i]); x += w; d += `H${x}`; }
+    to(pos[l.to].x + 2, pos[l.to].y); return d; };
+  const node = id => `<button class="node${id === target ? ' t' : ''}${inRed.has(id) ? ' r' : ''}" data-n="${esc(id)}" title="${esc(P(id).name + ', ' + P(id).title)}" style="left:${pos[id].x}px;top:${pos[id].y - 26}px;width:${w}px">${av(P(id), tight ? 30 : 38)}<span><b>${esc(P(id).name)}</b><small>${esc(P(id).title)}</small></span></button>`;
+  map.innerHTML = `<svg aria-hidden="true">${links.map(x => `<path class="t${x.c}" data-n="${esc(x.id)}" d="${line(x)}"><title>${esc(ways(x))}</title></path>`).join('')}</svg>
+    ${bands.map((b, i) => `<div class="col" style="left:${W - w - (i + 1) * step}px;width:${w}px">${esc(D.bands[b])}</div>`).join('')}<div class="col" style="left:${W - w}px;width:${w}px">Decision maker</div>
+    ${list.map(x => node(x.id)).join('')}${node(target)}`;
+  const hot = id => { const on = id && id !== target ? new Set(chainOf(id, next)) : null; map.classList.toggle('on', !!on); map.querySelectorAll('[data-n]').forEach(e => e.classList.toggle('hot', !!on && on.has(e.dataset.n))); };
+  map.querySelectorAll('.node').forEach(b => { b.onmouseenter = () => hot(b.dataset.n); b.onmouseleave = () => hot(picked); b.onclick = () => { picked = b.dataset.n === target || b.dataset.n === picked ? null : b.dataset.n; hot(picked); rows(list, next); }; });
+  hot(picked); map.parentElement.scrollLeft = W;
+  if (W > map.parentElement.clientWidth - 31) map.parentElement.insertAdjacentHTML('beforebegin', '<p class="note" style="margin:0 0 8px">Scroll the map sideways to see more junior people.</p>');
+}
+function rows(list, next) {
+  const low = (x, k) => Math.min(...chainOf(x.id, next).filter(i => next[i]).map(i => next[i][k])), allRed = x => low(x, 'c') === 2;
+  const via = new Set(list.map(x => x.to)), show = picked ? [next[picked]] : list.filter(x => !via.has(x.id)).sort((a, b) => allRed(b) - allRed(a) || low(b, 'sure') - low(a, 'sure') || b.score - a.score).slice(0, 5);
+  $('list').innerHTML = `<h2>${picked ? esc(first(P(picked).name)) + '’s path' : 'Strongest paths'}${picked ? '<button id="all">Show strongest</button>' : ''}</h2>` + show.map(x => `<div class="row">${chainOf(x.id, next).map(id => { const p = P(id), l = next[id];
+    return `<div class="hop">${av(p, 40)}<span><b>${link(p)}</b><small>${esc(p.title)}</small></span></div>` + (l ? `<div class="tie t${l.c}" title="${esc(ways(l))}">${l.w}<i>→</i></div>` : ''); }).join('')}</div>`).join('');
+  if (picked) $('all').onclick = () => { picked = null; paths(); };
+}
+
+// Everyone at once, or one person in the center. Both use two-way ties only.
+function network() {
+  const ties = C().ties, total = {};
+  ties.forEach(t => [t.a, t.b].forEach(i => total[i] = (total[i] || 0) + t.w));
+  const all = Object.keys(total).map(P).sort((a, b) => total[b.id] - total[a.id]);
+  if (!total[center]) center = null;
+  main.innerHTML = `<h1>Who listens to whom in ${esc(C().name)} ${esc(C().fn)}</h1><p class="sub">${center ? 'Closer and thicker means a stronger tie. Click anyone to put them in the center.' : `${ties.length} two-way ties between ${all.length} people. Click anyone to see just their ties.`}</p>
+    ${all.length ? `<div class="strip" role="group" aria-label="Who to show"><button class="every" data-c1="" aria-pressed="${!center}">Everyone</button>${all.map(p => `<button data-c1="${esc(p.id)}"${p.leader ? ' class="lead"' : ''} aria-pressed="${p.id === center}" title="${esc(p.name)}" aria-label="${esc(p.name)}">${av(p, 34)}</button>`).join('')}</div>
+    <div class="key"><span><i class="gr" style="height:2px"></i>Weak</span><span><i class="gr" style="height:7px"></i>Strong</span>${center ? '' : '<span>→ Direction of engagement</span>'}<span><i class="r1"></i>Decision maker</span><span><i class="r2"></i>Everyone else</span></div>
+    <div class="net"><div class="panel scroll" id="net"></div><div class="panel ties" id="ties"></div></div>` : '<div class="panel">Nobody on this team engages with a colleague both ways on LinkedIn yet.</div>'}
+    <p class="note">Lines show LinkedIn engagement, not friendship. Numbers are points: comment or mention 3, repost 2, like 1.</p>`;
+  if (all.length) center ? star(P(center), ties) : web(all, ties, total);
+}
+const face = (p, x, y, r, name = first(p.name)) => `<g class="who1${p.leader ? ' lead' : ''}" data-n="${esc(p.id)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>${esc(p.name + ', ' + p.title)}</title><circle class="ring" r="${r + 2.5}"/>
+  <text class="lbl" dy="4" style="font-weight:600">${letters(p)}</text>${p.photo ? `<image href="${esc(p.photo)}" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" clip-path="url(#circ)" preserveAspectRatio="xMidYMid slice"/>` : ''}
+  <text class="lbl" y="${r + 15}"${r > 36 ? ' style="font-size:13px;font-weight:600"' : ''}>${esc(name)}</text></g>`;
+const clip = '<clipPath id="circ" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>';
+const side = (title, list) => `<h2>${esc(title)}</h2>` + list.map(([p, name, n, q]) => `<div>${av(p, 24)}${q ? av(q, 24) : ''}<span>${esc(name)}</span><b>${n}</b></div>`).join('');
+function canvas(W, H, inside) {
+  const box = $('net'); box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Network map. The list beside it has the same numbers."><defs>${clip}<marker id="to" viewBox="0 -5 10 10" refX="9" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,-5L10,0L0,5" fill="var(--fg)" fill-opacity=".55"/></marker></defs>${inside}</svg>`;
+  box.scrollLeft = (W - box.clientWidth) / 2 + 16;
+  box.querySelectorAll('.who1').forEach(g => g.onclick = () => { center = g.dataset.n === center ? null : g.dataset.n; render(); });
+  return box;
+}
+function star(me, ties) {
+  const W = Math.max($('net').clientWidth - 32, 600), H = 620, cx = W / 2, cy = H / 2, far = Math.min(W, H) / 2 - 46, near = 150, placed = [];
+  const mine = ties.filter(t => t.a === me.id || t.b === me.id).map(t => t.a === me.id ? { p: P(t.b), out: t.ab, in: t.ba } : { p: P(t.a), out: t.ba, in: t.ab });
+  const by = k => mine.slice().sort((x, y) => y[k] - x[k]), most = Math.max(...mine.map(t => Math.max(t.out, t.in)));
+  // What they give is on the right, what they get is on the left. The strongest 10 on each side are drawn.
+  [['out', -Math.PI / 2 + .25], ['in', Math.PI / 2 + .25]].forEach(([k, from]) => by(k).slice(0, 10).forEach((t, i, l) => {
+    const angle = from + (Math.PI - .5) * (l.length === 1 ? .5 : i / (l.length - 1)), r = far - t[k] / most * (far - near) - (i % 2) * 34;
+    placed.push({ k, p: t.p, w: t[k], x: cx + Math.cos(angle) * r, y: cy + Math.sin(angle) * r }); }));
+  for (let n = 0; n < 80; n++) placed.forEach((a, i) => {
+    placed.slice(i + 1).forEach(b => { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, push = (68 - d) / d / 2; if (d < 68) { a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push; } });
+    const dx = a.x - cx, dy = a.y - cy, d = Math.hypot(dx, dy) || 1; if (d < 112) { a.x = cx + dx / d * 112; a.y = cy + dy / d * 112; }
+    a.x = Math.min(W - 30, Math.max(30, a.x)); a.y = Math.min(H - 42, Math.max(42, a.y)); });
+  canvas(W, H, `<text x="4" y="14" fill="var(--muted)" font-size="12">← they engage ${esc(first(me.name))}</text><text x="${W - 4}" y="14" text-anchor="end" fill="var(--muted)" font-size="12">${esc(first(me.name))} engages them →</text>
+    ${placed.map(d => `<line x1="${cx}" y1="${cy}" x2="${d.x}" y2="${d.y}" stroke="var(--${d.k === 'in' ? 'btl' : 'atl'})" stroke-opacity=".5" stroke-linecap="round" stroke-width="${Math.min(18, 1 + Math.sqrt(d.w) * 2.2).toFixed(1)}"/>`).join('')}
+    ${placed.map(d => { const l = Math.hypot(d.x - cx, d.y - cy), m = (42 + l - 20) / 2 / l; return `<g transform="translate(${cx + (d.x - cx) * m},${cy + (d.y - cy) * m})"><circle r="10" fill="var(--surface)" stroke="var(--rule)"/><text class="lbl" dy="3.5" style="font-size:10px;font-weight:600">${d.w}</text></g>`; }).join('')}
+    ${placed.map(d => face(d.p, d.x, d.y, 18)).join('')}${face(me, cx, cy, 40, me.name)}`);
+  $('ties').innerHTML = side(first(me.name) + ' engages', by('out').map(t => [t.p, t.p.name, t.out])) + side('Engages ' + first(me.name), by('in').map(t => [t.p, t.p.name, t.in]));
+}
+function web(all, ties, total) {
+  const W = Math.max($('net').clientWidth - 32, 700), H = Math.max(620, 420 + all.length * 9), R = id => 14 + Math.min(16, Math.sqrt(total[id]) * 2.4), n = {}, count = {};
+  ties.forEach(t => [t.a, t.b].forEach(i => count[i] = (count[i] || 0) + 1));
+  const dots = all.map((p, i) => n[p.id] = { p, r: R(p.id) + 13, x: W / 2 + 10 * Math.sqrt(i + .5) * Math.cos(i * 2.4), y: H / 2 + 10 * Math.sqrt(i + .5) * Math.sin(i * 2.4), vx: 0, vy: 0 });
+  // Ties pull people together, everyone pushes everyone else away, and faces never overlap.
+  for (let i = 0, heat = 1; i < 400; i++) {
+    heat *= .977;
+    ties.forEach(t => { const a = n[t.a], b = n[t.b], dx = b.x + b.vx - a.x - a.vx || .1, dy = b.y + b.vy - a.y - a.vy || .1, d = Math.hypot(dx, dy), pull = (d - (170 - Math.min(90, t.w * 4))) / d * heat * .5, share = count[t.a] / (count[t.a] + count[t.b]);
+      b.vx -= dx * pull * share; b.vy -= dy * pull * share; a.vx += dx * pull * (1 - share); a.vy += dy * pull * (1 - share); });
+    dots.forEach((a, j) => { dots.slice(j + 1).forEach(b => {
+      let dx = b.x - a.x || .1, dy = b.y - a.y || .1; const d2 = Math.max(1, dx * dx + dy * dy), push = 420 * heat / d2; a.vx -= dx * push; a.vy -= dy * push; b.vx += dx * push; b.vy += dy * push;
+      dx += b.vx - a.vx; dy += b.vy - a.vy; const d = Math.hypot(dx, dy) || 1, over = (a.r + b.r - d) / d / 2; if (over > 0) { a.vx -= dx * over; a.vy -= dy * over; b.vx += dx * over; b.vy += dy * over; } });
+      a.vx += (W / 2 - a.x) * .04 * heat; a.vy += (H / 2 - a.y) * .06 * heat; });
+    dots.forEach(a => { a.x = Math.min(W - a.r, Math.max(a.r, a.x + (a.vx *= .6))); a.y = Math.min(H - a.r - 8, Math.max(a.r, a.y + (a.vy *= .6))); });
+  }
+  // Spread out to use the whole canvas.
+  [['x', W, 0], ['y', H, 8]].forEach(([k, size, below]) => { const low = Math.min(...dots.map(a => a[k] - a.r)), high = Math.max(...dots.map(a => a[k] + a.r + below)), mid = (low + high) / 2, grow = Math.min(1.6, Math.max(1, size / (high - low)));
+    dots.forEach(a => { a[k] = Math.min(size - a.r - below, Math.max(a.r, size / 2 + (a[k] - mid) * grow)); }); });
+  const arrow = (from, to, w) => { const a = n[from], b = n[to], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, s = (R(from) + 4) / d, e = (R(to) + 6) / d, x1 = a.x + dx * s, y1 = a.y + dy * s, x2 = b.x - dx * e, y2 = b.y - dy * e;
+    return `<path data-a="${esc(from)}" data-b="${esc(to)}" d="M${x1.toFixed(1)},${y1.toFixed(1)}Q${((x1 + x2) / 2 - dy * .18).toFixed(1)},${((y1 + y2) / 2 + dx * .18).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="var(--fg)" stroke-opacity=".42" stroke-linecap="round" stroke-width="${Math.min(12, 1 + Math.sqrt(w) * 1.6).toFixed(1)}" marker-end="url(#to)"/>`; };
+  const box = canvas(W, H, ties.map(t => arrow(t.a, t.b, t.ab) + arrow(t.b, t.a, t.ba)).join('') + dots.map(a => face(a.p, a.x, a.y, R(a.p.id))).join(''));
+  const lines = [...box.querySelectorAll('path[data-a]')], faces = [...box.querySelectorAll('.who1')];
+  faces.forEach(g => { const id = g.dataset.n, on = new Set([id, ...ties.filter(t => t.a === id || t.b === id).flatMap(t => [t.a, t.b])]);
+    g.onmouseenter = () => { faces.forEach(f => f.classList.toggle('dim', !on.has(f.dataset.n))); lines.forEach(l => l.classList.toggle('dim', l.dataset.a !== id && l.dataset.b !== id)); };
+    g.onmouseleave = () => [...faces, ...lines].forEach(x => x.classList.remove('dim')); });
+  $('ties').innerHTML = side('Strongest pairs', ties.slice().sort((a, b) => b.w - a.w).slice(0, 25).map(t => [P(t.a), first(P(t.a).name) + ' ↔ ' + first(P(t.b).name), t.w, P(t.b)]));
+}
+function render(push = true) {
+  if (view === 'paths' && !C().paths[target]) target = strongest();
+  $('cos').hidden = D.order.length < 2;
+  $('cos').innerHTML = D.order.map(s => `<button data-c="${s}" aria-pressed="${s === co}">${esc(D.order.filter(k => D.co[k].name === D.co[s].name).length > 1 ? D.co[s].name + ' ' + D.co[s].fn : D.co[s].name)}</button>`).join('');
+  document.querySelectorAll('#tabs button').forEach(b => b.dataset.v === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  ({ cards, network, paths })[view]();
+  if (push) try { location.hash = co + ({ cards: '', network: '-network' + (center ? '-' + encodeURIComponent(center) : ''), paths: '-' + encodeURIComponent(target) })[view]; } catch (e) {}
+}
+function fromHash() {
+  const h = decodeURIComponent(location.hash.slice(1)), c = D.order.find(s => h === s || h.startsWith(s + '-')); if (!c) return;
+  const t = h.slice(c.length + 1), v = D.co[c].paths[t] ? 'paths' : /^network(-|$)/.test(t) ? 'network' : 'cards', mid = v === 'network' && t.slice(8) || null;
+  if (c === co && v === view && (v === 'cards' || (v === 'paths' ? t === target : mid === center))) return;
+  co = c; view = v; picked = null; if (v === 'paths') target = t; if (v === 'network') center = mid; render(false);
+}
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { view = b.dataset.v; picked = null; render(); } };
+$('cos').onclick = e => { const b = e.target.closest('button'); if (b) { co = b.dataset.c; picked = center = null; render(); } };
+main.addEventListener('click', e => { const c = e.target.closest('[data-c1]'); if (c) { center = c.dataset.c1 || null; return render(); } const b = e.target.closest('[data-t]'); if (b) { target = b.dataset.t; view = 'paths'; picked = null; render(); if (b.closest('.go')) scrollTo(0, 0); } });
+let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; if (view === 'paths') paths(); if (view === 'network') network(); } });
+addEventListener('hashchange', fromHash);
+render(false); fromHash();
+}
+</script></body></html>

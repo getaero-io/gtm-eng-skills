@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinkedIn network</title>
+<meta name="claude:search" content="A map of one person's LinkedIn network. The person sits in the center with the people around them, joined by arrows that show who engages with whom and how often. A table below gives the breakdown. Also called a relationship map or connection graph.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f7e9e4);--soft:light-dark(#5c4d48,#c9b3ab);--line:light-dark(#d9b5aa,#4b3a34);--gave:light-dark(#0d7680,#4fc3cd);--got:light-dark(#990f3d,#ff7fa6);--pic:light-dark(#fff4f0,#2a201c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:28px max(16px,3vw) 48px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;font-weight:800;margin:36px 0 10px}
+p,li{max-width:70ch}p{margin:0 0 10px}ul{margin:0;padding-left:20px}li{margin-bottom:7px}a{color:inherit;text-underline-offset:3px}
+.key{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px;margin:14px 0 0;max-width:none}
+.g{color:var(--gave)}.t{color:var(--got)}.key b{font-weight:600}
+#map{position:relative;margin-top:14px}#map svg{position:absolute;inset:0;width:100%;height:100%}
+.zone{position:absolute;font-size:14px;font-weight:600;line-height:1.2}
+.p{position:absolute;display:flex;align-items:center;gap:10px;text-decoration:none;font-size:15px;font-weight:600;line-height:1.15;transform:translateY(-50%)}
+.p.l{flex-direction:row-reverse;text-align:right}
+.p[href]:hover span{text-decoration:underline}:focus-visible{outline:3px solid var(--got);outline-offset:3px}
+.pic{flex:none;width:var(--d);height:var(--d);border-radius:50%;object-fit:cover;background:var(--pic);color:var(--soft);display:grid;place-items:center;font-size:16px;font-weight:600}
+.me{position:absolute;transform:translate(-50%,-50%);text-align:center;line-height:1.15}
+.me .pic{border:4px solid var(--ink);margin:auto;font-size:26px}.me div{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:max-content;max-width:170px;margin-top:6px;padding:0 5px;background:var(--bg);font-weight:800}
+.n{position:absolute;transform:translate(-50%,-50%);background:var(--bg);font-size:14px;font-weight:600;line-height:18px;padding:0 5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.small .p{flex-direction:column;gap:3px;font-size:13px;text-align:center;width:86px}.small .n{padding:0 2px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{border-bottom:2px solid var(--ink)}tbody th{font-weight:600}th small{display:block;font-weight:400;color:var(--soft);font-size:13px;max-width:44ch}
+@media(max-width:600px){thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}th,td{border:0;padding:2px 0}td::before{content:attr(data-l) ": ";color:var(--soft)}}
+</style></head><body><main>
+<h1 id="title"></h1><p id="sub"></p>
+<p class="key"><b class="g" id="k1"></b><b class="t" id="k2"></b><span>Thicker = more</span></p>
+<div id="map" role="group" aria-label="The network map. The table below lists the same counts."></div>
+<h2>What each count is made of</h2>
+<table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table>
+<h2>What this data can’t tell you</h2>
+<ul id="limits"></ul></main>
+<script type="application/json" id="d">/*DATA*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('d').textContent);
+// Some people put emoji in their name.
+[D.person,...D.people].forEach(p=>{p.name=p.name.replace(/\p{Extended_Pictographic}|[\uFE0F\u200D]/gu,'').replace(/\s+/g,' ').replace(/^[^\p{L}]+|[^\p{L}\p{M}.)]+$/gu,'')||'Unnamed'});
+const me=D.person, P=D.people, $=id=>document.getElementById(id), map=$('map');
+const first=me.name.split(' ')[0], KINDS=[['reacted','like'],['commented','comment'],['mentioned','mention'],['reposted','repost']];
+const sum=o=>KINDS.reduce((s,[k])=>s+o[k],0), count=(n,w)=>n+' '+w+(n===1?'':'s');
+const say=o=>KINDS.filter(([k])=>o[k]).map(([k,w])=>count(o[k],w)).join(', ')||'None seen';
+const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
+const letters=p=>el('span','pic',p.name.split(' ').map(w=>w[0]).slice(0,2).join(''));
+const pic=p=>{if(!p.photo)return letters(p);const i=el('img','pic');i.src=p.photo;i.alt='';i.onerror=()=>{const l=letters(p);l.style.cssText=i.style.cssText;i.replaceWith(l)};return i};
+const link=(p,c)=>{const a=el('a',c);if(p.url){a.href=p.url;a.target='_blank';a.rel='noreferrer'}return a};
+const day=s=>s?new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Unknown';
+const both=P.filter(p=>sum(p.gave)&&sum(p.got)), out=P.filter(p=>!sum(p.got)), inn=P.filter(p=>!sum(p.gave));
+const L=both.slice(0,D.show.both), O=out.slice(0,D.show.oneWay), I=inn.slice(0,D.show.oneWay);
+const around=L.length+O.length+I.length;
+document.title=me.name+'’s LinkedIn network';
+$('title').textContent=both.length?both[0].name+' is '+first+'’s strongest observed tie':'Nobody around '+first+' engages both ways yet';
+$('sub').textContent=(around===1?'1 person':around+' people')+' around '+first+' on LinkedIn, by who engages whom. Counts add up likes, comments, mentions and reposts.';
+$('k1').textContent='→ '+first+' engaged them';$('k2').textContent='→ They engaged '+first;
+const draw=()=>{
+  const w=map.clientWidth, small=w<900, tiny=w<520, d=small?44:54, B=tiny?33:small?50:62, row=small?92:78, top=44, gap=1;
+  const right=O.length+I.length+(O.length&&I.length?gap:0), n=Math.max(L.length,right,3), H=top+n*row+8, cx=w/2, cy=top+n*row/2, edge=small?66:Math.min(230,w*.27);
+  map.style.height=H+'px';map.className=small?'small':'';map.style.setProperty('--d',d+'px');map.replaceChildren();
+  const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('aria-hidden','true');
+  svg.innerHTML='<defs>'+['gave','got'].map(k=>`<marker id="a-${k}" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="5" viewBox="0 0 10 10" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--${k})"/></marker>`).join('')+'</defs>';map.append(svg);
+  const zone=(t,y,side)=>{const z=el('div','zone',t);z.style.top=y+'px';z.style[side]=0;z.style.maxWidth=(y>50?w/2-B-20:w/2-12)+'px';z.style.textAlign=side;map.append(z)};
+  const put=(p,y,left)=>{
+    const a=link(p,'p '+(left?'l':'r'));a.append(pic(p),el('span','',p.name));a.style.top=y+'px';
+    if(small)a.style[left?'left':'right']='-12px';else{a.style[left?'left':'right']=0;a.style.width=edge+'px'}
+    map.append(a);
+    const s=left?1:-1, x0=left?edge+8:w-edge-8, lines=[['gave',sum(p.gave)],['got',sum(p.got)]].filter(l=>l[1]);
+    lines.forEach(([k,c],i)=>{
+      const off=lines.length>1?(i?11:-11):0, py=y+off-(small?10:0), t=Math.max(-1,Math.min(1,(py-cy)/(n*row/2)))*1.25;
+      const bx=cx-s*Math.cos(t)*(B+7), by=cy+Math.sin(t)*(B+7), lab=tiny?14:40, x1=x0+s*lab*2, mid=(x1+bx)/2;
+      const l=document.createElementNS(NS,'path');
+      l.setAttribute('d',k==='got'?`M${x0} ${py}L${x1} ${py}C${mid} ${py} ${mid} ${by} ${bx} ${by}`:`M${bx} ${by}C${mid} ${by} ${mid} ${py} ${x1} ${py}L${x0} ${py}`);
+      l.setAttribute('fill','none');l.setAttribute('stroke',`var(--${k})`);l.setAttribute('stroke-width',Math.min(9,1+Math.sqrt(c)*.75).toFixed(1));l.setAttribute('marker-end',`url(#a-${k})`);svg.append(l);
+      const b=el('span','n '+(k==='gave'?'g':'t'),tiny?c:k+' '+c);b.style.left=(x0+s*(lab+(tiny?4:6)))+'px';b.style.top=py+'px';map.append(b)})};
+  const y=i=>top+row*(i+.5), lift=(n-L.length)/2, second=O.length+(O.length?gap:0);
+  if(L.length)zone('Both ways',8,'left');L.forEach((p,i)=>put(p,y(i+lift),1));
+  if(O.length)zone('Only '+first+' engages, as seen',8,'right');O.forEach((p,i)=>put(p,y(i),0));
+  if(I.length)zone('Only they engage '+first+', as seen',O.length?top+row*(second-.5)-10:8,'right');I.forEach((p,i)=>put(p,y(i+second),0));
+  const b=el('div','me'),im=pic(me);im.style.width=im.style.height=B*2+'px';b.append(im,el('div','',me.name));b.style.left=cx+'px';b.style.top=cy+'px';map.append(b)};
+new ResizeObserver(draw).observe(map);draw();
+['Person',first+' gave',first+' got','Latest seen'].forEach(t=>$('cols').append(el('th','',t)));
+const listed=both.slice(0,D.show.listed);
+[...listed,...O,...I].forEach(p=>{const r=el('tr'),h=el('th'),a=link(p);h.scope='row';a.textContent=p.name;h.append(a);if(p.headline)h.append(el('small','',p.headline));r.append(h);
+  [[first+' gave',say(p.gave)],[first+' got',say(p.got)],['Latest seen',day(p.last)]].forEach(([l,v])=>{const c=el('td','',v);c.dataset.l=l;r.append(c)});$('rows').append(r)});
+const hidden=[D.counts.both>listed.length&&count(D.counts.both-listed.length,'more person').replace('persons','people')+' with a weaker two-way tie',D.counts.onlyPerson>O.length&&count(D.counts.onlyPerson-O.length,'more person').replace('persons','people')+' '+first+' engages with one way',D.counts.onlyThem>I.length&&count(D.counts.onlyThem-I.length,'more person').replace('persons','people')+' who only engage'+(D.counts.onlyThem-I.length===1?'s':'')+' '+first].filter(Boolean);
+const cut=[D.postsNotRead&&'only the newest '+count(D.postsRead,'post')+' were checked',D.postsCutShort&&'very busy posts were read in part',D.historyCutShort&&'older activity was left out'].filter(Boolean);
+[['Engagement isn’t acquaintance.','The likes, comments, mentions and reposts were observed. Whether these people know '+first+' is an inference.'],
+ ['It covers '+D.lookbackDays+' days, to '+day(D.checkedAt)+'.','Nothing outside those dates is included.'],
+ ['One-way means no reply seen here.','It doesn’t prove there was none.'],
+ ['Counts are minimums.','They use at most one like and one comment per post, and LinkedIn doesn’t show everything. Mentions or reposts of '+first+' by others aren’t included.'+(cut.length?' On this map, '+cut.join(', and ')+'.':'')],
+ hidden.length&&['This is a selection.','Not shown: '+hidden.join('; ')+'.']].filter(Boolean).forEach(([b,t])=>{const l=el('li');l.append(el('b','',b),' '+t);$('limits').append(l)});
+}
+</script></body></html>

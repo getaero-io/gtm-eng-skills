@@ -221,6 +221,7 @@ Open one when the task matches:
 [developer signals](recipes/developer-signals.md),
 [monitors](recipes/deepline-monitors.md),
 [social monitoring](recipes/social-monitoring.md),
+[LinkedIn network map](recipes/linkedin-network-map.md),
 [qualified titles](recipes/find-qualified-titles.md),
 [portfolio prospecting](recipes/portfolio-prospecting.md),
 [small-business prospecting](recipes/small-business-prospecting.md).
@@ -228,6 +229,12 @@ Open one when the task matches:
 For "TAM", "build TAM", "size my TAM", or any request to size a market or pull a
 starter account list from it, read `../build-tam/SKILL.md` and follow it from
 its first step. It replaces the steps in this file for that request.
+
+For mapping someone's or a company's LinkedIn network, in any wording ("map
+their social network", "who do they engage with", "find a warm path", "who can
+intro me"), open the [LinkedIn network map](recipes/linkedin-network-map.md)
+before searching for tools and follow it. It brings its own Play and page. Use
+the org chart for reporting lines.
 
 ## 2. Run it
 

@@ -61,6 +61,12 @@
         "slack"
       ]
     },
+    "recipes/linkedin-network-map.md": {
+      "kind": "specialized-workflow",
+      "title": "Map a LinkedIn Network",
+      "tags": ["recipe", "linkedin", "warm-intro", "account-mapping"],
+      "providers": ["deepline_native", "harvestapi"]
+    },
     "recipes/developer-signals.md": {
       "kind": "specialized-workflow",
       "title": "Developer Signals",
